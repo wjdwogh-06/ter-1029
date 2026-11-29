@@ -511,9 +511,16 @@ Object.assign(ZONE,{hw:9.45,back:6.3,front:12.6});
 Object.assign(ZONE,{hw:8.4,back:5.6,front:11.2});   /* 18.9 → 16.8×16.8m(넓이 약 79%) */
 ZONE_K.phouse2=Math.sqrt(1.5);   /* 82차 2층 집(r82.js에도 같은 줄) — 서버도 알게 여기에도 */
 const ZONE_GAP=4,ZONE_OWN=1.5;   /* 남과는 다 지은 구역 사이 4m 넘게 / 내 것끼리는 한 변에서 1.5m씩 안쪽(= 최대 3m까지 겹침 됨) */
-/* 다 올렸을 때 종류: 땅 텐트·집 → 2층 집, 물 위 텐트 → 낚시집·석유 시추 기지 중 넓은 것 */
-const zoneMaxT=t=>(t==='wtent'||t==='fhouse'||t==='oilbase')?((ZONE_K.fhouse||1)>=(ZONE_K.oilbase||1)?'fhouse':'oilbase'):(t==='ptent'||t==='phouse'||t==='phouse2'||t==='minetent'||t==='minebase')?(ZONE_K.phouse2?'phouse2':t):t;
+/* 다 올렸을 때 종류: 땅 텐트·집 → 2층 집 */
+const zoneMaxT=t=>(t==='ptent'||t==='phouse'||t==='phouse2')?(ZONE_K.phouse2?'phouse2':t):t;   /* 94차: 물 위 집(낚시집·석유 시추 기지)은 없어요 — 땅 텐트·집만 */
 const zoneMaxRect=(x,z,r,t)=>{const a=zoneRect(x,z,r,t),b=zoneRect(x,z,r,zoneMaxT(t));return b.hw>a.hw?b:a};
 const zoneGrow=(q,m)=>({x:q.x,z:q.z,r:q.r,hw:Math.max(.1,q.hw+m),b:Math.max(.1,q.b+m),f:Math.max(.1,q.f+m)});
 /* 새 구역(t,x,z,r)이 이미 있는 구역 o와 부딪히나: same = 같은 주인 */
 function zoneClash(t,x,z,r,o,same){const a=zoneMaxRect(x,z,r,t),b=zoneMaxRect(o.x,o.z,o.r,o.t);return same?zoneOverlap(zoneGrow(a,-ZONE_OWN),zoneGrow(b,-ZONE_OWN)):zoneOverlap(zoneGrow(a,ZONE_GAP/2),zoneGrow(b,ZONE_GAP/2))}
+
+/* 94차(기획자 11-29 15:29): 물 위 집(낚시집·석유 시추 기지) 개념 없음 → 구역 배율도 지움(81차에 건물은 이미 없앰) */
+delete ZONE_K.fhouse;delete ZONE_K.oilbase;
+/* 94차: 특수 보급지 셋 = 투기장(보급지 6, 본섬 457·704 — 옛 큰 보급 기지 자리) · 설원 창고(보급지 3, 동북섬 683·175) · 겨울 분지(SPSUP). 둘레 땅을 넓게 다져요(서버도 같은 땅) */
+SUP_WIDE[6]=18;SUP_WIDE[3]=15.5;
+/* 94차: 물고기 도감·메뉴에서 보이는 낚시 구역 순서(r94.js가 겨울·공작새 섬·가을 구역을 더해요) */
+const FISH_ZK=['B','A'];

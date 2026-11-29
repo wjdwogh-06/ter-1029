@@ -14,7 +14,7 @@ async def steps(pg):
     ok('title',r['title']=='000' and r['load']=='000',r)
     ok('fireLabel',r['fireLab'] in('🔥 굽기','(없음)'),r['fireLab'])
     by=r['by'];ok('supply4to8',all(4<=v<=8 for v in by.values()) and len(set(by.values()))>=3,by)
-    ok('special3',all(v==3 for v in r['sp'].values()),r['sp'])
+    ok('special3',r['sp'].get('sp')==3 and all(v==2 for k,v in r['sp'].items() if k!='sp'),r['sp'])   # 94차: 겨울 분지 3 · 투기장·설원 창고 2
     ok('kits',all(r['kits']),r['kits'])
     ok('noCaveChest',r['mc']==0,r['mc'])
     # 창 크기
