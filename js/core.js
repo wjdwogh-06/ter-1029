@@ -506,3 +506,14 @@ Object.assign(ZONE,{hw:9.45,back:6.3,front:12.6});
   ar:'조준하는 동안 계속 쏴요(떼면 멈춤). 피해 7 · 계속 쏘면 조금씩 퍼져요 · 조준·쏘는 동안 50% 느려져요',burst:'조준하는 동안 3발씩 끊어서 쏴요. 피해 9×3 · 계속 쏘면 조금 퍼져요 · 조준·쏘는 동안 50% 느려져요',
   smg:'조준하는 동안 계속 쏴요. 한 번에 탄알 2발, 피해 9 · 화력이 가장 세지만 쏠수록 많이 퍼져요 · 조준·쏘는 동안 50% 느려져요',sniper:'조준하고 떼면 한 발. 아주 멀리(피해 30), 장전이 길어요 · 조준하면 화면이 멀리까지 넓어져요 · 조준·쏘는 동안 50% 느려져요',
   shotgun:'조준하고 떼면 한 발. 가까이에서 산탄 8알(모두 맞으면 피해 40), 장전이 길어요 · 조준·쏘는 동안 50% 느려져요'};for(const k in D)if(ITEMS[k])ITEMS[k].d=D[k]}
+/* 93차(기획자 11-29 14:09: '집 구역 살짝만 줄여', '텐트일 때랑 다 업글됐을 때 크기까지 계산해서 겹치면 안 돼, 내 집 둘은 살짝 겹치는 건 오케이지만 붙여서는 못 짓고,
+   내 집이랑 남의 집은 조금도 겹치면 안 되고 어느 정도 거리가 있어야 해, 텐트 때부터 막아'). 서버도 같은 계산(server.js b가 zoneClash를 씀) */
+Object.assign(ZONE,{hw:8.4,back:5.6,front:11.2});   /* 18.9 → 16.8×16.8m(넓이 약 79%) */
+ZONE_K.phouse2=Math.sqrt(1.5);   /* 82차 2층 집(r82.js에도 같은 줄) — 서버도 알게 여기에도 */
+const ZONE_GAP=4,ZONE_OWN=1.5;   /* 남과는 다 지은 구역 사이 4m 넘게 / 내 것끼리는 한 변에서 1.5m씩 안쪽(= 최대 3m까지 겹침 됨) */
+/* 다 올렸을 때 종류: 땅 텐트·집 → 2층 집, 물 위 텐트 → 낚시집·석유 시추 기지 중 넓은 것 */
+const zoneMaxT=t=>(t==='wtent'||t==='fhouse'||t==='oilbase')?((ZONE_K.fhouse||1)>=(ZONE_K.oilbase||1)?'fhouse':'oilbase'):(t==='ptent'||t==='phouse'||t==='phouse2'||t==='minetent'||t==='minebase')?(ZONE_K.phouse2?'phouse2':t):t;
+const zoneMaxRect=(x,z,r,t)=>{const a=zoneRect(x,z,r,t),b=zoneRect(x,z,r,zoneMaxT(t));return b.hw>a.hw?b:a};
+const zoneGrow=(q,m)=>({x:q.x,z:q.z,r:q.r,hw:Math.max(.1,q.hw+m),b:Math.max(.1,q.b+m),f:Math.max(.1,q.f+m)});
+/* 새 구역(t,x,z,r)이 이미 있는 구역 o와 부딪히나: same = 같은 주인 */
+function zoneClash(t,x,z,r,o,same){const a=zoneMaxRect(x,z,r,t),b=zoneMaxRect(o.x,o.z,o.r,o.t);return same?zoneOverlap(zoneGrow(a,-ZONE_OWN),zoneGrow(b,-ZONE_OWN)):zoneOverlap(zoneGrow(a,ZONE_GAP/2),zoneGrow(b,ZONE_GAP/2))}

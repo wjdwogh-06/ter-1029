@@ -94,7 +94,7 @@ const H82UP=[{k:'floor2',kit:'kit_floor2',ic:'🏠',n:'2층 증축',d:'집이 2�
  {k:'power',kit:'kit_power',ic:'🔋',n:'전력 증설',d:'받을 수 있는 전력 최대 100 — 기름 칸에 기름을 넣어 둬요'}];
 const h82Done=(s,k)=>k==='floor2'?s.t==='phouse2':k==='wiring'?(s.el||0)>=1:(s.el||0)>=2;
 const h82Home=()=>{const s=typeof homeIn==='function'?homeIn():null;return s&&(s.t==='phouse'||s.t==='phouse2')?s:null};
-const h82Hit=(s,to)=>{const q=zoneRect(s.x,s.z,s.r,to);return structs.find(o=>o!==s&&isZoneT(o.t)&&!o.in&&zoneOverlap(q,zoneRect(o.x,o.z,o.r,o.t)))||null};
+const h82Hit=(s,to)=>structs.find(o=>o!==s&&isZoneT(o.t)&&!o.in&&zoneClash(to,s.x,s.z,s.r,o,!!o.own===!!s.own))||null;   /* 93차: 다 지은 크기 규칙 */
 {const _uc=upCard;upCard=function(){const s=h82Home();if(!s)return _uc.apply(this,arguments);const hd='<div class="sec" style="margin-top:0">⬆ 업그레이드</div>',now=Date.now();
   const rows=H82UP.map(u=>{const done=h82Done(s,u.k),need=u.k==='power'&&!(s.el>=1),have=invN(u.kit)>0,ic=ICON[u.kit]?`<img src="${ICON[u.kit]}" style="width:40px;height:40px">`:`<span class="upe">${u.ic}</span>`;
    return`<div class="upr">${ic}<div class="grow"><div class="upl"><b>${u.ic} ${u.n}</b><span>${done?'✔ 했어요':need?'배선 먼저':have?'키트 있음':'키트 없음'}</span></div><small>${u.d}${done?'':' · '+ITEMS[u.kit].n+' 1개'}</small></div></div>`+

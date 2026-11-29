@@ -220,7 +220,7 @@ const U78_IC={};const u78Icon=k=>{if(k==='wtent_k')return ICON.kit_wtent||null;i
 const U78_TX={fhouse:{t:'🎣 낚시집을 짓는 중…',h:'넣어 둔 나무판·플라스틱·금속부품으로 낚시집을 지어요',m:[[0,'텐트를 걷어요'],[.25,'뗏목을 넓혀요'],[.5,'판자 벽을 세워요'],[.78,'판매대와 간판을 달아요']],done:'🎣 낚시집 완성!',toast:'🎣 수상 텐트가 낚시집이 됐어요! 안이 두 배, 내 구역이 1.3배 넓어졌어요',fx:'#ffe08a',c:0xd8c6a2},
  oilbase:{t:'🛢 석유 시추 기지를 짓는 중…',h:'넣어 둔 철 주괴·티타늄 주괴로 시추 기지를 세워요',m:[[0,'텐트를 걷어요'],[.25,'쇠 뜸을 띄워요'],[.5,'작업동을 조립해요'],[.78,'데릭을 올려요']],done:'🛢 석유 시추 기지 완성!',toast:'🛢 수상 텐트가 석유 시추 기지가 됐어요! 안이 두 배, 내 구역이 1.3배 넓어졌어요 (석유 뽑기는 준비 중)',fx:'#ffd28a',c:0xb8bcc2},
  minebase:{t:'⛏ 채굴 기지를 짓는 중…',h:'넣어 둔 철 주괴·티타늄 주괴로 채굴 기지를 지어요',m:[[0,'텐트를 걷어요'],[.26,'바닥을 다지는 중…'],[.55,'철골 권양탑을 세워요'],[.8,'호퍼와 컨베이어를 달아요']],done:'⛏ 채굴 기지 완성!',toast:'⛏ 채굴 텐트가 채굴 기지가 됐어요! 광물 캐기는 준비 중이에요',fx:'#ffe08a',c:0xb8b0a2}};
-function u78ZoneHit(s,to){const q=zoneRect(s.x,s.z,s.r,to);return structs.find(o=>o!==s&&isZoneT(o.t)&&!o.in&&zoneOverlap(q,zoneRect(o.x,o.z,o.r,o.t)))||null}
+function u78ZoneHit(s,to){return structs.find(o=>o!==s&&isZoneT(o.t)&&!o.in&&zoneClash(to,s.x,s.z,s.r,o,!!o.own===!!s.own))||null}
 {const _ug=upGo;upGo=function(){const I=upInfo();if(!I||!I.u||!U78_TX[I.u.to])return _ug.apply(this,arguments);if(HUP.on)return;
  if(!I.ok){toast('재료를 다 넣어야 업그레이드할 수 있어요');return}if(window.MP){toast('멀티에서는 아직 업그레이드할 수 없어요');return}
  const to=I.u.to,X=U78_TX[to],s=I.s;if(u78ZoneHit(s,to)){toast('업그레이드하면 구역이 1.3배 넓어지는데 옆 구역과 겹쳐요. 옆 텐트를 옮기거나 떨어진 곳에서 업그레이드해요');return}
