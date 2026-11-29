@@ -41,7 +41,7 @@ async def steps(pg):
        for(const q of structs){if(q===s||q.t==='fbuy_npc'||sdef(q).pass||dist(q.x,q.z,s.x,s.z)>8)continue;const a=sdef(s),b=sdef(q);if(Math.abs(q.x-s.x)<a.bx+b.bx&&Math.abs(q.z-s.z)<a.bz+b.bz)o.ov.push([s.pi,q.t])}
        P.x=s.x;P.z=s.z+sdef(s).bz+.7;P.rot=Math.PI;const w=walk(P.x,P.z,.42,P);S.quick[S.sel]=null;target=findTarget();const l1=target&&target.lab;give('rod',1);S.quick[S.sel]='rod';target=findTarget();const l2=target&&target.lab;S.quick[S.sel]=null;o.reach.push([s.pi,w===null,l1,l2])}
       const m=structs.find(q=>q.t==='market');o.market=m?sLabel(m):'none';o.merch=[merchant.x,merchant.a.root.visible];return JSON.stringify(o)}"""))
-    r['ok']=r['n']==8 and r['ports']==8 and not r['far'] and not r['ov'] and all(q[1] and q[2]=='생선 팔기' and q[3]=='생선 팔기' for q in r['reach']) and r['market'] is None and r['merch'][1] is False
+    r['ok']=r['n']==7 and r['ports']==7 and not r['far'] and not r['ov'] and all(q[1] and q[2]=='생선 팔기' and q[3]=='생선 팔기' for q in r['reach']) and r['market'] is None and r['merch'][1] is False
     put('merchants',r)
     await ev("()=>{const s=structs.find(q=>q.t==='fbuy'&&q.pi===0);P.x=s.x+.3;P.z=s.z+sdef(s).bz+2.2;P.rot=Math.PI;P.yv=undefined;updCamera(0,P.x,groundY(P.x,P.z),P.z,true)}")
     for i in range(6): await ev("()=>{updPlayer(.05)}")

@@ -16,7 +16,7 @@ async def steps(pg):
       const s=L[0];P.x=s.x;P.z=s.z+DECO.fbuy.bz+.75;P.rot=Math.PI;S.inv.f_trout=(S.inv.f_trout||0)+2;const c0=S.coins;S.quick[S.sel]='rod';await sl(150);const lab=target&&target.lab;inp.actEdge=true;interact();inp.actEdge=false;await sl(150);const tab=$('ptabs').textContent;
       const html=$('pbody').innerHTML;closePanel();S.quick[S.sel]=null;
       return JSON.stringify({n:L.length,npc:structs.filter(q=>q.t==='fbuy_npc').length,actors:(typeof FBUY!=='undefined'&&FBUY.L)?FBUY.L.length:0,bad,dv:L.map(q=>q._dv),labRod:lab,tab,hasTrout:/송어/.test(html),model:DECO.fbuy.g})}""")
-    R=json.loads(r);R['ok']=R['n']==8 and R['npc']==0 and R['actors']==0 and not R['bad'] and R['labRod']=='생선 자판기' and '생선 자판기' in R['tab'] and R['hasTrout'] and R['model']=='hb_fvend' and all(0<d<9 for d in R['dv']);res['fvend']=R
+    R=json.loads(r);R['ok']=R['n']==7 and R['npc']==0 and R['actors']==0 and not R['bad'] and R['labRod']=='생선 자판기' and '생선 자판기' in R['tab'] and R['hasTrout'] and R['model']=='hb_fvend' and all(0<d<9 for d in R['dv']);res['fvend']=R
     # 2. 지형지물: 72차부터 자동 배치 없음(기획자가 자리를 정함) → 0개, 종류는 배치 목록에 그대로, 설치 금지 원 = PORT_SAFE
     r=await ev("""()=>JSON.stringify({n:HB.list.length,inWorld:structs.filter(s=>s.hb||/^hb_(bluff|terrace|knoll|shore)/.test(s.t)).length,types:Object.keys(HB_T).every(t=>DECO[t]&&DECO[t+'_w']&&GEO[t]&&GEO[t+'_w']&&DECO[t].cat),
       nob:NOB.filter(n=>n.k==='port').map((n,i)=>+(n.r-PORT_SAFE[i][2]).toFixed(2))})""")

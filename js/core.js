@@ -51,14 +51,15 @@ const NEWISLES=[
    pg = 그린 블록 바깥 테두리 + 3m(바닷가 들쭉날쭉 na·nb를 줄여 블록 자리가 늘 땅), 기존 땅 쪽으로 24m 겹쳐서(바닷가는 6m 안쪽까지만) 이음매 없이 붙어요. k:1 = 그린 크기 그대로 */
 const ADDLAND=[{n:'동북섬 동쪽',k:1,fo:.6,ro:.05,na:3,nb:1,pg:[[932.5,141.6],[926.5,140.7],[919.5,143.0],[906.8,152.0],[899.3,162.2],[889.5,170.0],[876.5,177.3],[858.5,184.0],[853.6,188.7],[847.0,200.0],[841.5,199.8],[829.0,193.3],[826.4,194.0],[826.0,203.5],[829.0,213.5],[833.6,219.3],[845.6,229.5],[864.6,258.5],[869.5,272.5],[873.7,277.0],[877.3,276.1],[882.0,265.5],[885.9,261.6],[895.5,262.3],[902.5,260.9],[919.5,254.0],[933.5,244.8],[945.0,232.5],[952.6,217.5],[954.5,208.5],[952.9,196.5],[957.1,183.5],[955.6,171.5],[948.3,152.6],[942.5,147.1]]},
  {n:'바람섬 남쪽',k:1,fo:.8,ro:0,na:3,nb:1,pg:[[77.6,744.9],[74.7,746.4],[74.7,749.5],[82.0,761.5],[82.4,765.3],[69.7,772.6],[65.6,784.3],[52.6,796.5],[50.5,806.5],[53.9,821.5],[66.5,845.5],[72.0,862.5],[69.4,882.5],[63.9,900.5],[57.6,911.5],[56.8,922.5],[59.8,927.0],[71.5,935.1],[87.5,938.5],[99.5,934.9],[119.5,920.0],[131.7,917.1],[150.4,887.5],[153.1,870.5],[149.9,835.5],[151.5,819.5],[140.8,793.6],[135.8,786.3],[136.7,782.0],[143.7,769.8],[143.4,767.3],[134.5,765.8],[123.5,768.0],[116.6,772.7],[109.7,781.1],[105.8,782.0],[103.2,778.5],[101.3,760.5],[98.0,754.5],[89.5,747.5]]}];
-const ISLE_OFF=['징검 바위섬'];   /* 60차(기획자 11-22 21:28: '오른쪽 아래 섬 많은 것들은 그냥 지우자'): 본섬 남동 바닷가 앞 징검 바위섬 18개는 섬으로 안 만들어요(그린 선은 블록 지우기에만 써요) */
+const ISLE_OFF=['징검 바위섬','조약돌섬','안개섬','이끼섬','물개섬'];   /* 89차(디자인, 기획자 11-29 07:58: '동그라미 친 섬들 전부 없애 줘'): 조약돌섬·안개섬·이끼섬(항구째)·물개섬도 안 만들어요 → 그 둘레는 깊은 바다(isles73.js SEA73가 땅에서 다시 재요) */
+   /* 60차(기획자 11-22 21:28: '오른쪽 아래 섬 많은 것들은 그냥 지우자'): 본섬 남동 바닷가 앞 징검 바위섬 18개는 섬으로 안 만들어요(그린 선은 블록 지우기에만 써요) */
 function mkPgIsle(N){let cx=N.x,cz=N.z;const q=N.pg;if(cx==null){let A=0,sx=0,sz=0;for(let i=0,j=q.length-1;i<q.length;j=i++){const c=q[j][0]*q[i][1]-q[i][0]*q[j][1];A+=c;sx+=(q[j][0]+q[i][0])*c;sz+=(q[j][1]+q[i][1])*c}cx=sx/(3*A);cz=sz/(3*A)}
  const k=N.k||1.16,pg=q.map(p=>[cx+(p[0]-cx)*k,cz+(p[1]-cz)*k]);let mr=0,x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;pg.forEach(p=>{mr=Math.max(mr,dist(cx,cz,p[0],p[1]));x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])});
  let rin=0;for(let z=z0;z<=z1;z+=.5)for(let x=x0;x<=x1;x+=.5){const v=-pgSD(pg,x,z);if(v>rin)rin=v}
  const wi=clamp(rin*.55,1.4,5),wo=wi*1.8,na=N.na!=null?N.na:clamp(rin*.45,.5,7),nb=N.nb!=null?N.nb:clamp(rin*.16,.2,2.5),cut=wo+(na+nb)*.5+1;
  return{n:N.n,x:cx,z:cz,r:60,br:mr+cut+2,pg,wi,wo,na,nb,cut,rin,ax:1,az:1,ty:4,fo:N.fo!=null?N.fo:1,ro:N.ro!=null?N.ro:(rin<6?.12:0),mx:0,mz:0,mr:Math.min(30,mr),mh:rin<8?1:3,tint:0}}
 function layout(sd){ISL.length=0;RIV.length=0;
- const add=(n,ty,sp,o)=>{let cx=0,cz=0;sp.forEach(p=>{cx+=p[0]/sp.length;cz+=p[1]/sp.length});let br=0;sp.forEach(p=>br=Math.max(br,dist(cx,cz,p[0],p[1])+p[2]*1.4));ISL.push(Object.assign({n,x:cx,z:cz,r:60,br,sp,ax:1,az:1,ty,fo:1,ro:0,mx:0,mz:0,mr:30,mh:3,tint:0},o))};
+ const add=(n,ty,sp,o)=>{if(ISLE_OFF.includes(n))return;let cx=0,cz=0;sp.forEach(p=>{cx+=p[0]/sp.length;cz+=p[1]/sp.length});let br=0;sp.forEach(p=>br=Math.max(br,dist(cx,cz,p[0],p[1])+p[2]*1.4));ISL.push(Object.assign({n,x:cx,z:cz,r:60,br,sp,ax:1,az:1,ty,fo:1,ro:0,mx:0,mz:0,mr:30,mh:3,tint:0},o))};
  /* main crescent island, open to the east */
  add('초승달 본섬',0,[[485,262,92],[340,315,138],[255,450,172],[330,590,166],[470,690,124],[612,648,72],[728,548,100]],{mr:115,mh:11});ISL[0].mx=250-ISL[0].x;ISL[0].mz=440-ISL[0].z;
  add('동북섬',3,[[690,160,92],[760,212,112],[822,272,88]],{fo:.6,ro:.05,mr:55,mh:8,tint:1});
@@ -71,7 +72,7 @@ function layout(sd){ISL.length=0;RIV.length=0;
  mkRiver(418,655,462,560,12,5.2,sd,.8,4.2);mkRiver(700,572,742,668,10,8.4,sd,.8,4);
  RG=[];for(let i=0;i<RGN*RGN;i++)RG.push(null);RIV.forEach(p=>{const k=((p.z/RCELL)|0)*RGN+((p.x/RCELL)|0);if(k>=0&&k<RG.length)(RG[k]=RG[k]||[]).push(p)})}
 /* ports: [x,z,town?,name] — rough spots; each one snaps to the nearest shoreline and faces the sea */
-const PORT_SITES=[[438,526,1,'초승달 항구마을'],[144,779,0,'바람섬 항구',1],[699,281,0,'동북섬 항구',2],[588,600,0,'안쪽만 항구',3],[293,696,0,'강어귀 항구',0,13],[308,229,0,'북쪽 항구',4,25],[833,733,0,'이끼섬 항구',5],[212,168,0,'까마귀섬 항구',7]];
+const PORT_SITES=[[438,526,1,'초승달 항구마을'],[144,779,0,'바람섬 항구',1],[699,281,0,'동북섬 항구',2],[588,600,0,'안쪽만 항구',3],[293,696,0,'강어귀 항구',0,13],[308,229,0,'북쪽 항구',4,25],[212,168,0,'까마귀섬 항구',7]];   /* 89차: '이끼섬 항구'는 섬째 없앰(항구 7곳, 까마귀섬 항구가 6번) */
 const PORTS=[];
 /* supply spots (marked by hand in admin mode): cleared ground with a few supply crates */
 /* 기획자 요청(7차): 까마귀섬 낚시섬(메모1, 철조망 울타리 + 문 + 낚시섬 주인)과 물개섬 특수 보급지(항구1 메모, 네모난 바위 언덕 + 경사로).
@@ -82,7 +83,7 @@ const FISHISLE={x:137,z:135,h:1.12,hw:8.75,hd:7.5,cx:-3,cz:-6.5,rx:23,rz:20.5}; 
    계단은 분지 뒤(−z) 벽에 붙어 x 방향으로 내려가요(st.x0~x1 꼭대기 마루 → st.x2에서 바닥). 둘 다 카메라에서 옆모습이 보여요.
    땅은 둘레를 평평하게 + 분지 안만 파고, 테두리·경사로·계단의 걷는 높이는 spSurf(모양은 places.js 메시).
    AX/AZ/ac=바깥 반폭(x·z)·모서리, BX/BZ/bc=안쪽 반폭·모서리, rp.z0·w=경사로 띠(AZ+z0 ~ AZ+z0+w), st.w=계단 띠(−BZ ~ −BZ+w) */
-const SPSUP={x:719.5,z:841,h:1.12,top:2.5,dig:.6,AX:17.5,AZ:13,ac:3.6,BX:14,BZ:9.5,bc:2.4,rp:{x0:-16.4,x1:-2.6,x2:1.6,z0:.15,w:3.6},st:{x0:-11,x1:-8.2,x2:1.6,w:3.1}};   /* 82차: 바깥 35×26m · 분지 28×19m · 테두리 2.5m로 키움(예전 x718 z845, AX14 AZ11, BX10.5 BZ7.5, top1.9) */
+const SPSUP={x:906,z:201,h:1.12,top:2.5,dig:.6,AX:17.5,AZ:13,ac:3.6,BX:14,BZ:9.5,bc:2.4,rp:{x0:-16.4,x1:-2.6,x2:1.6,z0:.15,w:3.6},st:{x0:-11,x1:-8.2,x2:1.6,w:3.1}};   /* 82차: 바깥 35×26m · 분지 28×19m · 테두리 2.5m로 키움(예전 x718 z845, AX14 AZ11, BX10.5 BZ7.5, top1.9) */   /* 89차: 물개섬(719.5,841)을 없애며 동북섬 동쪽 (906,201)로 옮김 — 겨울 모습은 js/isle89.js */
 function rbox2(ex,ez,ax,az,c){const qx=Math.abs(ex)-(ax-c),qz=Math.abs(ez)-(az-c);return Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-c}   /* 모서리 둥근 직사각형까지 거리(안쪽 음수) */
 const spOut=(x,z)=>rbox2(x-SPSUP.x,z-SPSUP.z,SPSUP.AX,SPSUP.AZ,SPSUP.ac),spIn=(x,z)=>rbox2(x-SPSUP.x,z-SPSUP.z,SPSUP.BX,SPSUP.BZ,SPSUP.bc);
 function spSurf(x,z){const S=SPSUP,R=S.rp,T=S.st,ex=x-S.x,ez=z-S.z;if(ex>S.AX+1||ex<-S.AX-1||ez<-S.AZ-1||ez>S.AZ+R.z0+R.w+1)return null;
@@ -96,7 +97,10 @@ const SUP_BIG={i:6,x:464,z:710,hx:16,hz:10.5,gone:[7,8]};SUPPLY_SITES[6]=[SUP_BI
 /* 77차(규칙, 기획자 11-24 20:09): 새 보급지 5곳 — 14 (619,668)·15 (720,509) 초승달 본섬, 16 (96,885) 바람섬 남쪽, 17·18 동북섬 동쪽 특수 보급지(기획자가 두 점씩 가깝게 찍은 곳의 가운데, 크게).
    SUP_SPECIAL = 특수 보급지 울타리 반폭(정면 +z), SUP_WIDE = 보급 창고(울타리만큼 큰 창고) 자리 — 둘 다 그만큼 땅을 넓게 다져요(rawH). 모양은 js/supply77.js */
 SUPPLY_SITES.push([619,668],[720,509],[96,885],[922.5,177.5],[898.5,222]);
-const SUP_SPECIAL={17:{hx:15,hz:11},18:{hx:15,hz:11}},SUP_WIDE={5:12.6,10:12.6,13:12.6};
+/* 89차(디자인, 기획자 11-29): 물개섬·이끼섬을 없애며 그 위 보급지 4(물개섬)·5(이끼섬 보급 창고)도 비우고, 동북섬 동쪽 특수 보급지 17·18도 없애요 —
+   그 자리(둘 사이)로 벽으로 둘러싼 특수 보급지 분지(SPSUP)를 옮겨 겨울 모습으로(js/isle89.js). 번호는 그대로(빈 칸은 findSupply가 건너뜀) */
+for(const k of[4,5,17,18])delete SUPPLY_SITES[k];
+const SUP_SPECIAL={},SUP_WIDE={10:12.6,13:12.6};
 function findSupply(sd){SUPS.length=0;SUPPLY_SITES.forEach((q,i)=>{let x=q[0],z=q[1];if(rawH(x,z,sd,1)<1){let ok=false;for(let r=2;r<40&&!ok;r+=2)for(let a=0;a<24;a++){const X=q[0]+Math.cos(a*.262)*r,Z=q[1]+Math.sin(a*.262)*r;if(rawH(X,Z,sd,1)>1.2){x=X;z=Z;ok=true;break}}if(!ok)return}
   let h=0;for(const[ox,oz]of[[0,0],[3,0],[-3,0],[0,3],[0,-3]])h+=rawH(x+ox,z+oz,sd,1)/5;SUPS.push({i,x,z,h:Math.max(1.05,h)})})}
 const supD=(x,z)=>{let b=1e9;for(const s of SUPS){const ex=x-s.x,ez=z-s.z;if(ex>30||ex<-30||ez>30||ez<-30)continue;const d=Math.hypot(ex,ez);if(d<b)b=d}return b};
@@ -275,7 +279,7 @@ const ZONE_K={fhouse:Math.sqrt(1.3),oilbase:Math.sqrt(1.3)};   /* 78차(기획�
 /* 44차(기획자 11-20 22:25: '항구마다 표시해 둔 동그란 빨간 지역은 안전 구역. 안에 들어가면 서로 때려도 데미지를 안 입고, 거기서 누가 총을 쏘거나 근접 무기로 사람을 때리면
    투명 포탑이 데미지를 입혀. 퍼뎀 — 실수로 한 번이면 20% 한 번, 계속 때리면 계속 쌓이게'): 항구 8곳의 설치 금지 원(actors.js NOB의 항구 원과 같은 자리·반지름, 새 게임 때 계산되는 값을 적어 둠 —
    항구 소품을 옮겨 원이 바뀌면 tools/p44_check.py가 알려 줘요)이 곧 안전 구역. 서버(server.js)도 이 표로 판정해요. [x, z, 반지름] */
-const PORT_SAFE=[[438.57,524.62,33.34],[145.25,781.13,21.93],[694.99,280.52,25.7],[589.83,596.79,20.9],[296.06,696.6,22.55],[306.9,221.99,26.68],[833.41,734.44,23.25],[215.03,172.28,23.08]];   /* 79차: 항구마다 일반 자판기(r79.js)를 더해 항구 원을 다시 잼(71·48차 값은 git 기록) */
+const PORT_SAFE=[[438.57,524.62,33.34],[145.25,781.13,21.93],[694.99,280.52,25.7],[589.83,596.79,20.9],[296.06,696.6,22.55],[306.9,221.99,26.68],[215.03,172.28,23.08]];   /* 89차: 이끼섬 항구 원을 뺌(PORT_SITES와 같은 순서) */   /* 79차: 항구마다 일반 자판기(r79.js)를 더해 항구 원을 다시 잼(71·48차 값은 git 기록) */
 PORT_SAFE.push([262.4,782.4,46]);   /* 69차(디자인, 기획자 11-23): 수달섬(요리·사냥 상인 섬) 안전 구역 — 섬 가운데 원, 섬보다 조금 크게. 설치 금지 원은 js/otter.js가 같은 크기로 */
 const SAFE_PCT=.2;   /* 안전 구역에서 사람을 공격하면 공격한 사람이 최대 에너지의 20%씩(한 번마다, 쌓임) */
 function inSafe(x,z){for(const q of PORT_SAFE)if((x-q[0])*(x-q[0])+(z-q[1])*(z-q[1])<q[2]*q[2])return q;return null}
