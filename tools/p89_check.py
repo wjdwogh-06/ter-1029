@@ -2,7 +2,7 @@
  - 섬: 조약돌섬·안개섬·이끼섬·물개섬 없음, 그 자리 깊은 바다(seaDeep), 항구 7곳·안전 구역 표 맞음, 보급지 4·5·17·18 없음,
    특수 보급섬(si3·si5)·옛 특수 보급지(sx17·sx18) 흔적 없음(지도 점·설치 금지·상자)
  - 특수 보급지: 동북섬 동쪽, 상자 3개, 설치 금지 원, 겨울(눈 테두리·고드름·눈 더미), 추위 적용, 길(경사로 → 테두리 → 계단 → 분지) 걸어서
- - 난파선: 걷는 높이, 카메라 쪽 부서진 난간 틈으로 헤엄쳐 올라옴, 물에 잠긴 뱃머리로 올라옴, 난간·선실에 막힘, 고물 쪽까지 걸어감, 카약 못 지나감
+ - 난파선: 90차부터 tools/p90_check.py(자리를 옮기고 크게 만듦)
  사진 tools/out/p89_wreck_far/wreck_near/wreck_night/wreck_deck/cr_front/cr_in/cr_far.jpg·p89_map.png (SHOTS=0이면 사진 없이)'''
 import json,os
 OUTD='tools/out'
@@ -36,29 +36,7 @@ async def steps(pg):
       let bad=[],mx=0;for(let i=0;i<pts.length-1;i++){const [a,b]=pts[i],[c,d]=pts[i+1],L=Math.hypot(c-a,d-b),n=Math.ceil(L/.2);let y0=groundY(X+a,Z+b);for(let k=1;k<=n;k++){const t=k/n,x=X+a+(c-a)*t,z=Z+b+(d-b)*t,y=groundY(x,z);if(y-y0>mx)mx=y-y0;if(y-y0>.55)bad.push([+(x-X).toFixed(1),+(z-Z).toFixed(1)]);y0=y}}
       return{bad:bad.slice(0,6),maxStep:+mx.toFixed(2)}}""")
     ok('crater_path',not r['bad'],r)
-    # 난파선
-    r=await ev("""()=>{const out={};const D=(a,b)=>{const [x,z]=WW(a,b),d=onDock(x,z);return d?+d.y.toFixed(2):null};
-      out.walk={bow:D(-14,0),mid:D(0,0),gapEdge:D(0,4.1),railN:D(0,-4.1),railS:D(4,4.2),cabin:D(11,0),stern:D(14,0),sea:D(0,6),sea2:D(-17,0),mast:D(1,0)};
-      out.geo={tris:GEO.wr89.attributes.position.count/3,sail:GEO.wr89_sail.attributes.position.count/3};
-      const s=I89.s;out.struct=!!(s&&s.m&&s.m.parent);out.nob=NOB.some(n=>n.k==='wr89');
-      /* 카약이 못 지나감: 배 둘레 몸통 점은 모두 부두 */
-      let hullPts=0,hullDock=0;for(let a=-13;a<=14;a+=1)for(const b of[-3.5,0,3.5]){if(Math.abs(b)>wr89W(a)-.1)continue;hullPts++;if(D(a,b)!==null)hullDock++}out.hull=[hullPts,hullDock];
-      return out}""")
-    w=r['walk']
-    ok('wreck_walkmap',r['struct'] and r['nob'] and w['bow']<-.8 and abs(w['mid']-.5)<.05 and w['gapEdge']<.45 and w['railN']==9 and w['railS']==9 and w['cabin']==9 and w['mast']==9 and w['sea'] is None and w['sea2'] is None and 1.9<w['stern']<2.5 and r['hull'][0]==r['hull'][1],r)
-    ok('wreck_size',r['geo']['tris']<40000,r['geo'])
-    # 헤엄쳐서 카메라 쪽 부서진 틈으로 올라오기
-    r=await ev("""()=>{PUT(0,7.5);WK(10,0,0);const d=DIR(0,-1);const a=WK(140,d[0],d[1]);return a}""")
-    ok('wreck_board_gap',r['lz']<3.9 and r['y']>.15 and r['st']!='swim',r)
-    # 갑판에서 반대쪽 난간으로 걸어가면 막힘
-    r=await ev("""()=>{PUT(-0.5,-.8);WK(5,0,0);const d=DIR(0,-1);return WK(120,d[0],d[1])}""")
-    ok('wreck_rail_blocks',r['lz']>-4.0 and r['y']>.3,r)
-    # 고물 쪽으로: 선실은 막히고 옆 좁은 길로 돌아 고물까지(미끄러지며)
-    r=await ev("""()=>{PUT(.2,-.65);WK(5,0,0);const d=DIR(1,0);return WK(160,d[0],d[1])}""")
-    ok('wreck_to_stern',r['lx']>6.6 and r['y']>1.1 and r['st']=='land' and not (8.45<r['lx']<13.95 and abs(r['lz'])<2.72),r)
-    # 물에 잠긴 뱃머리로 헤엄쳐 들어와 갑판까지
-    r=await ev("""()=>{PUT(-21,.6);WK(10,0,0);const d=DIR(1,0);const a=WK(200,d[0],d[1]);return a}""")
-    ok('wreck_board_bow',r['lx']>-6.5 and r['st']!='swim' and abs(r['lz'])<3.5,r)
+    # 난파선: 90차에 자리를 옮기고 크게 만들어서 걷기·올라타기 검사는 tools/p90_check.py로 옮겼어요
     # 사진
     if os.environ.get('SHOTS','1')!='0':
         await ev("()=>{WX.t=1e9;WX.on=false;WX.b=0;S.time=.42;enemies.slice().forEach(dropEnemy);DEV.god=true}")

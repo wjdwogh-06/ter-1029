@@ -50,7 +50,7 @@ async def steps(pg):
       const outsideMobs=enemies.filter(e=>e.m86&&!e.cave&&e.a.root.visible).length;
       return{in:INT.on&&INT.kind==='cave',mini:mini.length,boss:!!b,bossForb:b?m86Forb(...L(b)):null,navMs:C.navMs,cells:N.n,pts:N.pts.length,reach,outsideMobs,bar:!!document.getElementById('m86boss')}}""")
     ok('cave_spawn',r['in'] and r['mini']==9 and r['boss'] and not r['bossForb'] and r['outsideMobs']==0,r)
-    ok('cave_nav',r['pts']>=11 and r['reach']==r['pts'],r)
+    ok('cave_nav',r['pts']>=4 and r['reach']==r['pts'],r)   # 90차: 보스가 다니는 방 = 작은 동굴·메인 셋
     # 보스: 쫓기(빠름) · 집게 · 입구 둘레 금지 · 자힐 · 분노 · 바위 던지기 · 30분
     r=await pg.evaluate("""()=>{const b=KIND('m86_crab')[0],W=(lx,lz)=>[lx+INT.x+MINE.ox,lz+INT.z+MINE.oz],L=e=>[e.x-INT.x-MINE.ox,e.z-INT.z-MINE.oz],N=M86.cave.nav,res={};
       /* 방 5(중앙) 안 두 점 */const h=M74.halls[5];const pick2=()=>{for(let k=0;k<400;k++){const ax=h[0]+rand(-25,25),az=h[1]+rand(-18,18),bx=ax+rand(-14,14),bz=az+rand(-14,14);const d=Math.hypot(bx-ax,bz-az);if(d<11||d>15)continue;if(mineOpen(ax,az,1.1)&&mineOpen(bx,bz,.5)&&m86LOS(ax,az,bx,bz)&&!m86Forb(ax,az))return[ax,az,bx,bz]}return null};

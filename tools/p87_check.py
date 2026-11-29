@@ -2,10 +2,10 @@
  - 쫓기: 방 자리·그 둘레 아무 데나 플레이어, 보스는 22~60m 떨어진 다른 방에서 → 40초 안에 때림, 못 움직인 시간
  - 몸 크기: 쫓는 동안 보스 가운데에서 소품 가장자리까지(B87.rs 아래로 안 내려감)
  - 돌아다니기 3분: 실제로 걸은 거리·멈춘 시간
- - 막힌 자리(옛 86차 광장 자리 [1,7] = 소품 안)에 생겨도 빠져나와 움직임
+ - 막힌 자리(90차부터 메인 방 광물 자리)에 생겨도 빠져나와 움직임
  - 보스가 못 가는 곳에 플레이어: 제자리에서 떨지 않음
  - 관리자 모드: 맞으면 덤비고 집게질, 피해는 '무적' 숫자만
- - 방 자리 11곳 모두 길 있음
+ - 방 자리 모두 길 있음(90차부터 작은 동굴·메인 셋 = 4곳)
  사진 tools/out/p87_chase.jpg(쫓아오는 중)·p87_pinch.jpg(관리자 모드 집게질) (SHOTS=0이면 사진 없이)'''
 import json,os
 OUTD='tools/out'
@@ -35,7 +35,7 @@ async def steps(pg):
       SIM(3600,.05,i=>{P.x=b.x;P.z=b.z-30;const m=dist(px,pz,b.x,b.z);mv+=m;px=b.x;pz=b.z;if(b.path)hadPath++;if(b.path&&m<.004)stk++;if(b.b87out)outs++;const[lx,lz]=L(b);vis.add(Math.round(lx/10)+','+Math.round(lz/10));return false});
       out.wander={moved:Math.round(mv),stuckSec:+(stk*.05).toFixed(1),withPathSec:+(hadPath*.05).toFixed(1),outSec:+(outs*.05).toFixed(1),cells10:vis.size};
       /* C. 막힌 자리에 생기면(86차 광장 자리 [1,7]은 소품 안) */
-      reset();[b.x,b.z]=W(1,7);PUT(...W(1,40));const blk0=!(b87Floor(1,7,B87.rw)&&!m74hitSolid(1,7,B87.rs-.05));let p0=[b.x,b.z];
+      /* 90차: 소품이 없어져서 광물 자리에 생기게 */const mo=MO79.list.find(o=>m74hall(o.lx,o.lz,M74.halls[5])>4)||MO79.list[0],bx0=mo.lx+.3,bz0=mo.lz;reset();[b.x,b.z]=W(bx0,bz0);PUT(...W(bx0,bz0+30));const blk0=!(b87Floor(bx0,bz0,B87.rw)&&!m74hitSolid(bx0,bz0,B87.rs-.05));let p0=[b.x,b.z];
       SIM(80,.05);const [bx1,bz1]=L(b);const free1=b87Floor(bx1,bz1,B87.rw-.01)&&!m74hitSolid(bx1,bz1,B87.rs-.06);let mv2=0;p0=[b.x,b.z];SIM(200,.05);mv2=dist(p0[0],p0[1],b.x,b.z);
       out.blocked={startBlocked:blk0,freeAfter4s:free1,movedNext10s:+mv2.toFixed(1)};
       /* D. 못 가는 곳에 플레이어: 바닥이지만 4m 안에 길 칸이 없는 곳 */
@@ -44,14 +44,14 @@ async def steps(pg):
         SIM(240,.05,i=>{jit+=dist(pp[0],pp[1],b.x,b.z);pp=[b.x,b.z];if(b.b87out)outs2++;return false});out.unreach={spot:spot.map(Math.round),d:+dist(b.x,b.z,P.x,P.z).toFixed(1),moved12s:+jit.toFixed(1),outSec:+(outs2*.05).toFixed(1),agg:b.agg}}
       else out.unreach={none:1};
       /* E. 관리자 모드에서 맞으면 */
-      DEV.on=true;reset();const c0=N.pts[5];[b.x,b.z]=W(c0[0],c0[1]);PUT(...W(c0[0]+8,c0[1]));hurtEnemy(b,10,1,0);let mx=0,nf=0;const ft0=ftext;ftext=function(x,y,z,t){if(String(t).includes('무적'))nf++;return ft0.apply(this,arguments)};
+      DEV.on=true;reset();const c0=N.pts[N.pts.length-1];[b.x,b.z]=W(c0[0],c0[1]);PUT(...W(c0[0]+8,c0[1]));hurtEnemy(b,10,1,0);let mx=0,nf=0;const ft0=ftext;ftext=function(x,y,z,t){if(String(t).includes('무적'))nf++;return ft0.apply(this,arguments)};
       SIM(200,.05,i=>{mx=Math.max(mx,b.a.atkT);return false});ftext=ft0;out.devHit={agg:b.agg,d:+dist(b.x,b.z,P.x,P.z).toFixed(1),atkMax:+mx.toFixed(2),hits:nf,hp:S.hp};
       /* 관리자 모드: 보이면(18m) 덤빔 */
       reset();[b.x,b.z]=W(c0[0],c0[1]);PUT(...W(c0[0]+6,c0[1]));SIM(20,.05);out.devSee={agg:b.agg};DEV.on=false;
       out.err=SIMERR;return out}""")
     if r.get('noBoss'): ok('boss',False,r); return
     ch=r['chase'];bad=[c for c in ch if c['hit']<0]
-    ok('rooms_reach',r['reach']==r['pts']>=11,{'pts':r['pts'],'reach':r['reach'],'cells':r['cells']})
+    ok('rooms_reach',r['reach']==r['pts']>=4,{'pts':r['pts'],'reach':r['reach'],'cells':r['cells']})
     ok('chase_hits',len(ch)>=20 and not bad,{'n':len(ch),'nohit':bad[:4],'avgHit':round(sum(c['hit'] for c in ch)/max(1,len(ch)),1)})
     ok('chase_not_stuck',max([c['stuck'] for c in ch] or [9])<1.5,{'avg':round(sum(c['stuck'] for c in ch)/max(1,len(ch)),2),'max':max([c['stuck'] for c in ch] or [9])})
     ok('body_clear_props',min([c['gap'] for c in ch] or [0])>=r['B87']['rs']-.06,{'minGap':min([c['gap'] for c in ch] or [0]),'rs':r['B87']['rs']})
