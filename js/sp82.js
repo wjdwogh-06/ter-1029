@@ -121,8 +121,8 @@ plCrater=function(){const S2=SPSUP,R=S2.rp,T=S2.st,X=S2.x,Z=S2.z,G=S2.h,Hr=G+S2.
    if(h0>.8)B(r*.38,x+p.nx*(r+.2),hAt(X+x,Z+z)-.08,z+p.nz*(r+.2),.6)}}
  for(const [x,z,r] of [[-12.9,7.9,.62],[-13.2,6.6,.38],[12.6,7.6,.55],[13.1,-4.2,.42],[-4.6,8.7,.34],[7.6,-8.5,.4],[12.7,6.4,.3],[-12.8,-3.0,.36]]){B(r,x,Hb-.08,z,.8);if(r>.5)cols.push([x,z,r*.6])}
  /* 테두리 위 바위 봉우리: 앞 동쪽 모서리 · 동쪽 가운데 */
- const crag=(cx,cz,sz,sd)=>{const n=5;for(let k=0;k<n;k++){const a=k*1.3+sd,r=(k?.72:1.25)*sz*(.85+hash(k,sd,852)*.3),o=k?.75*sz:0;B(r,cx+Math.cos(a)*o,Hr-.12+(k?0:.1),cz+Math.sin(a)*o*.8,k?.95:1.25,RK[(k+sd)%4])}B(.62*sz,cx+.2,Hr+.95*sz,cz-.1,1.0,RK[2]);cols.push([cx,cz,1.25*sz])};
- crag(S2.AX-1.75,S2.AZ-1.9,1,1);crag(S2.AX-1.7,-1.2,.9,2);
+ const crag=(cx,cz,sz,sd,ox=0,oz=0)=>{const n=5;for(let k=0;k<n;k++){const a=k*1.3+sd,r=(k?.72:1.25)*sz*(.85+hash(k,sd,852)*.3),o=k?.75*sz:0;B(r,cx+Math.cos(a)*o,Hr-.12+(k?0:.1),cz+Math.sin(a)*o*.8,k?.95:1.25,RK[(k+sd)%4])}B(.62*sz,cx+.2,Hr+.95*sz,cz-.1,1.0,RK[2]);cols.push([cx+ox,cz+oz,.9*sz])};
+ crag(S2.AX-1.5,S2.AZ-1.5,1,1,.3,.3);crag(S2.AX-.45,-1.2,.9,2,.35,0);   /* 95차: 테두리 바깥 가장자리로 밀어 테두리 한 바퀴를 걸어서 돌 수 있게 */
  /* 절벽 면에 반쯤 박힌 바위 덩어리(면이 밋밋하지 않게) */
  const lumps=(L,sg,fk,yb,sd)=>{const cum=sp82Arc(L);let next=0;for(let i=0;i<L.length;i++){if(fk(i)<1||cum[i]<next)continue;const h=hash(i,sd,871);next=cum[i]+2.0+h*2.2;if(h<.2)continue;
    const p=L[i],r=.4+hash(i,sd,872)*.34,u=.28+hash(i,sd,873)*.38,y=yb+(Hr-yb)*u-r*.62,o=.04+r*.1;B(r,p.x+p.nx*sg*o,y,p.z+p.nz*sg*o,1.05,RK[(i+sd)%4]);

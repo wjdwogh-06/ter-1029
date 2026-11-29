@@ -107,7 +107,7 @@ function sx94Arena(s){if(!GEO.pl_spcrate&&typeof plGeoParts==='function')plGeoPa
  prop('rack',-6.2,-6.4,0,1.15,.4);prop('rack',6.2,-6.4,0,1.15,.4);
  prop('dum',-6.4,6.3,.3,.35,.35);prop('dum',-4.2,7.1,-.2,.35,.35);prop('barr',7.2,6.6,-.4,1.1,.9);prop('barr',-9.6,.6,.8,1.1,.9);
  /* 특수 보급 상자 둘(가운데 단) */
- {const C=[[-1.35,.1,.12],[1.35,-.1,-.12]];s.cr=[];C.forEach(([x,z,r],i)=>{const c=addStruct({t:'spsupply',x:X+x,z:Z+z,r});c.li='sx94a_'+i;s.cr.push(c)})}
+ {const C=[[-1.35,.1,.12],[1.35,-.1,-.12]];s.cr=[];C.forEach(([x,z,r],i)=>{const c=addStruct({t:'spsupply',x:X+x,z:Z+z,r,yo:.19});c.li='sx94a_'+i;s.cr.push(c)})}
  /* 간판(남문 밖) + 밤 불빛 */
  try{const sg=plSignText('⚔ 투기장 · 특수 보급',4.2,.5);sg.position.set(X,hAt(X,Z+B)+3.0,Z+B+.2);scene.add(sg)}catch(e){}
  for(const sg of[-1,1]){const [x,z]=ar94P(Math.PI/2+sg*(AR94.gd+.02)),l=glow(0xffc46a,2.8,.6);l.position.set(X+x,Y+3.1,Z+z);l.visible=false;scene.add(l);if(typeof PLAMPS!=='undefined')PLAMPS.push(l)}

@@ -524,3 +524,6 @@ delete ZONE_K.fhouse;delete ZONE_K.oilbase;
 SUP_WIDE[6]=18;SUP_WIDE[3]=15.5;
 /* 94차: 물고기 도감·메뉴에서 보이는 낚시 구역 순서(r94.js가 겨울·공작새 섬·가을 구역을 더해요) */
 const FISH_ZK=['B','A'];
+/* 95차(기획자 11-29 18:39: '총 쏘는 발사 속도나 DPS가 너무 빠름'): 피해는 그대로, 쏘는 간격만 늘려 DPS를 약 절반으로 — 순서는 그대로(기관단총 > 현대 소총 ≈ 점사 > 반자동 소총 > 권총 > 소드오프 ≈ 저격총) */
+Object.assign(WEAP.pistol,{cd:.55});Object.assign(WEAP.rifle,{cd:.5});Object.assign(WEAP.ar,{cd:.17});Object.assign(WEAP.burst,{cd:.1,bp:.45});
+Object.assign(WEAP.smg,{cd:.15});Object.assign(WEAP.sniper,{cd:2.6});Object.assign(WEAP.shotgun,{cd:3.0});
