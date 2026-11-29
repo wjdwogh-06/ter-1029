@@ -158,7 +158,7 @@ plCrater=function(){const S2=SPSUP,R=S2.rp,T=S2.st,X=S2.x,Z=S2.z,G=S2.h,Hr=G+S2.
   const lan=mesh(mg([pt(lkRb(.2,.26,.2,.05,.03),0xffd58a,[0,0,0])]),typeof LKGLOW!=='undefined'?LKGLOW:MATT);lan.position.set(X+tx,Hr+4.75,Z+tz);scene.add(lan)}
  {const fx=7.5,fz=-S2.AZ+1.75,f=plFlagGeo();plAdd(f.pole,X+fx,Hr-.02,Z+fz);plAdd(f.cloth,X+fx,Hr-.02,Z+fz,0,PLM2());addStruct({t:PLB(.18,.18),x:X+fx,z:Z+fz,r:0,hp:1e9})}
  /* 테두리 안쪽 가장자리·윗면: 반쯤 묻힌 바위(밧줄 울타리 대신 자연스럽게) */
- {const q=[],cum=sp82Arc(I);let next=0;for(let k=0;k<NI;k++){if(fi(k)<1||cum[k]<next)continue;const h0=hash(k,1,861);next=cum[k]+2.4+h0*3.2;const a=I[k],o=.32+hash(k,2,861)*.3,r=.22+hash(k,3,861)*.24;
+ {const q=[],cum=sp82Arc(I);let next=0;for(let k=0;k<NI;k++){if(typeof SP96!=='undefined'&&SP96.open)break;if(fi(k)<1||cum[k]<next)continue;const h0=hash(k,1,861);next=cum[k]+2.4+h0*3.2;const a=I[k],o=.32+hash(k,2,861)*.3,r=.22+hash(k,3,861)*.24;
    q.push(lkBoulder(r,RK[k%4],k*3+5,[a.x+a.nx*o,Hr-r*.32,a.z+a.nz*o],.75));if(h0>.6)q.push(lkBoulder(r*.6,RK[(k+1)%4],k*3+6,[a.x+a.nx*(o+r*.9),Hr-r*.25,a.z+a.nz*(o+r*.9)],.6))}
   for(let k=0;k<26;k++){const t=hash(k,4,861),p0=O[(t*NO)|0],w=.45+hash(k,5,861)*.4,x=p0.x-p0.nx*(.9+w*(S2.AX-S2.BX-1.6)),z=p0.z-p0.nz*(.9+w*(S2.AX-S2.BX-1.6));if(spOut(X+x,Z+z)>-.5||spIn(X+x,Z+z)<.5)continue;
    const r=.45+hash(k,6,861)*.45;q.push(lkBoulder(r,RK[k%4],k*7+9,[x,Hr-r*.22,z],.32))}
@@ -192,7 +192,7 @@ plCrater=function(){const S2=SPSUP,R=S2.rp,T=S2.st,X=S2.x,Z=S2.z,G=S2.h,Hr=G+S2.
    const n=Math.max(1,Math.ceil(L/1.6));for(let k=0;k<=n;k++){const u=L*k/n;let i=1;while(i<Rn.length-1&&cum[i]<u)i++;const a=Rn[i-1],b=Rn[i],t=clamp((u-cum[i-1])/((cum[i]-cum[i-1])||1),0,1);
     addStruct({t:'iblk',x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,r:Math.atan2(-(b[1]-a[1]),b[0]-a[0]),hp:1e9})}}};
  runWalls(contour(spOut,.28),(x,z)=>z>0&&x>R.x1-.95&&x<R.x2+.95);
- runWalls(contour(spIn,-.28),(x,z)=>z<0&&x>T.x0-1.35&&x<T.x2+.95);
+ if(!(typeof SP96!=='undefined'&&SP96.open))runWalls(contour(spIn,-.28),(x,z)=>z<0&&x>T.x0-1.35&&x<T.x2+.95);
  plWallSeg(X+R.x0+1.8,Z+rz1+.4,X+R.x2+.8,Z+rz1+.4);plWallSeg(X+R.x2+.4,Z+S2.AZ-.2,X+R.x2+.4,Z+rz1+.4);   /* 경사로 바깥 · 꼭대기 동쪽 끝 */
  plWallSeg(X+T.x1,Z-S2.BZ-.28,X+T.x2+1.2,Z-S2.BZ-.28);plWallSeg(X+T.x0-.4,Z-S2.BZ-.9,X+T.x0-.4,Z-S2.BZ+T.w+.8);plWallSeg(X+T.x0-.8,Z-S2.BZ+T.w+.4,X+T.x2-.45,Z-S2.BZ+T.w+.4);   /* 계단 테두리 쪽 · 꼭대기 서쪽 끝 · 계단 앞 */
  CLEARS.push([X,Z+2,27]);SP82.ok=1};

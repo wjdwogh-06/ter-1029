@@ -10,7 +10,7 @@
    랜턴 가로등(lamp2)·흰 울타리(fence_white)·고기잡이 그물(fnet, 물 위)은 BUILDS 정의만으로 움직여요(밤 불빛 = d.lamp, 그물 = water·flat). */
 const FARMV={tick:0,pops:[]};
 const cropQ=s=>{const d=BUILDS[s.t];return d&&d.crop?PLD[d.crop]:null};
-const cropAge=s=>Math.max(0,(Date.now()-(s.at||Date.now()))/1000);
+const cropAge=s=>Math.max(0,(Date.now()-(s.at||Date.now()))/1000)*(typeof cropK96==='function'?cropK96(s):1);   /* 96차: 3×3 텃밭 위면 1.2배 빨리 */
 const cropStage=s=>{const a=cropAge(s);return a>=FARM.T?2:a>=FARM.T/2?1:0};
 const cropLeft=s=>Math.max(0,FARM.T-cropAge(s));
 const cropMS=t=>{t=Math.ceil(t);const m=(t/60)|0,ss=t%60;return m?`${m}분 ${ss}초`:`${ss}초`};
