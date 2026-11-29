@@ -35,12 +35,12 @@ function ck91Result(slots){const ids=slots.filter(Boolean),bases=ids.filter(ck91
 cookResult=function(slots){return ck91Result(slots)[0]||null};
 function ck91Left(){const now=Date.now();return CK91.q.map(e=>Math.max(0,(e.end-now)/1000))}
 cookPanelHtml=function(){const res=ck91Result(cookSlots),counts=cookCounts(),full=cookSlots.every(Boolean),nb=cookSlots.filter(Boolean).length;
- const slots=cookSlots.map((id,i)=>id?`<button class="slot" aria-label="${ITEMS[id].n} 빼기" data-a="cookRemove" data-i="${i}">${invIcon(id)}</button>`:'<div class="slot bxe" aria-label="빈 칸"></div>').join('');
+ const slots=cookSlots.map((id,i)=>id?`<button class="slot" aria-label="${ITEMS[id].n} 빼기" data-a="cookRemove" data-i="${i}" style="width:64px;height:64px">${invIcon(id)}</button>`:'<div class="slot bxe" aria-label="빈 칸" style="width:64px;height:64px"></div>').join('');
  const rows=bagList().filter(id=>ck91Base(id)||ck91Spice(id)).map(id=>{const left=invN(id)-(counts[id]||0);
   return `<div class="row">${invIcon(id)}<div class="tx">${ITEMS[id].n} ×${left}<small>${ck91Spice(id)?'향신료 · 같이 넣으면 양념 구이':'구울 수 있어요'}</small></div><button class="btn g" data-a="cookAdd" data-k="${id}" ${left<=0||full?'disabled':''}>넣기</button></div>`}).join('');
  const L=ck91Left(),q=CK91.q.map((e,i)=>`<div class="row">${invIcon(e.id)}<div class="tx">${ITEMS[e.id].n}<small>${i===0||L[i-1]<=0?'굽는 중 · ':'기다리는 중 · '}${Math.ceil(L[i])}초</small></div></div>`).join('');
  const msg=res.length?res.map(r=>ITEMS[r].n).join(' · '):nb?'구울 재료(물고기·작물·고기)를 넣어요':'가방에서 재료를 넣어요';
- return `<div class="sec" style="margin-top:0">굽기 칸 · ${nb}/${CK91.n} · 하나에 ${CK91.T}초 · 향신료(소금·후추·설탕)를 같이 넣으면 양념 구이</div><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${slots}</div>
+ return `<div class="sec" style="margin-top:0">굽기 칸 · ${nb}/${CK91.n} · 하나에 ${CK91.T}초 · 향신료(소금·후추·설탕)를 같이 넣으면 양념 구이</div><div class="grid" style="grid-template-columns:repeat(4,64px);justify-content:center;gap:10px;margin:6px 0 4px">${slots}</div>
  <div class="row"><div class="tx">${msg}<small>한 칸에 1개 · 넣은 것을 누르면 빼요</small></div><button class="btn" data-a="cookFinish" ${res.length?'':'disabled'}>🔥 굽기${res.length?' · '+res.length*CK91.T+'초':''}</button></div>
  ${q?'<div class="sec">모닥불 위</div>'+q:''}${rows||'<div class="sec">가방에 구울 재료가 없어요</div>'}`};
 cookAction=function(action,b){if(panel!=='cook')return;
@@ -55,7 +55,7 @@ function ck91Tick(){if(!CK91.q.length)return;const now=Date.now();let ch=0;
  while(CK91.q.length&&CK91.q[0].end<=now){const e=CK91.q.shift();give(e.id,1);if(S&&S.st)S.st.cook=(S.st.cook||0)+1;sfx(660,.08);sfx(990,.06,'sine',.03);toast(ITEMS[e.id].n+' 완성!');ch=1}
  if(ch&&typeof save==='function')save();if(panel==='cook'&&mode==='play'){const B=$('pbody'),sc=B?B.scrollTop:0;renderPanel();if(B)B.scrollTop=sc}}
 setInterval(()=>{try{if(mode==='play')ck91Tick()}catch(e){console.error('91차 굽기',e)}},500);
-{const _sl=sLabel;sLabel=function(s){if(s.t==='fire')return CK91.q.length?'🔥 굽는 중':bagList().some(ck91Base)?'굽기':null;return _sl.apply(this,arguments)}}
+{const _sl=sLabel;sLabel=function(s){if(s.t==='fire')return CK91.q.length?'🔥 굽는 중':'🔥 굽기';return _sl.apply(this,arguments)}}
 /* 구운 것 그림: 그 재료 그림 + 구운 자국(양념은 하얀·빨간 알갱이) */
 function ck91Icon(id,base,seas){const src=ICON[base];if(!src)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
   x.drawImage(im,0,0,128,128);x.save();x.globalCompositeOperation='source-atop';x.fillStyle='rgba(120,55,15,.28)';x.fillRect(0,0,128,128);x.strokeStyle='rgba(60,25,8,.55)';x.lineWidth=7;
