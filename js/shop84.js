@@ -588,7 +588,7 @@ otBuild=function(){if(typeof lkModel!=='function')return;const gh=(x,z)=>hAt(x,z
  {const n0=structs.length,g=otBridgeGeo(b);plAdd(g.wood,0,0,0);if(g.glow){const m=new THREE.MeshBasicMaterial({color:0xffd36a});plAdd(g.glow,0,0,0,0,m)}
   const n=Math.ceil(b.len/1.5),r=Math.atan2(b.dx,b.dz);for(let i=0;i<n;i++){const t=(i+.5)/n,x=b.S0[0]+b.dx*b.len*t,z=b.S0[1]+b.dz*b.len*t;addDock(x,z,r,1.16,b.len/n/2+.06,b.yAt(t))}
   for(const o of[-1.3,1.3]){const ax=b.G[0]+b.px*o,az=b.G[1]+b.pz*o,ex=b.S1[0]+b.px*o,ez=b.S1[1]+b.pz*o;plWallSeg(ax,az,ex,ez,.14)}
-  const ex=b.S1[0]-b.dx*.4,ez=b.S1[1]-b.dz*.4,ry=Math.atan2(-b.dx,-b.dz),arch=at(GEO.ot_arch,ex,ez,ry);const t=plSignText('🍳 수달섬 🏹',2.1,.42);t.position.set(0,2.62,.115);arch.add(t);
+  const ex=b.S1[0]-b.dx*.4,ez=b.S1[1]-b.dz*.4,ry=Math.atan2(-b.dx,-b.dz),arch=at(GEO.ot_arch,ex,ez,ry);const t=plSignText('🏹 수달섬',2.1,.42);t.position.set(0,2.62,.115);arch.add(t);
   for(const o of[-1.6,1.6])bl(ex+b.px*o,ez+b.pz*o,.26,.26);for(let k=n0;k<structs.length;k++)structs[k].nobx=1}
  {const loop=otFenceLoop(),G=b.G;let i0=0,bd=1e9;loop.forEach((q,i)=>{const d=Math.hypot(q[0]-G[0],q[1]-G[1]);if(d<bd){bd=d;i0=i}});
   const N=loop.length,arc=[];for(let k=1;k<N;k++){const q=loop[(i0+k)%N];if(Math.hypot(q[0]-G[0],q[1]-G[1])>2.6)arc.push(q)}
@@ -596,8 +596,8 @@ otBuild=function(){if(typeof lkModel!=='function')return;const gh=(x,z)=>hAt(x,z
   const pts=d1<d2?[e1,...arc,e2]:[e2,...arc,e1];OTB.fence=pts;
   plAdd(mg(plFenceGeo(pts,true,(x,z)=>Math.hypot(x-G[0],z-G[1])<2.5)),0,0,0);
   plWallSeg(pts[0][0],pts[0][1],pts[1][0],pts[1][1],.3);plWallSeg(pts[pts.length-1][0],pts[pts.length-1][1],pts[pts.length-2][0],pts[pts.length-2][1],.3);
-  const rg=Math.atan2(-b.dx,-b.dz),g=addStruct({t:'cgate',x:G[0],z:G[1],r:rg});g.open=false;g.ot=0;const t=plSignText('🍳 수달섬 🏹');t.position.set(0,2.78,.13);if(g.m)g.m.add(t)}
- sh84Put('cook',SH84P.cook[0],SH84P.cook[1]);sh84Put('hunt',SH84P.hunt[0],SH84P.hunt[1]);
+  const rg=Math.atan2(-b.dx,-b.dz),g=addStruct({t:'cgate',x:G[0],z:G[1],r:rg});g.open=false;g.ot=0;const t=plSignText('🏹 수달섬');t.position.set(0,2.78,.13);if(g.m)g.m.add(t)}
+ sh84Put('hunt',SH84P.hunt[0],SH84P.hunt[1]);
  /* 섬 가장자리 나무 몇 그루(길·가게 마당에서 떨어진 곳) */
  const F=OTB.fence,inF=(x,z,m)=>{if(gh(x,z)<.97)return false;let c=false,d=1e9;for(let i=0,j=F.length-1;i<F.length;j=i++){const a=F[i],q=F[j];if((a[1]>z)!=(q[1]>z)&&x<(q[0]-a[0])*(z-a[1])/(q[1]-a[1])+a[0])c=!c;const ddx=q[0]-a[0],ddz=q[1]-a[1],t=clamp(((x-a[0])*ddx+(z-a[1])*ddz)/(ddx*ddx+ddz*ddz||1),0,1);d=Math.min(d,Math.hypot(x-a[0]-ddx*t,z-a[1]-ddz*t))}return c&&d>m};
  const v=[];SH84T.n=0;for(const [x,z] of SH84P.trees){const k=hash(x|0,z|0,84)>.5?'tree_single_A':'tree_single_B';if(!GEO[k]||!inF(x,z,2.4)||otWorn(x,z)>.05||sh85Near(x,z,2.6)||structs.some(s=>Math.abs(s.x-x)<9&&Math.abs(s.z-z)<9&&inStruct(s,x,z,2.2)))continue;SH84T.n++;const sc=3.4+hash(z|0,x|0,85)*.6;v.push(pt(GEO[k],null,[x,gh(x,z)-.05,z],[0,hash(x|0,z|0,86)*6,0],[sc,sc,sc]));bl(x,z,.42,.42)}if(v.length)plAdd(mg(v),0,0,0)};
@@ -608,7 +608,7 @@ function sh85Near(x,z,m=0){for(const k in SH84){const q=SH84[k];if(q.x==null)con
 const SH84P={fish:[-6.6,-8.6],plant:[89.2,657.6],cook:[249.2,777],hunt:[278.6,777],trees:[[241,765],[247,761],[253,759],[237,786],[241,796],[247,804],[256,806],[264,804],[271,799],[286,786],[289,768],[262,766]]};
 const SH84W={fish:[[-1,12.4],[-2.4,8.6],[-4.6,4.4],[-6.2,1.6],[-6.6,.3]],
  plant:[[[85,701],[85.6,696],[85,690.5],[85,684],[86.6,677],[88.6,671.5],[89.2,667.4]]],
- otter:[[[291.6,756.4],[285.4,761.6],[277.6,766.6],[270.6,771.6],[265.6,777.6],[264.2,783.6]],[[264.2,783.6],[260.2,785.6],[255.6,785.2]],[[264.2,783.6],[268.6,786.2],[274.4,786.2]]]};
+ otter:[[[291.6,756.4],[285.4,761.6],[277.6,766.6],[270.6,771.6],[265.6,777.6],[264.2,783.6]],[[264.2,783.6],[268.6,786.2],[274.4,786.2]]]};
 plWorn=function(fx,fz){if(fx<-26||fx>20||fz<-26||fz>14)return 0;const d=plSegD(fx,fz,SH84W.fish),n=noise(fx*.6+3,fz*.6+9,77);return clamp((1-sm(1.0,2.3,d+(n-.5)*.45))*.85*(.85+n*.3),0,1)};
 if(typeof plWornPI==='function')plWornPI=function(x,z){if(Math.abs(x-PIS.x)>34||Math.abs(z-PIS.z)>40)return 0;const n=noise(x*.6+5,z*.6+1,79);let d=9;for(const L of SH84W.plant)d=Math.min(d,plSegD(x,z,L));
  return clamp((1-sm(1.0,2.3,d+(n-.5)*.45))*.85*(.8+n*.35),0,1)};
