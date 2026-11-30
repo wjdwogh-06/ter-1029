@@ -82,7 +82,7 @@ async def steps(pg):
     k=R['kits'];bt=R.get('boatTap',{})
     R['ALL']={'tent':R['tentOK'],'worldReach':R['world']['bad']==[] and R['world']['n']>20,'vend':R['vend']['front'] is not None and R['vend']['back'] is None and R['vend']['side'] is None,
       'gates':all(isinstance(v,dict) and v['front'] and v['back'] and v['end'] is None for v in R['gates'].values()),
-      'gateDoor':R['gate']!='nodoor' and R['gate']['along']==0 and R['gate']['front']<-1 and R['gate']['back']<-1 and R['gate']['far']>-.05,
+      'gateDoor':R['gate']!='nodoor' and R['gate']['along']==0 and R['gate']['front']>-.05 and R['gate']['back']>-.05 and R['gate']['far']>-.05,   # 99차: 가까이 가도 안 열려요(주인이 눌러야, p99_check)
       'kitsOut':k['out']['bad']=={} and k['out']['ok']>60,'kitsIn':k['inside'] and k['inn']['bad']=={} and k['inn']['ok']>40,
       'boatRate':R['boatRate']['o']['kayak'][0]>=R['boatRate']['o']['kayak'][1]*.9 and R['boatRate']['o']['mboat'][0]>=R['boatRate']['o']['mboat'][1]*.85,
       'boatPerf':isinstance(R['boatPerf'],dict) and R['boatPerf']['cached']<1,
