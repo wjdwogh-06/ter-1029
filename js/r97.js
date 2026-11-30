@@ -47,17 +47,28 @@ lkGates=function(dt){const ps=[P];if(typeof NET!=='undefined'&&NET.on)NET.player
 
 /* ================= ② 배: 띄울 수 있는 가장 가까운 물 찾기 ================= */
 const W97={key:'',t:0,res:null};
+/* 98차(기획자 11-30 19:10: '배는 띄울 수 있게 해야지'): 배는 항구·수달섬 설치 금지 원 안 물에도 띄워요(부두·통통배·다른 구조물과 겹치는 건 그대로 안 돼요).
+   등대 둘레 원은 그대로. 배를 들고 있을 땐 빨간 원을 안 보여요 */
+const BOAT98_NOB={port:1,otter:1};
+function boat98Free(b,fn){if(!b||!b.boat)return fn();const keep=NOB.slice();try{for(let i=NOB.length-1;i>=0;i--)if(BOAT98_NOB[NOB[i].k])NOB.splice(i,1);return fn()}finally{NOB.length=0;for(const n of keep)NOB.push(n)}}
+/* 배 몸 전체(가로 3·세로 5점)가 다른 구조물(통통배 등)에 걸리면 안 돼요 — 원래 검사는 배 가운데 한 점만 봐서 긴 배 끝이 겹칠 수 있었어요 */
+function boat98Hit(b,g){const c=Math.cos(g.r||0),sn=Math.sin(g.r||0);for(const s of structs){if(s.in||Math.abs(s.x-g.x)>9||Math.abs(s.z-g.z)>9)continue;const d=sdef(s);if(!d||d.pass)continue;
+  for(let ax=-1;ax<=1;ax++)for(let az=-2;az<=2;az++){const lx=ax*b.bx,lz=az*b.bz/2,px=g.x+lx*c+lz*sn,pz=g.z-lx*sn+lz*c;if(inStruct(s,px,pz,.25))return true}}return false}
 {const _gp=ghostPos;ghostPos=function(){const b=BUILDS[bmode];if(!b||!b.water||INT.on||bmode==='demo')return _gp.apply(this,arguments);
-  const pr=_gp.apply(this,arguments);if(pr.ok||/재료|안에서|안에는/.test(pr.why||''))return pr;
+  const _g0=_gp;const _gpOk=function(){const g=boat98Free(b,()=>_g0.apply(this,arguments));if(g&&g.ok&&b.boat&&boat98Hit(b,g)){g.ok=false;g.why='다른 배·구조물과 겹쳐요'}return g};
+  return W97run.call(this,b,_gpOk,arguments)}}
+function W97run(b,_gp,args){
+  const pr=_gp.apply(this,args);if(pr.ok||/재료|안에서|안에는/.test(pr.why||''))return pr;
   const R0=Math.max(b.bx,b.bz),dd=R0+1.6,bx=BPIN.on?BPIN.x:P.x+Math.sin(P.rot)*dd,bz=BPIN.on?BPIN.z:P.z+Math.cos(P.rot)*dd,k0=typeof BLD96!=='undefined'?BLD96.k:0;
   const key=[Math.round(bx*2),Math.round(bz*2),Math.round(P.x),Math.round(P.z),k0,bmode,BPIN.on?1:0].join(','),now=performance.now();
   if(W97.key===key&&now-W97.t<500)return W97.res?Object.assign({},W97.res):pr;
   const pin={on:BPIN.on,x:BPIN.x,z:BPIN.z};let best=null;const pts=[];
   for(let rr=.7;rr<=7.01;rr+=.7){const n=Math.max(8,Math.round(rr*7));for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=bx+Math.cos(a)*rr,z=bz+Math.sin(a)*rr;
    if(hAt(x,z)>-.3||dist(x,z,P.x,P.z)>15.5+R0||dist(x,z,P.x,P.z)<=R0+.6)continue;pts.push([x,z])}}
-  const tryK=ks=>{for(const q of pts){for(const kk of ks){if(typeof BLD96!=='undefined')BLD96.k=kk;BPIN.on=1;BPIN.x=q[0];BPIN.z=q[1];const g=_gp.apply(this,arguments);if(g.ok)return g}}return null};
+  const tryK=ks=>{for(const q of pts){for(const kk of ks){if(typeof BLD96!=='undefined')BLD96.k=kk;BPIN.on=1;BPIN.x=q[0];BPIN.z=q[1];const g=_gp.apply(this,args);if(g.ok)return g}}return null};
   try{best=tryK([k0]);if(!best)best=tryK([0,2,-2,1,-1,3,-3,4].filter(k=>k!==k0))}finally{BPIN.on=pin.on;BPIN.x=pin.x;BPIN.z=pin.z;if(typeof BLD96!=='undefined')BLD96.k=k0}
-  W97.key=key;W97.t=now;W97.res=best;return best?Object.assign({},best):pr}}
+  W97.key=key;W97.t=now;W97.res=best;return best?Object.assign({},best):pr}
+{const _u=updNoBuild;updNoBuild=function(){_u.apply(this,arguments);const b=BUILDS[bmode];if(b&&b.boat&&typeof nobG!=='undefined'&&nobG)nobG.visible=false}}
 
 /* ================= ③ 가방 키트 → 설치 모드 ================= */
 const BUILD97_TIP='🔨 놓을 곳을 누르고 망치(오른쪽 조이스틱)를 톡';
@@ -65,3 +76,7 @@ const BUILD97_TIP='🔨 놓을 곳을 누르고 망치(오른쪽 조이스틱)�
   closePanel();if(INT.on&&!bk.indoor&&!bk.inok){toast(jo(bk.n,'은','는')+' 밖에 나가서 설치해요');return}
   if(!INT.on&&bk.indoor){toast(jo(bk.n,'은','는')+' 텐트·집 안에서 설치해요. 들어가서 가방에서 눌러요');return}
   setBuild(it.b);toast(BUILD97_TIP)}}
+
+/* ================= 98차: 일반 자판기에 텐트 ================= */
+/* 기획자 11-30 19:10: '일반 자판기에 팔 수 있게' — 항구 일반 자판기·가게 빨간 자판기(같은 목록 basicVendStock, 88차)의 맨 앞에 텐트. 값은 원래 가격(ITEMS.kit_tent.p) */
+if(typeof basicVendStock!=='undefined'&&ITEMS.kit_tent&&!basicVendStock.some(q=>q[0]==='kit_tent'))basicVendStock.unshift(['kit_tent']);
