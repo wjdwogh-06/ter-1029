@@ -105,7 +105,7 @@ async def steps(pg):
         G.get('labOpen')=='🚪 문 닫기',G.get('closeBlocked'),G.get('closedAgain'),G.get('labOther')=='🔒 잠긴 문',not G.get('otherOpened'),R['gateTouch']['open'],
         all(v['blocks'] for v in R['gateAll'].values()),all(v['ok'] and v['placed'] and v['used'] and v['icon'] for k,v in R['kits'].items() if k!='homeHidden'),R['kits']['homeHidden'],
         all(S_[k]['sat'] and S_[k]['lab']=='🪑 앉기' and S_[k]['dx']<.05 for k in ['chair','sofa','seat_bench']),S_['chair']['stoodByJoy'],S_['sofa']['stoodByJoy'],S_['backLab'] is None,R['sitStand']['stood'],
-        all(R['heat'][t]['panel']=='cook' for t in ['fireplace','oven_garden','stove']),R['heat']['coldAlone'],not R['heat']['coldStove'],
+        all(R['heat'][t]['panel'] is None and R['heat'][t]['lab'] is None for t in ['fireplace','oven_garden','stove']),R['heat']['coldAlone'],not R['heat']['coldStove'],
         R['sign']['txt']=='낚시 캠프 → 이쪽',R['sign']['otherLab'] is None,R['net'].get('got')==2,R['net'].get('cap')==4,R['net'].get('swimTgt') is not None,abs(R['spr']['k1']/R['spr']['k0']-1.2)<.01,
         R['bat']['lampGen']==1,R['bat']['lampBat']==1,R['bat']['lampEmpty']==0,R['bat']['charged']>=1,
         T['itemBad']==0,T['buildBad']==0,not T['helpBad'],T['helpGate'],T['boughtRod3']==1,T['toasts'][0].startswith('지렁이 미끼를'),'문이 부서' in T['toasts'][1],'구리로' in T['toasts'][2] and '집으로' in T['toasts'][2],T['toasts'][3].startswith('👟'),T['toasts'][4].startswith('🎣'),

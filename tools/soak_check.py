@@ -3,7 +3,7 @@ import random
 async def steps(pg):
     ev=pg.evaluate;random.seed(7)
     await ev("()=>{give('axe',1);give('rod',1);give('pistol',1);give('ammoS',200);give('kit_tent',2);give('wood',40);give('stone',30);give('can',5);window._bad=[];window._chk=()=>{const w=walk(P.x,P.z,.3,P);if(!isFinite(P.x)||!isFinite(P.z))_bad.push('nan');else if(w!==null&&!INT.on&&WTR.st==='land'&&!DEV.on)_bad.push('in@'+(P.x|0)+','+(P.z|0))}}")
-    places=["P.x=VIL.x;P.z=VIL.z","const p=PORTS[(Math.random()*8)|0];P.x=p.x-p.dx*6;P.z=p.z-p.dz*6","const s=SUPS[(Math.random()*SUPS.length)|0];P.x=s.x+3;P.z=s.z+6","const L=LHS[(Math.random()*8)|0];P.x=L.x;P.z=L.z+5","const s=FSP[(Math.random()*FSP.length)|0];P.x=s.x;P.z=s.z+4"]
+    places=["P.x=VIL.x;P.z=VIL.z","const p=PORTS[(Math.random()*PORTS.length)|0];P.x=p.x-p.dx*6;P.z=p.z-p.dz*6","const s=SUPS[(Math.random()*SUPS.length)|0];P.x=s.x+3;P.z=s.z+6","const L=LHS[(Math.random()*LHS.length)|0];P.x=L.x;P.z=L.z+5","const s=FSP[(Math.random()*FSP.length)|0];P.x=s.x;P.z=s.z+4"]
     keys=['KeyW','KeyA','KeyS','KeyD']
     for step in range(160):
         r=random.random()
