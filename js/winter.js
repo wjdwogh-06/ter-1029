@@ -17,7 +17,7 @@ function wntIsls(){return WNT.L||(WNT.L=WNT_NAMES.map(n=>ISL.find(i=>i.n===n)).f
 const wntC=(hex)=>new THREE.Color(hex).convertSRGBToLinear();
 const WNTC={snow:wntC(0xf3f7fb),shade:wntC(0xcfdcea),blue:wntC(0xbcd0e6),sand:wntC(0xdde3e4),sand2:wntC(0xc6d1d6),shal:wntC(0xa8c9d6),rock:wntC(0x8d96a0),frost:wntC(0xc3d6dc),ice:wntC(0xe4f3f8),ice2:wntC(0xb7dbe8)};
 /* 항구 둘레는 살짝만: 안전 구역 반지름의 55% 안은 0.4, 가장자리 + 10m 밖은 1 */
-function wntPortK(x,z){const q=typeof PORT_SAFE!=='undefined'?PORT_SAFE[2]:null;if(!q)return 1;const d=Math.hypot(x-q[0],z-q[1]),e=sm(q[2]*.55,q[2]+10,d);if(e>=1)return 1;   /* 항구 안은 군데군데 눈이 남은 땅 */
+function wntPortK(x,z){const q=typeof PORT_SAFE!=='undefined'?PORT_SAFE[PORT_SITES.findIndex(p=>p[3]==='동북섬 항구')]:null;   /* 104차: 번호 대신 이름으로(항구를 빼면 번호가 밀려요) */if(!q)return 1;const d=Math.hypot(x-q[0],z-q[1]),e=sm(q[2]*.55,q[2]+10,d);if(e>=1)return 1;   /* 항구 안은 군데군데 눈이 남은 땅 */
  const patch=sm(.42,.66,noise(x*.13+11,z*.13+5,64));return lerp(lerp(.12,.8,patch),1,e)}
 /* ① 땅 */
 function wntGround(C,x,z,h){const n=fbm(x*.045+31,z*.045+17,61),n2=noise(x*.3,z*.3,62);

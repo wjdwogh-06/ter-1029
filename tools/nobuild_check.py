@@ -13,7 +13,7 @@ async def steps(pg):
         const xo=n.x+Math.cos(an)*(n.r+3.5),zo=n.z+Math.sin(an)*(n.r+3.5);if(hAt(xo,zo)>.5&&!NOB.some(m=>m!==n&&dist(m.x,m.z,xo,zo)<m.r+3)){const g=at(xo,zo,an);res.outN++;if(/금지/.test(g.why)&&!/길 주변/.test(g.why))res.outZoneMsg++}}}
       let w=null;for(let x=100;x<900&&!w;x+=7)for(let z=100;z<900;z+=7)if(hAt(x,z)<-1.2&&!nobAt(x,z,3)){w=[x,z];break}const g=at(w[0],w[1],0);res.water=g.why;setBuild(null);return JSON.stringify(res)}"""))
     # 화면: 설치 모드가 아닐 때 안 보이고, 설치 모드일 때 보임
-    await ev("()=>{const n=NOB.find(z=>z.k==='lh');P.x=n.x;P.z=n.z+n.r+3;P.rot=Math.PI}");await pg.wait_for_timeout(1200)
+    await ev("()=>{const n=NOB.find(z=>z.k==='lh')||NOB.find(z=>z.k==='cave');   /* 104차: 등대가 다 없어져 동굴 바위섬으로 */P.x=n.x;P.z=n.z+n.r+3;P.rot=Math.PI}");await pg.wait_for_timeout(1200)
     print('hidden when not building',await ev("()=>!nobG||!nobG.visible"))
     await pg.screenshot(path=os.path.join(OUT,'nob_lh_off.jpg'),type='jpeg',quality=85)
     await ev("()=>{give('kit_tent',1);setBuild('ptent')}");await pg.wait_for_timeout(1200)

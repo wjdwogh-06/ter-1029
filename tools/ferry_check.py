@@ -19,11 +19,11 @@ async def steps(pg):
       P.auto=null;updCamera(0,P.x,groundY(P.x,P.z),P.z,true);const t=findTarget();target=t;inp.actEdge=true;interact();inp.actEdge=false;const rows=[...document.querySelectorAll('#pbody [data-a=ferry]')];
       return JSON.stringify({lab:t&&t.lab,panel,rows:rows.length,hereDisabled:rows[0]&&rows[0].disabled,txt:document.getElementById('pbody').innerText.slice(0,120)})}"""))
     await pg.wait_for_timeout(400);await pg.screenshot(path=O('ferry_panel.jpg'),type='jpeg',quality=85)
-    await pg.click('#pbody [data-a=ferry][data-i="6"]');await pg.wait_for_timeout(1200)
+    await pg.click('#pbody [data-a=ferry][data-i="4"]');await pg.wait_for_timeout(1200)
     print('loading',await ev("()=>{const f=document.getElementById('respawn');return JSON.stringify({on:f.classList.contains('on'),ferry:f.classList.contains('ferry'),t:f.querySelector('.rsT').textContent,st:document.getElementById('rsSt').textContent,bar:document.getElementById('rsBar').style.width,busy,fon:FERRY.on,panel})}"))
     await pg.screenshot(path=O('ferry_loading.jpg'),type='jpeg',quality=85)
     x0=await ev("()=>{inp.mx=1;return P.x}");await pg.wait_for_timeout(600);print('frozen',await ev(f"()=>Math.abs(P.x-({x0}))<.01"));await ev("()=>{inp.mx=0}")
     await pg.wait_for_timeout(6500)
-    print('arrive',await ev("()=>{const p=PORTS[6],f=document.getElementById('respawn'),b=structs.find(q=>q.t==='ferry'&&q.pi===6);return JSON.stringify({boat:+dist(P.x,P.z,b.x,b.z).toFixed(1),near:+dist(P.x,P.z,p.x,p.z).toFixed(1),busy,fon:FERRY.on,on:f.classList.contains('on'),ferry:f.classList.contains('ferry'),ground:hAt(P.x,P.z)>.9||onDock(P.x,P.z),toast:document.getElementById('toast').textContent})}"))
+    print('arrive',await ev("()=>{const p=PORTS[4],f=document.getElementById('respawn'),b=structs.find(q=>q.t==='ferry'&&q.pi===4);return JSON.stringify({boat:+dist(P.x,P.z,b.x,b.z).toFixed(1),near:+dist(P.x,P.z,p.x,p.z).toFixed(1),busy,fon:FERRY.on,on:f.classList.contains('on'),ferry:f.classList.contains('ferry'),ground:hAt(P.x,P.z)>.9||onDock(P.x,P.z),toast:document.getElementById('toast').textContent})}"))
     await ev("()=>updCamera(0,P.x,groundY(P.x,P.z),P.z,true)");await pg.wait_for_timeout(500);await pg.screenshot(path=O('ferry_arrive.jpg'),type='jpeg',quality=85)
     print('respawn text',await ev("()=>{respawnLoad(()=>'테스트');const f=document.getElementById('respawn');const r=JSON.stringify({t:f.querySelector('.rsT').textContent,ferry:f.classList.contains('ferry')});return r}"))
