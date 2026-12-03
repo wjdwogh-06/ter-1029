@@ -49,14 +49,14 @@ async def steps(pg):
     base['afterJoyFront']=await ev("()=>({int:INT.on,kind:INT.kind})")
     # 텐트 안: 가구 키트를 가방에서 진짜 터치로 고르고 → 화면 톡 → 망치 톡
     if base['afterJoyFront']['int']:
-        pos=await ev("""async()=>{"""+W+"""give('kit_armchair',1);openPanel('bag');await W(400);const el=document.querySelector('#pbody [data-k="kit_armchair"]');const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}""")
+        pos=await ev("""async()=>{"""+W+"""give('kit_sofa',1);openPanel('bag');await W(400);const el=document.querySelector('#pbody [data-k="kit_sofa"]');const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}""")
         await pg.touchscreen.tap(pos[0],pos[1]);await pg.wait_for_timeout(600)
         base['sofaMode']=await ev("()=>({bmode,panel})")
         spot=await ev("""()=>{const x=INT.x-1.5,z=INT.z-INT.hd+1.4;const p=scr(x,INT.y,z);return[p[0],p[1]]}""")
         await pg.touchscreen.tap(spot[0],spot[1]);await pg.wait_for_timeout(400)
         base['sofaGhost']=await ev("()=>(g=>[g.ok,g.why])(ghostPos())")
         await pg.touchscreen.tap(rj[0],rj[1]);await pg.wait_for_timeout(500)
-        base['sofaPlaced']=await ev("()=>structs.some(s=>s.t==='armchair'&&s.in&&s.hk===curHK())")
+        base['sofaPlaced']=await ev("()=>structs.some(s=>s.t==='sofa'&&s.in&&s.hk===curHK())")
         await shot('p98_tent_sofa')
         await ev("()=>{setBuild(null);intOut()}");await pg.wait_for_timeout(400)
     R['tentTouch']=base
@@ -74,7 +74,7 @@ async def steps(pg):
       'vendTent':V['lab'] is not None and V['panel']=='pvend' and V['first']=='kit_tent' and V['got']==1 and V['paid']==V['price'] and V['red']=='kit_tent',
       'tentBack':tt['tg'] is None and tt['hint'] and not tt['afterTapBack']['int'],'tentSide':tt['side']['tg'] is None and tt['side']['hint'],
       'tentFront':tt['front']['tg']=='들어가기' and tt['afterJoyFront']['int'],
-      'sofa':tt.get('sofaMode',{}).get('bmode')=='armchair' and tt.get('sofaPlaced',False),
+      'sofa':tt.get('sofaMode',{}).get('bmode')=='sofa' and tt.get('sofaPlaced',False),
       'houses':all(L[k]['front']=='들어가기' and L[k]['back'] is None and L[k]['side'] is None for k in ['phouse','phouse2']),
       'world':all(isinstance(L[k],dict) and L[k]['front'] and L[k]['back'] is None for k in ['lodge79','cave','vend','recycle','fbuy','pvend'])}
     print(json.dumps(R,ensure_ascii=False,indent=0));print('ALL',all(R['ALL'].values()))

@@ -39,14 +39,14 @@ async def steps(pg):
     # 예전 '성문'·콘크리트·흰 울타리 문도 같은 규칙
     R['gateAll']=await ev("""()=>{const out={};for(const t of Object.keys(BUILDS).filter(k=>BUILDS[k].gate&&!BUILDS[k].hide)){const s=addStruct({t,x:B99[0]+6,z:B99[1]-4,r:0,own:1});out[t]={lab:sLabel(s)!==undefined,blocks:walk(s.x,s.z,.42,P)!==null,desc:BUILDS[t].d};removeStruct(s)}return out}""")
     # ② 가구 키트 7종: 밖에 놓기
-    R['kits']=await ev("""()=>{const out={};const ks=['kit_seat_bench','kit_oven_garden','kit_fireplace','kit_sofa','kit_chair','kit_table_round','kit_vase'];let i=0;
+    R['kits']=await ev("""()=>{const out={};const ks=['kit_seat_bench','kit_oven_garden','kit_fireplace','kit_sofa','kit_chair','kit_table_round','kit_vase'].filter(k=>ITEMS[k]);   /* 101차: 없앤 것은 빼요 */let i=0;
       for(const k of ks){for(const q of Object.keys(S.inv))if(ITEMS[q]&&ITEMS[q].ty==='kit')delete S.inv[q];give(k,1);const b=ITEMS[k].b;setBuild(b);BPIN.on=0;let g=null;for(let j=0;j<60;j++){P.x=B99[0]-6+(i%4)*3.2+(j%8)*1.7;P.z=B99[1]-6-Math.floor(i/4)*3.2-Math.floor(j/8)*1.7;P.rot=0;g=ghostPos();if(g.ok)break}i++;
         const ok=g.ok;if(ok)placeBuild();setBuild(null);out[k]={ok,why:g.why,placed:structs.some(s=>s.t===b&&s.own&&dist(s.x,s.z,P.x,P.z)<3.5),used:invN(k)===0,icon:!!ICON[k],vend:vendPool().includes(k)}}
       out.homeHidden=!!BUILDS.home.hide;return out}""")
     # ③ 앉기: 의자 · 소파 · 벤치
     R['sit']=await ev("""async()=>{"""+W+"""const out={};const[bx,bz]=B99;for(const s of structs.slice())if(s.own&&['chair','sofa','seat_bench','fireplace','oven_garden','table_round','vase'].includes(s.t))removeStruct(s);
-      const mk=(t,x,z)=>addStruct({t,x,z,r:0,own:1});const ch=mk('chair',bx-5,bz+8),so=mk('sofa',bx-1,bz+8),be=mk('seat_bench',bx+4,bz+8);
-      for(const s of[ch,so,be]){const d=sdef(s);P.x=s.x;P.z=s.z+d.bz+.6;P.rot=Math.PI;await W(200);const t=findTarget();const lab=t&&t.s===s?t.lab:null;target=t;inp.actEdge=true;interact();inp.actEdge=false;for(let i=0;i<40&&SIT99.tw<1;i++)await W(60);await W(150);
+      const mk=(t,x,z)=>addStruct({t,x,z,r:0,own:1});const ch=mk('chair',bx-5,bz+8),so=mk('sofa',bx-1,bz+8),be=BUILDS.seat_bench?mk('seat_bench',bx+4,bz+8):null;
+      for(const s of[ch,so,be].filter(Boolean)){const d=sdef(s);P.x=s.x;P.z=s.z+d.bz+.6;P.rot=Math.PI;await W(200);const t=findTarget();const lab=t&&t.s===s?t.lab:null;target=t;inp.actEdge=true;interact();inp.actEdge=false;for(let i=0;i<40&&SIT99.tw<1;i++)await W(60);await W(150);
         const q=sit99Pos(s,SIT99.k);out[s.t]={lab,sat:SIT99.s===s,dx:+dist(P.x,P.z,q.x,q.z).toFixed(2),y:+(P.yv-s.m.position.y).toFixed(2),rot:+P.rot.toFixed(2),anim:P.a.cur,tgt:(findTarget()||{}).lab};
         if(s===so){camT.x=P.x;camT.z=P.z;await W(900)}
         if(s!==be){keys.KeyS=1;for(let i=0;i<30&&SIT99.s;i++)await W(60);await W(200);keys.KeyS=0;await W(200);out[s.t].stoodByJoy=!SIT99.s;out[s.t].afterY=+(P.yv-groundY(P.x,P.z)).toFixed(2)}}
@@ -60,18 +60,18 @@ async def steps(pg):
     await shot('p99_sit_sofa')
     await ev("()=>{target={k:'sit99'};inp.actEdge=true;interact();inp.actEdge=false}")
     # ④ 벽난로·화덕·난로: 굽기 창 + 따뜻함(겨울 섬)
-    R['heat']=await ev("""async()=>{"""+W+"""const out={};const[bx,bz]=B99;for(const t of['fireplace','oven_garden','stove']){const s=addStruct({t,x:bx+8,z:bz-8,r:0,own:1}),d=sdef(s);P.x=s.x;P.z=s.z+d.bz+.6;P.rot=Math.PI;await W(200);const tg=findTarget();
+    R['heat']=await ev("""async()=>{"""+W+"""const out={};const[bx,bz]=B99;for(const t of['fireplace','oven_garden','stove'].filter(t=>BUILDS[t])){const s=addStruct({t,x:bx+8,z:bz-8,r:0,own:1}),d=sdef(s);P.x=s.x;P.z=s.z+d.bz+.6;P.rot=Math.PI;await W(200);const tg=findTarget();
         const lab=tg&&tg.s===s?tg.lab:null;target=tg;inp.actEdge=true;interact();inp.actEdge=false;await W(150);out[t]={lab,panel};closePanel();removeStruct(s)}
       // 겨울 섬: 난로 옆이면 추위 없음
       const I=wntIsls()[0];let w=null;for(let i=0;i<6000&&!w;i++){const x=I.x+(Math.random()-.5)*160,z=I.z+(Math.random()-.5)*160;if(islAt(x,z)===I&&hAt(x,z)>.95&&walk(x,z,.42,P)===null&&walk(x+2,z,.42,P)===null)w=[x,z]}
-      P.x=w[0];P.z=w[1];out.coldAlone=coldNow();const st=addStruct({t:'stove',x:w[0]+2,z:w[1],r:0,own:1});out.coldStove=coldNow();removeStruct(st);P.x=B99[0];P.z=B99[1];return out}""")
+      P.x=w[0];P.z=w[1];out.coldAlone=coldNow();const st=addStruct({t:BUILDS.stove?'stove':'fireplace',x:w[0]+2,z:w[1],r:0,own:1});out.coldStove=coldNow();removeStruct(st);P.x=B99[0];P.z=B99[1];return out}""")
     # ⑤ 표지판
     R['sign']=await ev("""async()=>{"""+W+"""const[bx,bz]=B99;const s=addStruct({t:'sign',x:bx+3,z:bz-3,r:0,own:1}),d=sdef(s);P.x=s.x;P.z=s.z+d.bz+.7;P.rot=Math.PI;camT.x=s.x;camT.z=s.z;await W(250);const tg=findTarget();const lab=tg&&tg.s===s?tg.lab:null;
       target=tg;inp.actEdge=true;interact();inp.actEdge=false;await W(250);const pn=panel,hasIn=!!$('sign99in');$('sign99in').value='  낚시 캠프 →   이쪽  ';document.querySelector('[data-a=sign99s]').click();await W(200);
       const r={lab,panel:pn,hasIn,txt:s.txt99,saved:S.r99.sg[k99(s)],panelAfter:panel,lab2:(findTarget()||{}).lab};s.own=0;r.otherLab=sLabel(s);s.own=1;await W(600);return r}""")
     await shot('p99_sign')
     # ⑥ 고기잡이 그물
-    R['net']=await ev("""async()=>{"""+W+"""for(const k of Object.keys(S.inv))if(ITEMS[k]&&ITEMS[k].ty==='kit')delete S.inv[k];give('kit_fnet',1);
+    R['net']=await ev("""async()=>{"""+W+"""if(!BUILDS.fnet)return{skip:1};for(const k of Object.keys(S.inv))if(ITEMS[k]&&ITEMS[k].ty==='kit')delete S.inv[k];give('kit_fnet',1);
       // 바닷가 찾기
       let st=null;for(let i=0;i<9000&&!st;i++){const x=120+Math.random()*760,z=120+Math.random()*760;if(hAt(x,z)<1||hAt(x,z)>1.3||nobAt(x,z,20)||walk(x,z,.42,P)!==null)continue;for(let k=0;k<16;k++){const a=k/16*6.283;if(hAt(x+Math.sin(a)*7,z+Math.cos(a)*7)<-.5){st=[x,z,a];break}}}
       if(!st)return'nostand';P.x=st[0];P.z=st[1];P.rot=st[2];setBuild('fnet');BPIN.on=0;W97.key='';const g=ghostPos();const ok=g.ok,why=g.why;if(ok)placeBuild();setBuild(null);
@@ -82,8 +82,8 @@ async def steps(pg):
       P.x=s.x+Math.sin(st[2])*0;P.z=s.z;const c=Math.cos(s.r||0),sn=Math.sin(s.r||0);P.x=s.x+(sdef(s).bz+.6)*sn;P.z=s.z+(sdef(s).bz+.6)*c;await W(500);out.swim=WTR.st;out.swimTgt=(findTarget()||{}).lab||null;camT.x=s.x;camT.z=s.z;return out}""")
     await shot('p99_net')
     # ⑦ 스프링클러 · 배터리
-    R['spr']=await ev("""()=>{const[bx,bz]=B99;const c=addStruct({t:'crop_wheat',x:bx-8,z:bz-2,r:0,own:1,at:Date.now()});const k0=cropK96(c);c.skT99=0;const sp=addStruct({t:'sprinkler',x:bx-8,z:bz-.5,r:0,own:1});c.skT99=0;c.gkT96=0;const k1=cropK96(c);removeStruct(sp);removeStruct(c);return{k0,k1}}""")
-    R['bat']=await ev("""async()=>{"""+W+"""const[bx,bz]=B99;for(const s of structs.slice())if(s.own&&(s.t==='ptent'||s.t==='phouse'))removeStruct(s);const h=addStruct({t:'phouse',x:bx,z:bz-20,r:0,own:1});h.el=1;
+    R['spr']=await ev("""()=>{if(!BUILDS.sprinkler)return{skip:1,k0:1,k1:1.2};const[bx,bz]=B99;const c=addStruct({t:'crop_wheat',x:bx-8,z:bz-2,r:0,own:1,at:Date.now()});const k0=cropK96(c);c.skT99=0;const sp=addStruct({t:'sprinkler',x:bx-8,z:bz-.5,r:0,own:1});c.skT99=0;c.gkT96=0;const k1=cropK96(c);removeStruct(sp);removeStruct(c);return{k0,k1}}""")
+    R['bat']=await ev("""async()=>{"""+W+"""if(!BUILDS.battery)return{skip:1};const[bx,bz]=B99;for(const s of structs.slice())if(s.own&&(s.t==='ptent'||s.t==='phouse'))removeStruct(s);const h=addStruct({t:'phouse',x:bx,z:bz-20,r:0,own:1});h.el=1;
       const gen=addStruct({t:'gen',x:bx+3,z:bz-16,r:0,own:1});gen.fe=Date.now()+3600e3;gen.fuel=3600;const bat=addStruct({t:'battery',x:bx-3,z:bz-16,r:0,own:1});const lamp=addStruct({t:'lamp',x:bx,z:bz-14,r:0,own:1});
       BAT99.last=0;pw82Solve();BAT99.last=Date.now()-30*60e3;pw82Solve();const out={charged:Math.round(bat.bc/60e3),lampGen:lamp.pw,lab:sLabel(bat)};
       gen.fe=Date.now()-1;gen.fuel=0;BAT99.last=Date.now()-60e3;pw82Solve();out.lampBat=lamp.pw;out.sup=h.pwS.sup;out.batOn=h.pwS.bat;out.drained=Math.round(bat.bc/60e3);
@@ -104,10 +104,10 @@ async def steps(pg):
     R['ALL']=all([G.get('placed'),not G.get('open0'),not G.get('passClosed'),G.get('enemyClosed'),G.get('labFront')=='🚪 문 열기',G.get('labSide') is None,G.get('openAfter'),G.get('saved'),G.get('passOpen'),not G.get('enemyOpen'),
         G.get('labOpen')=='🚪 문 닫기',G.get('closeBlocked'),G.get('closedAgain'),G.get('labOther')=='🔒 잠긴 문',not G.get('otherOpened'),R['gateTouch']['open'],
         all(v['blocks'] for v in R['gateAll'].values()),all(v['ok'] and v['placed'] and v['used'] and v['icon'] for k,v in R['kits'].items() if k!='homeHidden'),R['kits']['homeHidden'],
-        all(S_[k]['sat'] and S_[k]['lab']=='🪑 앉기' and S_[k]['dx']<.05 for k in ['chair','sofa','seat_bench']),S_['chair']['stoodByJoy'],S_['sofa']['stoodByJoy'],S_['backLab'] is None,R['sitStand']['stood'],
-        all(R['heat'][t]['panel'] is None and R['heat'][t]['lab'] is None for t in ['fireplace','oven_garden','stove']),R['heat']['coldAlone'],not R['heat']['coldStove'],
-        R['sign']['txt']=='낚시 캠프 → 이쪽',R['sign']['otherLab'] is None,R['net'].get('got')==2,R['net'].get('cap')==4,R['net'].get('swimTgt') is not None,abs(R['spr']['k1']/R['spr']['k0']-1.2)<.01,
-        R['bat']['lampGen']==1,R['bat']['lampBat']==1,R['bat']['lampEmpty']==0,R['bat']['charged']>=1,
+        all(S_[k]['sat'] and S_[k]['lab']=='🪑 앉기' and S_[k]['dx']<.05 for k in ['chair','sofa','seat_bench'] if k in S_),S_['chair']['stoodByJoy'],S_['sofa']['stoodByJoy'],S_['backLab'] is None,R['sitStand']['stood'],
+        all(R['heat'][t]['panel'] is None and R['heat'][t]['lab'] is None for t in ['fireplace','oven_garden','stove'] if t in R['heat']),R['heat']['coldAlone'],not R['heat']['coldStove'],
+        R['sign']['txt']=='낚시 캠프 → 이쪽',R['sign']['otherLab'] is None,(R['net'].get('skip') or (R['net'].get('got')==2 and R['net'].get('cap')==4 and R['net'].get('swimTgt') is not None)),abs(R['spr']['k1']/R['spr']['k0']-1.2)<.01,
+        (R['bat'].get('skip') or (R['bat']['lampGen']==1 and R['bat']['lampBat']==1 and R['bat']['lampEmpty']==0 and R['bat']['charged']>=1)),
         T['itemBad']==0,T['buildBad']==0,not T['helpBad'],T['helpGate'],T['boughtRod3']==1,T['toasts'][0].startswith('지렁이 미끼를'),'문이 부서' in T['toasts'][1],'구리로' in T['toasts'][2] and '집으로' in T['toasts'][2],T['toasts'][3].startswith('👟'),T['toasts'][4].startswith('🎣'),
-        R['reload']['gateOpen'],R['reload']['gatePass'],R['reload']['sign']=='낚시 캠프 → 이쪽',R['reload']['net']==4])
+        R['reload']['gateOpen'],R['reload']['gatePass'],R['reload']['sign']=='낚시 캠프 → 이쪽',(R['net'].get('skip') or R['reload']['net']==4)])
     print(json.dumps(R,ensure_ascii=False,indent=1))

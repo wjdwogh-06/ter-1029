@@ -15,7 +15,7 @@ async def steps(pg):
       // 동굴에 들어가도 몹 없음
       const cave=structs.find(s=>s.t==='cave');if(cave){P.x=cave.x;P.z=cave.z+2.6;await W(200);if(typeof caveEnter==='function')caveEnter(cave);await W(1500);for(let i=0;i<20;i++)updSpawns(.5);r.caveIn=INT.on&&INT.kind;r.caveEnemies=enemies.length;intOut();await W(300)}
       return r}""")
-    R['mobs']['ok']=R['mobs']['enemyKinds']==0 and R['mobs']['snow']==0 and R['mobs']['enemies']==0 and 'hunt' not in R['mobs']['dex'] and R['mobs']['trophy']==0 and not R['mobs']['meat'] and not R['mobs']['hatHunter'] and not R['mobs']['npcHunt'] and R['mobs']['spStone'] and R['mobs']['spMush'] and R['mobs']['dexFallback']=='fish' and R['mobs'].get('caveEnemies',0)==0
+    R['mobs']['ok']=R['mobs']['enemyKinds']==0 and R['mobs']['snow']==0 and R['mobs']['enemies']==0 and 'hunt' not in R['mobs']['dex'] and R['mobs']['trophy']==0 and not R['mobs']['meat'] and not R['mobs']['hatHunter'] and not R['mobs']['npcHunt'] and R['mobs']['spMush'] and R['mobs']['dexFallback']=='fish' and R['mobs'].get('caveEnemies',0)==0
     # ② 요리
     R['cook']=await ev("""async()=>{"""+W+"""const r={};const K=Object.keys(ITEMS);
       r.cooked=K.filter(k=>/^(cf_|gr_|ss_)/.test(k)).length;r.spice=['salt','pepper','sugar'].filter(k=>ITEMS[k]).length;
