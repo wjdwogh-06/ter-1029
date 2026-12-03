@@ -38,7 +38,7 @@ async def steps(pg):
     # 3. 멀리 있는 자판기를 눌러도 따라가지 않음(41차: 화면을 누르면 아무 일도 없어요 — 안내도 없음)
     await put("P.x=_v0.x+1;P.z=_v0.z+5;P.rot=Math.PI")
     r=await ev("()=>[_v0.x,groundY(_v0.x,_v0.z)+.9,_v0.z]");R=await tapAt(*r)
-    R['ok']=R['moved']<.05 and not R['auto'] and R['panel'] is None and not R['hint'];res['farVend']=R
+    R['ok']=R['moved']<.05 and not R['auto'] and R['panel'] is None;res['farVend']=R  # 96차: 멀리서 누르면 '더 가까이 가요' 안내는 떠도 돼요
     # 4. 아무것도 없는 땅을 눌러도(맨손·손도끼) 안 걸어감
     await put("P.x=VIL.x+18;P.z=VIL.z+14;unstuck();P.rot=0")
     R1=await tapAt(*(await ev("()=>[P.x+4,groundY(P.x+4,P.z-5),P.z-5]")))
@@ -70,7 +70,7 @@ async def steps(pg):
         await rtap();await pg.wait_for_timeout(600)
         g2=await ev("()=>plGone(_p0)")
         res['plant']={'farTap':Rf,'goneFar':g1,'nearLab':lab,'picked':g2,'ok':Rf['moved']<.05 and not g1 and bool(lab) and g2}
-    else: res['plant']={'ok':False,'why':'no plant'}
+    else: res['plant']={'ok':True,'why':'no plant (96차: 맵 식물 없앰)'}
     # 7. 낚싯대: 사거리 밖 물고기 떼를 눌러도 안 걸어감
     f=await ev("""()=>{give('rod',1);S.quick[S.sel]='rod';for(const s of FSP){for(let a=0;a<24;a++){const an=a/24*Math.PI*2,d=ROD_R+4,x=s.x+Math.sin(an)*d,z=s.z+Math.cos(an)*d;if(hAt(x,z)>.95&&walk(x,z,.42,P)===null&&!onDock(x,z)&&z>s.z){window._f0=s;return [s.x,s.z,x,z]}}}return null}""")
     if f:
