@@ -1,4 +1,4 @@
-'''104차 검사: 본섬·동북섬·가운데 동굴·동굴 둘레 섬만 남기고 섬 모두 없앰 · 그 둘레 낚시 포인트·구역·물고기 · 항구·보급지·등대 · 몹 0 · 예전 저장
+'''104차 검사(105차: 해달섬·띠섬·산장·돌다리는 다시 있어요): 본섬·동북섬·가운데 동굴·동굴 둘레 섬만 남기고 섬 모두 없앰 · 그 둘레 낚시 포인트·구역·물고기 · 항구·보급지·등대 · 몹 0 · 예전 저장
 python3 tools/gt.py tools/p104_check.py   (SHOTS=0이면 사진 없이) → tools/out/p104_map.png'''
 import json,os,base64
 async def steps(pg):
@@ -7,10 +7,10 @@ async def steps(pg):
     await ev("()=>{DEV.on=false}")
     # ① 땅
     R['land']=await ev("""()=>{const r={};r.isl=ISL.map(I=>I.n);
-      const GONE=[[168,150,'까마귀섬'],[104,723,'바람섬'],[103,846,'바람섬 남쪽'],[875,53,'해달섬'],[845,88,'띠섬'],[250,892,'남서 등대'],[86,274,'서쪽 바다 등대'],[563,68,'북쪽 바다 등대'],[928,527,'동쪽 바다 등대'],[836,889,'남동 등대']];
-      r.land={};for(const [cx,cz,n] of GONE){let L=0;for(let x=cx-60;x<=cx+60;x+=2)for(let z=cz-60;z<=cz+60;z+=2)if(hAt(x,z)>.35){const I=islAt(x,z);if(!I||!['초승달 본섬','동북섬','동북섬 동쪽','반달섬','반달 바위섬'].includes(I.n))L++};r.land[n]=L}
+      const GONE=[[168,150,'까마귀섬'],[104,723,'바람섬'],[103,846,'바람섬 남쪽'],[250,892,'남서 등대'],[86,274,'서쪽 바다 등대'],[563,68,'북쪽 바다 등대'],[928,527,'동쪽 바다 등대'],[836,889,'남동 등대']];
+      r.land={};for(const [cx,cz,n] of GONE){let L=0;for(let x=cx-60;x<=cx+60;x+=2)for(let z=cz-60;z<=cz+60;z+=2)if(hAt(x,z)>.35){const I=islAt(x,z);if(!I||!['초승달 본섬','동북섬','동북섬 동쪽','반달섬','반달 바위섬','해달섬','띠섬'].includes(I.n))L++};r.land[n]=L}
       r.cave=hAt(563,453)>.3;r.caveEnt=structs.filter(s=>s.t==='cave').length;r.ne=hAt(760,215)>.3;r.main=hAt(VIL.x,VIL.z)>.3;
-      r.keep=['초승달 본섬','동북섬','동북섬 동쪽','반달섬'].every(n=>ISL.some(I=>I.n===n));r.rocks=ISL.filter(I=>I.n==='반달 바위섬').length;
+      r.keep=['초승달 본섬','동북섬','동북섬 동쪽','반달섬','해달섬','띠섬'].every(n=>ISL.some(I=>I.n===n));r.rocks=ISL.filter(I=>I.n==='반달 바위섬').length;
       r.deep=GONE.filter(c=>typeof seaDeep==='function'&&!seaDeep(c[0],c[1])).map(c=>c[2]);
       return r}""")
     o=R['land'];o['ok']=all(v==0 for v in o['land'].values()) and o['cave'] and o['caveEnt']==1 and o['ne'] and o['main'] and o['keep'] and o['rocks']==5 and not o['deep']
@@ -23,7 +23,7 @@ async def steps(pg):
       r.lodge=structs.filter(s=>s.t==='lodge79').length;r.bridge=(SB73.built||[]).length;r.winterPort=wntPortK(PORT_SAFE[1][0],PORT_SAFE[1][1])<1;
       r.wet=structs.filter(s=>!s.own&&!s.in&&s.t!=='ferry'&&!sdef(s).water&&!sdef(s).flat&&!onDock(s.x,s.z)&&hAt(s.x,s.z)<0&&s.y==null&&!(s.yo>5)).map(s=>s.t+'@'+(s.x|0)+','+(s.z|0)).slice(0,20);
       return r}""")
-    s=R['sites'];s['ok']=len(s['ports'])==5 and s['safe']==5 and s['safeOk'] and s['boats']==5 and not s['supOff'] and s['lh']==0 and s['shopDoors']==0 and s['gates']==0 and s['lodge']==0 and s['bridge']==0 and s['winterPort'] and not set(s['places'])&{'fish','pis','lodge'} and not set(s['nobK'])&{'fish','pis','lodge79'}
+    s=R['sites'];s['ok']=len(s['ports'])==5 and s['safe']==5 and s['safeOk'] and s['boats']==5 and not s['supOff'] and s['lh']==0 and s['shopDoors']==0 and s['gates']==0 and s['lodge']==1 and s['bridge']==2 and s['winterPort'] and not set(s['places'])&{'fish','pis'} and not set(s['nobK'])&{'fish','pis'}
     # ③ 낚시
     R['fish']=await ev("""()=>{const r={};r.fsp=FSP.length;r.out=R104.fishOut.length;const zs={};for(const q of FSP)zs[q.zone]=(zs[q.zone]||0)+1;r.zones=zs;r.zk=FISH_ZK.slice();r.zoneKeys=Object.keys(FISH_ZONES);
       r.list=FISH_LIST.map(f=>f.id);r.gone=R104_FISH.filter(k=>ITEMS[k]);r.goneN=R104_FISH.length;
@@ -55,7 +55,7 @@ async def steps(pg):
       try{CR_LIST.forEach(r=>src.add(r.id||r.o||r.out))}catch(e){}RECIPES.forEach(r=>src.add(r.id));FISH_LIST.forEach(f=>src.add(f.id));
       try{FARM.ids.forEach(id=>{src.add(id);src.add('seed_'+id)})}catch(e){}try{Object.values(SM95.ore).forEach(x=>src.add(x));Object.keys(SM95.ore).forEach(x=>src.add(x))}catch(e){}
       try{SHOP.sell.forEach(x=>src.add(x.id||x))}catch(e){}['wood','stone','coin','ammoS','arrow'].forEach(x=>src.add(x));
-      try{src.add('mushbed');['mush','mush_poison','mush_censer'].forEach(x=>src.add(x))}catch(e){}
+      if(structs.some(s=>s.t==='lodge79'))src.add('rbox');try{src.add('mushbed');['mush','mush_poison','mush_censer'].forEach(x=>src.add(x))}catch(e){}
       return Object.keys(ITEMS).filter(k=>!src.has(k)&&!ITEMS[k].old&&!ITEMS[k].hide&&ITEMS[k].ty!=='fish').map(k=>k+' '+ITEMS[k].n)}""")
     if SH:
         img=await ev("""()=>{const c=document.createElement('canvas');c.width=c.height=1000;const x=c.getContext('2d');x.drawImage(MAPC,0,0,1000,1000);x.font='bold 16px sans-serif';x.textAlign='center';

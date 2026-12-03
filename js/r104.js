@@ -3,9 +3,9 @@
    '동북섬이랑 메인섬, 그리고 가운데 동굴이랑 동굴 근처 섬을 제외 모든 섬을 다 제거하고, 섬 삭제한 곳 주변에 낚시 포인트도 삭제합시다.
     몬스터들 몹도 그냥 아예 삭제하고, 우리는 낚시가 메인, 농사는 기초만 있고, PvP에 올인해 보자'
    남는 땅: 초승달 본섬 · 동북섬(+ 동북섬 동쪽 덧붙인 땅) · 가운데 동굴 바위섬 · 그 둘레 반달섬 + 반달 바위섬 5.
-   ① 땅(core.js — 서버도 같은 땅): 까마귀섬·바람섬·바람섬 남쪽·해달섬·띠섬(ISLE_OFF), 등대 바위섬 다섯(LH_ISLE)과 등대 모두(LH_GONE),
+   ① 땅(core.js — 서버도 같은 땅): 까마귀섬·바람섬·바람섬 남쪽(ISLE_OFF, 105차: 해달섬·띠섬은 산장 때문에 되살림), 등대 바위섬 다섯(LH_ISLE)과 등대 모두(LH_GONE),
       그 위 항구 둘(바람섬·까마귀섬, PORT_SITES·PORT_SAFE)·보급지 셋(0·1·16).
-   ② 그 위 장소(여기): 낚시 가게(까마귀섬 낚시섬)·식물 가게(바람섬 식물섬)·해달섬 산장·동북섬 → 띠섬 → 해달섬 돌다리 — 안 만들어요.
+   ② 그 위 장소(여기): 낚시 가게(까마귀섬 낚시섬)·식물 가게(바람섬 식물섬)·— 안 만들어요(105차: 해달섬 산장·돌다리는 되살림).
    ③ 낚시: 던질 땅이 없어진 낚시 포인트는 빼요(등대 앞바다 전부 + 없앤 섬 둘레). 그래서 등대 앞바다(A)·가을 바다(F) 구역과
       그 물고기 8종(참치·해파리·황새치·망치상어 / 연어·고등어·붉은메기·황금송어)도 없앴어요 → 물고기 도감 7종(해안 4 + 겨울 3).
    ④ 몹은 100차에 이미 모두 없앴어요(이번엔 확인만 — tools/p104_check.py).
@@ -13,17 +13,16 @@
 
 const R104={gone:{},fishOut:[],built:[],
  /* 없앤 땅 자리(가운데·반지름) — 예전 저장 정리용 */
- isl:[[168,150,90],[104,723,128],[103,846,124],[875,53,62],[845,88,52],[250,892,24],[86,274,24],[563,68,24],[928,527,24],[836,889,24]]};
+ isl:[[168,150,90],[104,723,128],[103,846,124],[250,892,24],[86,274,24],[563,68,24],[928,527,24],[836,889,24]]};
 const r104Gone=id=>{const it=ITEMS[id];if(!it)return;R104.gone[id]=it.n;REMOVED.n[id]=it.n;delete ITEMS[id]};
 const r104OnGone=(x,z)=>R104.isl.some(c=>Math.hypot(x-c[0],z-c[1])<c[2])&&hAt(x,z)<.3;
 
 /* ---------- ② 없앤 섬 위 장소 ---------- */
 if(typeof plFishCamp!=='undefined')plFishCamp=function(){};          /* 까마귀섬: 낚시섬 철조망·문·낚시 가게 */
 if(typeof plPlantIsle!=='undefined')plPlantIsle=function(){};        /* 바람섬: 식물섬 바위 언덕·문·식물 가게 */
-if(typeof lg79Place!=='undefined')lg79Place=function(){};            /* 해달섬 산장 */
-if(typeof sb73Build!=='undefined')sb73Build=function(){SB73.built=[]};   /* 동북섬 → 띠섬 → 해달섬 돌다리 */
-if(typeof PLACES!=='undefined')for(let i=PLACES.length-1;i>=0;i--)if(['fish','pis','lodge'].includes(PLACES[i].k))PLACES.splice(i,1);
-{const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(let i=NOB.length-1;i>=0;i--)if(['fish','pis','lodge79'].includes(NOB[i].k))NOB.splice(i,1)}}
+/* 105차: 해달섬·띠섬·산장·돌다리는 되살렸어요(기획자) */
+if(typeof PLACES!=='undefined')for(let i=PLACES.length-1;i>=0;i--)if(['fish','pis'].includes(PLACES[i].k))PLACES.splice(i,1);
+{const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(let i=NOB.length-1;i>=0;i--)if(['fish','pis'].includes(NOB[i].k))NOB.splice(i,1)}}
 /* 가게 상인 목록은 가게가 없어져서 비워요(자판기 줄 안 '빨간 자판기'는 항구 일반 자판기와 같은 목록이라 그대로) */
 if(typeof NPC94!=='undefined')for(const k of['fish','plant'])NPC94[k]=[];
 
@@ -39,9 +38,9 @@ delete FISH_ZONES.A;delete FISH_ZONES.F;for(const z of['A','F']){const i=FISH_ZK
   return r}}
 
 /* ---------- 가게·산장에서만 얻던 것 → 보급 상자 ----------
-   고급 낚싯대·어부 모자·농부 모자는 일반 보급 상자에서, 랜덤 상자(무엇이든 나와요)는 특수 보급 상자에서 나와요 */
+   고급 낚싯대·어부 모자·농부 모자는 일반 보급 상자에서 나와요 */
 if(typeof R94NO!=='undefined')for(const k of['rod3','hat_fisher','hat_farmer'])R94NO.delete(k);
-if(typeof r94SpecialIds!=='undefined'){const _sp=r94SpecialIds;r94SpecialIds=function(){const a=_sp.apply(this,arguments);if(ITEMS.rbox&&!a.includes('rbox'))a.push('rbox');return a}}
+/* 105차: 해달섬 산장을 되살려서 랜덤 상자는 다시 산장 주인에게서 사요 */
 
 /* ---------- 남은 목록 정리(없앤 물고기) ---------- */
 for(const L of[typeof basicVendStock!=='undefined'?basicVendStock:null,typeof PV79!=='undefined'?PV79.items:null])if(Array.isArray(L))for(let i=L.length-1;i>=0;i--){const k=Array.isArray(L[i])?L[i][0]:L[i];if(!ITEMS[k])L.splice(i,1)}

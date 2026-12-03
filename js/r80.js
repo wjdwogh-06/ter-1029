@@ -45,7 +45,9 @@ function aq80Apply(){if(typeof R==='undefined'||!R)return;const base=typeof DPR=
 {const _tk=tick;tick=function(dt){const now=performance.now(),d=now-(AQ80.last||now);AQ80.last=now;const r=_tk.apply(this,arguments);
   if(AQ80.on&&mode==='play'&&d>0&&d<250){AQ80.acc+=d;AQ80.sq+=d*d;AQ80.n++;AQ80.t+=d;
    if(AQ80.t>2000){const avg=AQ80.acc/AQ80.n,sd=Math.sqrt(Math.max(0,AQ80.sq/AQ80.n-avg*avg)),base=typeof DPR==='number'?DPR:1;AQ80.acc=AQ80.sq=AQ80.n=AQ80.t=0;
-    /* 절전 모드처럼 30fps로 묶인 기기(장면 간격이 33ms로 고르게)는 느린 게 아니라서 그대로 둬요 */
-    if(avg>26&&!(avg>31&&avg<36&&sd<2.5)){AQ80.good=0;if(AQ80.lv<AQ80.k.length-1&&base*AQ80.k[AQ80.lv]>1.001){AQ80.lv++;aq80Apply()}else if(!AQ80.sh&&opt.gfx===1){AQ80.sh=1;aq80Apply()}}
+    /* 105차: 예전엔 33ms로 고른 기기(절전 30fps)를 그냥 뒀는데, 그림이 무거워 30fps에 걸린 폰도 똑같이 33ms라 렉이 그대로였어요.
+       이제는 한 단계 낮춰 보고(시험), 다음 2초가 2.5ms 넘게 빨라지지 않으면 되돌리고 그 뒤로는 안 낮춰요(lock). */
+    if(AQ80.tr){const T=AQ80.tr;AQ80.tr=null;if(avg>T.avg-2.5){if(T.k==='sh')AQ80.sh=0;else AQ80.lv--;aq80Apply();AQ80.lock=1;AQ80.good=0;return r}}
+    if(avg>26){AQ80.good=0;if(AQ80.lock){}else if(AQ80.lv<AQ80.k.length-1&&base*AQ80.k[AQ80.lv]>1.001){AQ80.lv++;AQ80.tr={k:'lv',avg};aq80Apply()}else if(!AQ80.sh&&opt.gfx===1){AQ80.sh=1;AQ80.tr={k:'sh',avg};aq80Apply()}}
     else if(avg<14){if(++AQ80.good>=3){AQ80.good=0;if(AQ80.sh){AQ80.sh=0;aq80Apply()}else if(AQ80.lv>0){AQ80.lv--;aq80Apply()}}}else AQ80.good=0}}
   return r}}
