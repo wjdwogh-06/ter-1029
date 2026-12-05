@@ -236,7 +236,7 @@ function r107TurTick(dt){if(!R107.turs.length||P.dead||busy||INT.on)return;const
   if(s.head){const want=Math.atan2(dx,dz)-(s.r||0);s.head.rotation.y=turn(s.head.rotation.y,want,Math.min(1,dt*8))}
   s.cd107=(s.cd107||0)-dt;if(s.cd107>0)continue;
   let B=null;if(d>1.2)try{B=r95Block(s.x+dx*.9,s.z+dz*.9,dx,dz,d-.9)}catch(e){}if(B&&B.s!==s){s.cd107=.3;continue}   /* 나무·바위·벽 뒤면 못 쏴요 */
-  s.cd107=R107.TCD;const y=groundY(s.x,s.z)+1.2;try{tracer(s.x+dx*.9,y,s.z+dz*.9,P.x,groundY(P.x,P.z)+1.3,P.z)}catch(e){}try{shotSfx('smg')}catch(e){}
+  s.cd107=R107.TCD;const y=groundY(s.x,s.z)+1.2,mz=typeof t108Muzzle==='function'?t108Muzzle(s):null;try{tracer(mz?mz.x:s.x+dx*.9,mz?mz.y:y,mz?mz.z:s.z+dz*.9,P.x,groundY(P.x,P.z)+1.3,P.z)}catch(e){}if(typeof tur108Shot==='function')tur108Shot(s);try{shotSfx('smg')}catch(e){}
   if(performance.now()-R107.turWarn>15000){R107.turWarn=performance.now();toast(`🛡 ${s.by||'누군가'}의 포탑이 쏘고 있어요 · 총으로 맞히면 1분 기절해요`)}
   if(typeof R106!=='undefined')R106.lastBy=null;hurtPlayer(R107.TDMG)}}
 
