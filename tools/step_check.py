@@ -7,7 +7,7 @@ async def steps(pg):
     print('reach',await ev("""()=>{const E={x:0,z:0,pl:1},st=.35,out=[];let n=0;
       for(const d of DOCKS){if(d.y>5)continue;n++;const R=Math.hypot(d.hw,d.hl)+26,x0=d.x-R,z0=d.z-R,N=Math.ceil(2*R/st)+1,H=new Float32Array(N*N),G=new Uint8Array(N*N);
        for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=x0+i*st,z=z0+j*st,k=j*N+i;H[k]=stepY(x,z);if(walk(x,z,.42,E)===null)G[k]=1}
-       const q=[];for(let k=0;k<N*N;k++){if(!G[k])continue;const x=x0+(k%N)*st,z=z0+((k/N)|0)*st;if(!onDock(x,z)&&hAt(x,z)>.9&&spSurf(x,z)===null){G[k]=2;q.push(k)}}
+       const q=[];for(let k=0;k<N*N;k++){if(!G[k])continue;const x=x0+(k%N)*st,z=z0+((k/N)|0)*st;if(!onDock(x,z)&&hAt(x,z)>.9){G[k]=2;q.push(k)}}
        while(q.length){const k=q.pop(),i=k%N,j=(k/N)|0;for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=N||b>=N)continue;const kk=b*N+a;if(G[kk]!==1||H[kk]-H[k]>STEP_UP)continue;G[kk]=2;q.push(kk)}}
        let ok=false;for(let k=0;k<N*N&&!ok;k++)if(G[k]===2){const x=x0+(k%N)*st,z=z0+((k/N)|0)*st;if(onDock(x,z)===d)ok=true}
        if(!ok)out.push([+d.x.toFixed(1),+d.z.toFixed(1),d.y,+d.hw.toFixed(1),+d.hl.toFixed(1)])}

@@ -48,7 +48,6 @@ lkGates=function(dt){const ps=[P];if(typeof NET!=='undefined'&&NET.on)NET.player
 /* ================= ③ 가방 키트 → 설치 모드 ================= */
 const BUILD97_TIP='🔨 놓을 곳을 누르고 망치(오른쪽 조이스틱)를 톡';
 {const _p=primary;primary=function(k){const it=ITEMS[k];if(!it||it.ty!=='kit')return _p.apply(this,arguments);const bk=BUILDS[it.b];if(!bk)return _p.apply(this,arguments);
-  closePanel();if(INT.on&&!bk.indoor&&!bk.inok){toast(jo(bk.n,'은','는')+' 밖에 나가서 설치해요');return}
-  if(!INT.on&&bk.indoor){toast(jo(bk.n,'은','는')+' 텐트·집 안에서 설치해요. 들어가서 가방에서 눌러요');return}
+  closePanel();if(INT.on&&!bk.inok){toast(jo(bk.n,'은','는')+' 밖에 나가서 설치해요');return}
   setBuild(it.b);toast(BUILD97_TIP)}}
 

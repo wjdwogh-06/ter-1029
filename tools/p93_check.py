@@ -1,4 +1,4 @@
-'''93차 검사: 집 구역 16.8m · 다 지은 크기로 겹침(남 4m 거리·내 것 3m까지 겹침) · 포탑은 내 집 구역만·원 색 · 보급 다시 채우기 10/15/30분
+'''93차 검사: 집 구역 16.8m · 다 지은 크기로 겹침(남 4m 거리·내 것 3m까지 겹침) · 포탑은 내 집 구역만·원 색
  (사진 tools/out/p93_turret_ok.jpg·p93_turret_no.jpg, SHOTS=0이면 사진 없이)'''
 import json,os
 OUTD='tools/out';SH=os.environ.get('SHOTS','1')!='0'
@@ -35,13 +35,4 @@ async def steps(pg):
         await pg.evaluate("()=>{const h=window._h93;give('stone',30);give('wood',10);P.x=h.x+4;P.z=h.z+4;BPIN.x=h.x+1;BPIN.z=h.z+5}");await pg.wait_for_timeout(700);await pg.screenshot(path=OUTD+'/p93_turret_ok.jpg')
         await pg.evaluate("()=>{const h=window._h93;BPIN.x=h.x+10.5;BPIN.z=h.z+4}");await pg.wait_for_timeout(700);await pg.screenshot(path=OUTD+'/p93_turret_no.jpg')
     await pg.evaluate("()=>{setBuild(null);BPIN.on=false;removeStruct(window._h93)}")
-    # 보급 다시 채우기
-    r=await pg.evaluate('''()=>{const o={};const by={};for(const s of structs){const m=typeof s.li==='string'&&/^s(\\d+)_\\d+$/.exec(s.li);if(m)(by[m[1]]=by[m[1]]||[]).push(s.li)}
-     const four=Object.values(by).find(a=>a.length===4),more=Object.values(by).find(a=>a.length>4),sp=structs.find(s=>s.t==='spsupply');
-     o.cd=[r93Cd(four[0])/6e4,r93Cd(more[0])/6e4,r93Cd(sp.li)/6e4];
-     const T=(li,min)=>{S.looted[li]=S.day;S.box=S.box||{};S.box[li]={d:S.day,c:[]};r93T=0;r93Tick(1);S.lootT[li]=Date.now()-min*6e4;r93T=0;r93Tick(1);return !S.looted[li]&&!S.box[li]};
-     o.four9=T(four[1],9.8);o.four10=T(four[2],10.1);o.more14=T(more[1],14.8);o.more15=T(more[2],15.1);o.sp29=T(sp.li,29.5);o.sp30=T(sp.li,30.2);
-     const s=structs.find(x=>x.li===sp.li);o.geo=s.m.children[0].geometry===GEO[sdef(s).g];return o}''')
-    ok('refillCd',r['cd']==[10,15,30],r)
-    ok('refill',not r['four9'] and r['four10'] and not r['more14'] and r['more15'] and not r['sp29'] and r['sp30'] and r['geo'],r)
     print('ALL',all(res.values()))

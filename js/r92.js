@@ -27,6 +27,6 @@ function sup92More(s){const i=s.i,T=SPT[SP_THEME[i]%SPT.length],m=i%2?-1:1,th=sp
   if(keep.some(k=>Math.hypot(k[0]-lx,k[1]-lz)<k[2]))continue;C.push([lx,lz,hash(Math.round(lx*10),Math.round(lz*10),i*7+3)])}
  C.sort((a,b)=>a[2]-b[2]);let k=have;
  for(const [lx,lz] of C){if(k>=want)break;const [x,z]=W(lx,lz),h=hAt(x,z);if(h<.5||Math.abs(h-y0)>.3||onDock(x,z))continue;
-  if(s.cr.some(o=>Math.hypot(o.x-x,o.z-z)<1.75))continue;if(blocked(x,z,.75))continue;
+  if(s.cr.some(o=>Math.hypot(o.x-x,o.z-z)<1.75))continue;if(blocked(x,z,T.wh?1.5:.75))continue;
   const o=addStruct({t:'supply',x,z,r:th+hash(k,i,5)*1.2-.6,yo:0});o.li='s'+i+'_'+k;s.cr.push(o);k++}}
 

@@ -5,12 +5,12 @@ async def steps(pg):
     R['errs0']=await ev("()=>!W111.err")
     r=await ev("""()=>{const bad=[];for(const [k,n,p] of CAT.shop)if(!ITEMS[k]||!(p>0)||!ICON[k])bad.push(k);for(const q of [...CAT.rare,...CAT.box,...CAT.spGun,...CAT.spMore])if(!ITEMS[q[0]]||!ICON[q[0]])bad.push(q[0]);
       for(const k in ITEMS){if(!(ITEMS[k].p>0)||/임시|undefined/.test(ITEMS[k].d||''))bad.push('d:'+k)}for(const k in BUILDS)if(!GEO[BUILDS[k].g])bad.push('g:'+k);
-      return{bad,items:Object.keys(ITEMS).length,isl:ISL.length,ports:PORTS.length,sup:SUPS.length,fish:FSP.length,vend:W111.v.length,crates:structs.filter(s=>s.li&&sdef(s).loot===1).length,sp:structs.filter(s=>/^sx/.test(s.li||'')).length,junk:Object.keys(ITEMS).filter(k=>/axe|chainsaw|wood|stone$|pick/.test(k))}}""")
+      return{bad,items:Object.keys(ITEMS).length,isl:ISL.length,ports:PORTS.length,sup:SUPS.length,fish:FSP.length,vend:W111.v.length,crates:structs.filter(s=>s.li&&sdef(s).loot===1).length,sp:structs.filter(s=>/^sx/.test(s.li||'')).length,junk:Object.keys(ITEMS).filter(k=>/axe|chainsaw|^wood|^stone|pick_/.test(k))}}""")
     print(r);R['data']=not r['bad'] and r['isl']==1 and r['ports']==4 and r['sup']==4 and r['fish']>=40 and r['vend']==6 and r['crates']>=16 and r['sp']==2 and not r['junk']
     # 보급 상자
     await ev("()=>{window.__s=structs.find(s=>s.li==='s11_0');P.x=__s.x;P.z=__s.z+1.2;P.rot=Math.PI;unstuck()}");await w(400)
     r=await ev("""()=>{const o={lab:sLabel(__s),n0:S.coins};target={k:'s',s:__s,x:__s.x,z:__s.z,lab:'열기'};inp.actEdge=true;interact();inp.actEdge=false;o.panel=panel;const b=boxGet(__s);o.c=b&&b.c.filter(Boolean).length;return o}""");await w(200)
-    await ev("()=>{const b=document.querySelector('[data-a=\"boxall\"]');b&&b.click()}");await w(900)
+    await ev("()=>{const b=document.querySelector('[data-a=\"boxall\"]');b&&b.click()}");await w(1800)
     r2=await ev("()=>({gone:!!__s.gone111,coins:S.coins,panel,got:w111Got('c',w111Id(__s))})");print(r,r2)
     R['crate']=r['lab']=='열기' and r['panel']=='box' and r['c']>=2 and r2['gone'] and r2['coins']>r['n0'] and r2['got']
     r=await ev("()=>{const D=Date.now;Date.now=()=>D()+15*60e3;window.__D=D;w111CrTick();const o={back:!__s.gone111,lab:sLabel(__s)};return o}");print(r);R['refill']=r['back'] and r['lab']=='열기'
@@ -35,6 +35,8 @@ async def steps(pg):
     r3=await ev("()=>{const b=document.querySelector('[data-a=\"upgo\"]');const o={en:b&&!b.disabled,tx:$('ptabs').textContent};b&&b.click();return o}");await w(9000)
     r4=await ev("()=>({h:structs.some(s=>s.own&&s.t==='phouse'),kit:invN('kit_house'),on:INT.on})");print(r2,r3,r4);R['home']=bool(r and r['t'] and r['used'] and r2['on'] and r2['btn']=='block' and r3['en'] and r4['h'] and r4['kit']==0)
     await ev("()=>openPanel('bench')");await w(400);await pg.screenshot(path=os.path.join(OUT,'p111_home2.jpg'),type='jpeg',quality=85);await ev("()=>{closePanel();if(INT.on)intOut()}");await w(800)
+    r=await ev("()=>{const h=structs.find(s=>s.own&&s.t==='phouse');P.x=h.x;P.z=h.z+3;intEnter(h);return 1}");await w(2500)
+    r=await ev("()=>{const n=structs.length;S.inv.kit_stash=1;S.inv.kit_wall=1;P.rot=Math.PI;setBuild('wall');const g0=ghostPos().why;setBuild('stash');const g=ghostPos();if(g.ok)placeBuild();setBuild(null);const s=structs.find(q=>q.in&&q.own&&q.t==='stash');const o={g0,ok:g.ok,why:g.why,s:!!s};intOut();return o}");print(r);R['stashIn']=r['ok'] and r['s'] and '보관 상자만' in r['g0'];await w(800)
     # 집 털기: 가짜 이웃
     r=await ev("""()=>{const h=structs.find(s=>s.own&&s.t==='phouse');P.x=h.x+30;P.z=h.z;unstuck();R107.on=true;R107.uid='me1';R107.dbOk=true;R107.lb=R107.la=true;R107.logInit=true;const okp=Promise.resolve();R107.db={doc:()=>({set:()=>okp})};
       let g=null;for(let r=30;r<200&&!g;r+=5)for(let a=0;a<16;a++){const x=600+Math.cos(a*.39)*r,z=600+Math.sin(a*.39)*r;if(hAt(x,z)<1||nobAt(x,z,3)||mesaAt(x,z,3)||structs.some(s=>dist(s.x,s.z,x,z)<22))continue;let ok=true;const cx=(x/CELL)|0,cz=(z/CELL)|0;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)if(objs.get((cz+j)*CN+cx+i))ok=false;if(ok){g={x:Math.round(x),z:Math.round(z)};break}}

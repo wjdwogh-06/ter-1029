@@ -12,7 +12,7 @@
    ① 남이 놓은 설치물(텐트·집·포탑·밭 빼고)은 총으로 체력 300을 깎아 부술 수 있어요(95차) → 부서진 건 주인이 꺼져 있어도 계속 없어요.
    ② 텐트·집은 문을 부수고 들어가요(raid111.js).
    ③ 친구 집은 6자리 비밀번호를 맞히면 들어가요(91차). 3번 틀리면 20초 기다려요. 비밀번호는 해시로만 저장해요.
-   ④ 보관 상자: 남의 집 안의 상자, 또는 그 사람 집 구역 밖에 둔 상자에서 가져갈 수 있어요(보관함은 사람마다 하나라 그 사람 보관함 전부).
+   ④ 보관 상자: 밖에 둔 상자는 언제든, 집 안 상자는 들어가서 털어요. 절반까지·보호 시간은 raid111.js(보관함은 사람마다 하나).
    ⑤ 쓰러진 사람의 가방은 누구나 주울 수 있어요(먼저 줍는 사람이 가져가요).
    ⑥ 자동 포탑: 전기가 들어오는 남의 포탑은 사거리(8m) 안의 다른 사람을 쏴요(맞는 사람 화면이 판정, 안전 구역 안은 안 쏴요). 총으로 체력 120을 깎으면 1분 기절(91차). */
 const R107={on:false,db:null,user:null,uid:null,dbOk:null,canW:null,err:'',
@@ -174,8 +174,7 @@ if(typeof r106BsApply==='function'){const _a=r106BsApply;r106BsApply=function(pe
 
 /* ---------- 약탈: 부수기 · 철거 · 보관함 · 가방 · 집 비밀번호 ---------- */
 function r107NoW(){const n=performance.now();if(n-R107.warnW<8000)return;R107.warnW=n;toast('약탈은 게임 링크에 \'참여\' 권한으로 초대된 사람만 할 수 있어요')}
-function r107StashOk(s){if(R107.dbOk===false)return false;if(raidShield(raidState(s.r107)))return false;if(s.in)return INT.on&&curHK()===s.hk;
- for(const h of structs)if(h.r107===s.r107&&!h.in&&isZoneT(h.t)&&zoneIn(zoneRect(h.x,h.z,h.r,h.t),s.x,s.z,0))return false;return true}   /* 들어간 집 안의 상자, 또는 구역 밖에 둔 상자 */
+function r107StashOk(s){if(R107.dbOk===false)return false;if(raidShield(raidState(s.r107)))return false;return !s.in||INT.on&&curHK()===s.hk}   /* 밖에 둔 상자, 또는 들어간 집 안의 상자 */
 {const _rs=removeStruct;removeStruct=function(s){const r=_rs.apply(this,arguments);
   try{if(s&&s.r107&&R107.raid>0&&!R107.sync&&!structs.includes(s)){if(r107Act(s.r107,'x',r107Key(s))){const M=R107.rend.get(s.r107);if(M)for(const[k,v]of M)if(v===s){M.delete(k);break}}try{r106ObjShow(s)}catch(e){}}}catch(e){console.error('107차 부숨',e)}
   return r}}

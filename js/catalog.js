@@ -23,7 +23,7 @@ const CAT={
 
 ITEMS.kit_house={n:'집 짓기 키트',ic:'h82_kit_floor2',ty:'res',p:3000,d:'텐트 안 [집 관리]에서 쓰면 텐트가 집이 돼요. 집은 사라지지 않아요'};
 {const P0={};for(const [k,n,p] of CAT.shop)P0[k]=Math.round(p/n);for(const [k,p] of CAT.rare)P0[k]=p;
- const D={kit_tent:'펴면 내 구역이 생겨요. 실제 12시간 뒤 사라지니 그 전에 집으로 지어요',kit_stash:'물건을 맡기는 상자. 쓰러져도 안전해요. 상자끼리 모두 이어져 있어요',
+ const D={kit_tent:'펴면 내 구역이 생겨요. 실제 12시간 뒤 사라지니 그 전에 집으로 지어요',kit_stash:'쓰러져도 물건이 안전해요. 집 안에 두어야 문이 지켜 줘요. 상자끼리 모두 이어져 있어요',
   kit_fence:'값싼 나무 벽',kit_gwood:'나무 울타리에 다는 문. 나만 열고 닫아요',kit_wall:'튼튼한 돌 벽',kit_gate:'돌 울타리에 다는 문. 나만 열고 닫아요',kit_fire:'옆에서 쉬면 에너지가 빨리 차요. 밤도 밝혀요',
   kit_wiring:'집에 전기를 넣어요. 발전기를 놓으면 자동 포탑이 움직여요',kit_power:'집이 받을 수 있는 전력이 최대 100이 돼요. 포탑을 더 세울 수 있어요',kit_floor2:'집을 2층으로 올려요. 안이 넓어지고 내 구역도 1.5배가 돼요',
   kit_gen:'기름을 넣으면 전력 40을 만들어요. 내 집 구역 안, 밖에 놓아요',fuel:'발전기에 넣어요. 1통이면 4시간',turret_auto:'내 집 구역에 들어온 사람을 쏴요. 전력 30이 필요해요',
@@ -35,7 +35,7 @@ ITEMS.kit_house={n:'집 짓기 키트',ic:'h82_kit_floor2',ty:'res',p:3000,d:'�
  for(const k of Object.keys(WEAP))if(k!=='fist'&&!ITEMS[k])delete WEAP[k];
  for(const k in ITEMS)if(ITEMS[k].d)ITEMS[k].d=ITEMS[k].d.replace(/\s*\([^()]*(임시|특수 보급|필요|예정)[^()]*\)/g,'').trim();
  for(const k in BUILDS){const b=BUILDS[k],kit=b.kit||(k==='phouse'||k==='phouse2'?'kit_house':null);b.c=kit?{[kit]:1}:{};const it=ITEMS[b.kit];if(it&&it.d)b.d=it.d}
- BUILDS.ptent.upg={to:'phouse',c:{kit_house:1}};
+ BUILDS.stash.inok=1;BUILDS.ptent.upg={to:'phouse',c:{kit_house:1}};
  PV79.items=CAT.shop}
 
 /* ---------- 뽑기 ---------- */

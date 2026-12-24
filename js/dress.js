@@ -104,30 +104,10 @@ function dressDirty(x,z,pad=4){for(const r of regions){if(Math.abs(r.cx-x)>REG/2
 function dressCull(x,z){let built=0;for(let ri=0;ri<regions.length;ri++){const r=regions[ri],ax=Math.abs(r.cx-x),az=Math.abs(r.cz-z),near=opt.gfx&&ax<REG*.5+46&&az<REG*.5+52;
   if(near&&!r.d&&!r.dn&&!built){dressBuild(r,ri);built=1}if(r.d){let v=!!near;if(v){_sp.center.set(r.cx,1,r.cz);_sp.radius=REG*.71+2;v=_fr.intersectsSphere(_sp)}r.d.visible=v;if(ax>REG*.5+110||az>REG*.5+110){scene.remove(r.d);r.d.geometry.dispose();r.d=null}}}}
 let _smk=null;function smokeTex(){if(_smk)return _smk;const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d'),g=k.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.55,'rgba(255,255,255,.9)');g.addColorStop(.8,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');k.fillStyle=g;k.fillRect(0,0,64,64);return _smk=new THREE.CanvasTexture(c)}
-/* ---- supply spots ---- */
-const SUPV=[
-/* 6차 정리(기획자 요청: 붙어 있거나 다니기 불편한 것 없게): 상자끼리 1.2m 넘게(사람이 편하게 지나가게) 띄우고, 장식은 철조망(뒤 z-5.4, 왼쪽 x-3.9)과 상자에서 떨어뜨림. 모래주머니로 둘러싸 갇히는 곳 없음 */
- {cr:[[0,.4,.1,.37],[2.5,1.6,.4],[-2.4,1.8,-.3],[.2,3.4,.8]],de:[['pallet',0,.4,.1,4.6],['chute',-1.2,-2.6,-.444],['jerry',3.7,-.2,.4],['supsign',3.6,3.6,-.15],['tuftdeco',0,0,0]],lamp:[3.3,-1.6],smoke:[2.0,-2.2]},
- {cr:[[-1.6,1.6,.2],[1.5,1.6,-.25],[0,3.9,.5],[3.3,3.7,-.6]],de:[['suptent',0,-2.0,0],['radio',-.9,-2.0,.1],['ammostack',.6,-2.2,-.2],['jerry',3.3,-.6,-.5],['supsign',-3.5,3.2,.2],['ropefence',3.7,-3.2,1.57]],lamp:[3.6,.9],smoke:[-2.8,-2.9]},
- {cr:[[0,-.6,0],[-2.3,1.3,.3],[2.3,1.4,-.3],[0,3.2,.1]],de:[['sbagArc',0,-3.6,0],['ammostack',-2.4,-1.6,.5],['jerry',1.6,-1.7,-.3],['supsign',3.6,3.2,-.2],['flag_blue',.9,-3.75,0,5]],lamp:[-3.6,2.6],smoke:[3.3,-2.8]},
- {cr:[[-1.6,0,-.1,.37],[1.8,.4,.25,.37],[0,2.6,.5],[-3.1,2.9,-.4]],de:[['pallet',-1.6,0,-.1,4.6],['pallet',1.8,.4,.25,4.6],['tarppile',3.0,-2.0,.3],['chute',-1.0,-3.0,2.6],['supsign',3.5,2.6,-.2],['ropefence',2.9,-4.0,0]],lamp:[-3.4,1.1],smoke:[.2,-1.2]}];
-function buildSupply(){SUPS.forEach(s=>{const i=s.i,V=SUPV[i%SUPV.length],n=2+i%3,y0=hAt(s.x,s.z),mir=i%2?-1:1;s.cr=[];
-  for(let k=0;k<n;k++){const c=V.cr[k],o=addStruct({t:k===0&&i%4===2?'chest':'supply',x:s.x+c[0]*mir,z:s.z+c[1],r:c[2]*mir,yo:k===0&&i%4===2?0:c[3]||0});o.li='s'+i+'_'+k;s.cr.push(o)}
-  for(const [type,lx,lz,rot,scale=1] of V.de){
-    if(type==='tuftdeco')continue;
-    const x=s.x+lx*mir,z=s.z+lz,r=rot*mir;
-    const m=mesh(GEO[type],MATT);m.scale.setScalar(scale);
-    m.position.set(x,hAt(x,z)-.03,z);m.rotation.y=r+(type==='chute'&&mir<0?Math.PI:0);
-    m.userData.layoutName=type;scene.add(m);
-    if(type==='sbagArc')m.userData.layoutBlock=addStruct({t:'blk',x:x+Math.sin(r)*.27,z:z+Math.cos(r)*.27,r});
-  }
-  const flare=mesh(GEO.flarecan,MATT);flare.userData.layoutName='신호탄';
-  flare.position.set(s.x+V.smoke[0]*mir,y0-.03,s.z+V.smoke[1]);scene.add(flare);
-  addStruct({t:'suplamp',x:s.x+V.lamp[0]*mir,z:s.z+V.lamp[1],r:.4*mir});
-  const G=new THREE.Group();G.position.set(s.x+V.smoke[0]*mir,y0,s.z+V.smoke[1]);const sp=[];for(let q=0;q<9;q++){const g=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex(),color:q%3?0xf26a1e:0xffa24a,transparent:true,opacity:.5,depthWrite:false}));g.userData.p=q/9;G.add(g);sp.push(g)}scene.add(G);flare.attach(G);SMOKES.push({s,G,sp,t:0})})}
+let buildSupply=()=>{};   /* 보급지는 supply.js */
 /* ---- bridges where a path crosses a river ---- */
 function buildBridges(){let a=-1;const P=PATHS,end=i=>{if(a<0)return;const A=P[Math.max(0,a-2)],B=P[Math.min(P.length-1,i+1)];const L=dist(A.x,A.z,B.x,B.z)+1.2;a=-1;if(L>34||L<3)return;if(hAt(A.x,A.z)<.4||hAt(B.x,B.z)<.4)return;const cx=(A.x+B.x)/2,cz=(A.z+B.z)/2,r=Math.atan2(B.x-A.x,B.z-A.z);
-   if(DOCKS.some(d=>dist(d.x,d.z,cx,cz)<6))return;const m=mesh(bridgeGeo(L),MATT);m.position.set(cx,.06,cz);m.rotation.y=r;m.userData.layoutName="다리";scene.add(m);addDock(cx,cz,r,1.2,L/2,.87)};
+   if(DOCKS.some(d=>dist(d.x,d.z,cx,cz)<6))return;let top=0;for(let t=0;t<=1;t+=.05)for(const u of[-1.2,0,1.2])top=Math.max(top,hAt(cx+Math.sin(r)*(t-.5)*L+Math.cos(r)*u,cz+Math.cos(r)*(t-.5)*L-Math.sin(r)*u));const up=clamp(top-.8,0,.4),m=mesh(bridgeGeo(L),MATT);m.position.set(cx,.06+up,cz);m.rotation.y=r;m.userData.layoutName="다리";scene.add(m);addDock(cx,cz,r,1.2,L/2,.87+up)};
  for(let i=0;i<P.length;i++){const wet=hAt(P[i].x,P[i].z)<.3,jump=i>0&&dist(P[i].x,P[i].z,P[i-1].x,P[i-1].z)>5;if(jump)end(i-1);if(wet){if(a<0)a=i}else end(i-1)}end(P.length-1)}
 /* ---- village and outpost touches ---- */
 function villageDress(){/* the old village and outpost were removed; town dressing lives in ports.js */}

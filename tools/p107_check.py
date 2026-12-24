@@ -71,20 +71,20 @@ async def body(c,R,errs):
       const T=ad({t:'ptent',x:sp.x,z:sp.z,at:Date.now()}),F1=ad({t:'fence',x:sp.x-3,z:sp.z+5}),F3=ad({t:'fence',x:sp.x+3,z:sp.z+5}),ST1=ad({t:'stash',x:sp.x+4.5,z:sp.z+1});
       const H=ad({t:'phouse',x:sp.hx,z:sp.hz});H.el=1;const F2=ad({t:'fence',x:sp.hx+5,z:sp.hz+6}),TU=ad({t:'turret',x:sp.hx-5,z:sp.hz+6}),G=ad({t:'gen',x:sp.hx+5,z:sp.hz-1.5});G.fe=Date.now()+3600e3;
       const ix=INT.x+1.5,iz=INT.z-1,ST2=ad({t:'stash',x:ix,z:iz,in:1,hk:homeKey(H),yo:INT.y-hAt(ix,iz)});if(ST2.m)ST2.m.visible=false;
-      S.stash={wood:30,stone:12};S.hpw=S.hpw||{};S.hpw[homeKey(H)]={pw:'123456',v:1};S.bag={x:sp.x+8,z:sp.z-4,inv:{wood:5,ammoS:20}};placeBag();
+      S.np111=0;S.stash={ammoS:30,fuel:12};S.hpw=S.hpw||{};S.hpw[homeKey(H)]={pw:'123456',v:1};S.bag={x:sp.x+8,z:sp.z-4,inv:{kit_wall:5,ammoS:20}};placeBag();
       pw82Solve();save();P.x=sp.x;P.z=sp.z+9;return{tu:TU.pw||0,hk:homeKey(H),n:structs.filter(s=>s.own).length}}""",sp)
     R['setup']=setup
     await A.wait_for_timeout(5000)
     st=await A.evaluate("""()=>{const o=JSON.parse(__raw107.get('__db107')||'{}'),B=o['bases/uA'];if(!B)return{none:1,dbOk:R107.dbOk,lb:R107.lb,la:R107.la};const js=JSON.stringify(B);
       return{L:B.L.length,T:B.T,st:B.st,bag:!!B.bag&&B.bag.i,pw:Object.values(B.pw||{}).map(p=>[p[0].length,p[1].length,p[2]]),plain:js.includes('123456'),b:B.b,n:B.n,dbOk:R107.dbOk,turPe:B.L.filter(q=>B.T[q[0]]==='turret').map(q=>q[8]>Date.now()/1000),in:B.L.filter(q=>q[4]&2).length,size:js.length}}""")
-    R['saved']=st;R['saved_ok']=not st.get('none') and st['L']>=9 and st['st']=={'wood':30,'stone':12} and st['bag']=={'wood':5,'ammoS':20} and st['pw']==[[16,32,1]] and not st['plain'] and st['dbOk'] is True and st['turPe']==[True] and st['in']==1
+    R['saved']=st;R['saved_ok']=not st.get('none') and st['L']>=9 and st['st']=={'ammoS':30,'fuel':12} and st['bag']=={'kit_wall':5,'ammoS':20} and st['pw']==[[16,32,1]] and not st['plain'] and st['dbOk'] is True and st['turPe']==[True] and st['in']==1
     # B 가 A 기지 앞으로
     await put(Bp,sp['x']+1,sp['z']+10);await Bp.wait_for_timeout(1800)
     SEE="""()=>{const M=R107.rend.get('uA');const L=M?[...M.values()]:[];const f=t=>L.filter(s=>s.t===t);const H=f('phouse')[0],st=L.filter(s=>s.t==='stash'),bag=R107.bags.get('uA');
       const out=st.find(s=>!s.in),F=f('fence');return{n:L.length,types:L.map(s=>s.t).sort().join(','),pw:H?String(H.pw91).slice(0,2):null,stashLab:out?sLabel(out):null,bag:bag?sLabel(bag):null,
        demo:F.map(s=>canDemo(s)),block:F.length?inStruct(F[0],F[0].x,F[0].z,.2):null,by:F[0]&&F[0].by,houseLab:H?(()=>{const x0=P.x,z0=P.z;P.x=H.x;P.z=H.z+3.2;const l=sLabel(H);P.x=x0;P.z=z0;return l})():null}}"""
     s1=await Bp.evaluate(SEE);R['seeB']=s1
-    R['see_ok']=s1['n']==9 and s1['pw']=='h:' and s1['stashLab']=='📦 보관함 털기' and s1['bag'] and '가방 줍기' in s1['bag'] and s1['demo'].count(True)==2 and s1['demo'].count(False)==1 and s1['block'] is True and s1['houseLab']=='🔒 들어가기'
+    R['see_ok']=s1['n']==9 and s1['pw']=='h:' and s1['stashLab']=='📦 보관함 털기' and s1['bag'] and '가방 줍기' in s1['bag'] and s1['demo'].count(True)==0 and s1['block'] is True and s1['houseLab']=='🔒 들어가기'
     if SHOTS:await Bp.screenshot(path=os.path.join(OUT,'p107_see.jpg'),type='jpeg',quality=85)
     # A 가 나가요 → B 에는 그대로 → B 가 다시 켜도 그대로
     await A.close();await Bp.wait_for_timeout(2500)
@@ -96,23 +96,23 @@ async def body(c,R,errs):
     r1=await Bp.evaluate("""()=>{const M=R107.rend.get('uA'),F=[...M.values()].filter(s=>s.t==='fence').sort((a,b)=>a.x-b.x),F1=F[0];const h0=F1.hp;R95.shooting=true;try{r95HitStruct(F1,120,F1.x,F1.z);var h1=F1.hp;r95HitStruct(F1,200,F1.x,F1.z)}finally{R95.shooting=false}
       return{h0,h1,gone:!structs.includes(F1),log:R107.log.map(e=>e[4]+':'+e[5])}}""")
     R['shoot']=r1;R['shoot_ok']=r1['h0']==300 and r1['h1']==180 and r1['gone'] and len(r1['log'])==1 and r1['log'][0].startswith('x:fence@')
-    # ② 텐트 구역 철거(재료 절반)
-    r2=await Bp.evaluate(f"""()=>{{const M=R107.rend.get('uA'),F3=[...M.values()].find(s=>s.t==='fence'&&Math.hypot(s.x-{sp['x']}-3,s.z-{sp['z']}-5)<1);const w0=S.inv.wood||0;P.x=F3.x;P.z=F3.z+1.2;setBuild('demo');placeBuild();setBuild(null);
-      return{{gone:!structs.includes(F3),wood:(S.inv.wood||0)-w0,bund:typeof drops!=='undefined'?drops.length:0,log:R107.log.length}}}}""")
-    R['demo']=r2;R['demo_ok']=r2['gone'] and r2['log']==2
+    # ② 집 문을 총으로 부수기 → 비밀번호 없이 들어가기
+    r2=await Bp.evaluate("()=>{const H=[...R107.rend.get('uA').values()].find(s=>s.t==='phouse');let n=0;R95.shooting=true;try{while(!door111Open(H)&&n<200){r95HitStruct(H,12,H.x,H.z+2);n++}}finally{R95.shooting=false}return{n,open:door111Open(H),lab:sLabel(H),still:structs.includes(H),log:R107.log.length}}")
+    R['door']=r2;R['door_ok']=r2['n']==50 and r2['open'] and '들어가기' in r2['lab'] and r2['still'] and r2['log']==2
     # ③ 보관함 털기
     await put(Bp,sp['x']+4.5,sp['z']+2.3)
     await Bp.evaluate("()=>{const st=[...R107.rend.get('uA').values()].find(s=>s.t==='stash'&&!s.in);R107.st={s:st,uid:'uA'};openPanel('r107st')}")
     await Bp.wait_for_timeout(300);t0=await Bp.evaluate("()=>$('pbody').textContent")
     await Bp.click('[data-a=r107all]');await Bp.wait_for_timeout(300)
-    r3=await Bp.evaluate("()=>({wood:S.inv.wood||0,stone:S.inv.stone||0,txt:$('pbody').textContent.slice(0,60),log:R107.log.map(e=>e[4])})")
+    r3=await Bp.evaluate("()=>({fuel:S.inv.fuel||0,ammoS:S.inv.ammoS||0,txt:$('pbody').textContent.slice(0,60),log:R107.log.map(e=>e[4])})")
     if SHOTS:await Bp.screenshot(path=os.path.join(OUT,'p107_stash.jpg'),type='jpeg',quality=85)
     await Bp.evaluate("()=>closePanel()")
-    R['stash']=r3;R['stash_ok']=('나무' in t0) and r3['stone']>=12 and '비었어요' in r3['txt'] and r3['log'][-1]=='t'
+    R['stash']=r3;R['stash_ok']=('탄알' in t0) and r3['fuel']==6 and r3['ammoS']>=15 and '다 가져갔어요' in r3['txt'] and r3['log'][-1]=='t'
     # ④ 쓰러진 가방 줍기
     r4=await Bp.evaluate("""()=>{const s=R107.bags.get('uA');if(!s)return{none:1};const a0=S.inv.ammoS||0;P.x=s.x;P.z=s.z+.8;r107TakeBag(s);return{ammo:(S.inv.ammoS||0)-a0,gone:!R107.bags.has('uA'),log:R107.log.map(e=>e[4])}}""")
     R['bag']=r4;R['bag_ok']=r4.get('ammo')==20 and r4.get('gone') and r4['log'][-1]=='g'
-    # ⑤ 집 비밀번호
+    # ⑤ 집 비밀번호(부서진 문은 10분 동안 그냥 들어가지니 닫힌 것으로 두고 확인)
+    await Bp.evaluate("()=>{window.__do=door111Open;door111Open=()=>false}")
     await put(Bp,sp['hx'],sp['hz']+3.4)
     await Bp.evaluate("()=>{const H=[...R107.rend.get('uA').values()].find(s=>s.t==='phouse');intEnter(H)}");await Bp.wait_for_timeout(300)
     k1=await Bp.evaluate("()=>panel");
@@ -120,12 +120,12 @@ async def body(c,R,errs):
     wrong=await Bp.evaluate("()=>({int:INT.on,panel,t:__toasts.slice(-1)[0]})")
     home0=await Bp.evaluate("()=>JSON.stringify(S.home)")
     await Bp.evaluate("()=>{PW91.buf='123456'}");await Bp.click('[data-a=pw91ok]');await Bp.wait_for_timeout(2600)
-    inside=await Bp.evaluate("""()=>{const H=[...R107.rend.get('uA').values()].find(s=>s.t==='phouse'),st2=[...R107.rend.get('uA').values()].find(s=>s.t==='stash'&&s.in);setBuild('bench');const g=ghostPos();setBuild(null);
+    inside=await Bp.evaluate("""()=>{const H=[...R107.rend.get('uA').values()].find(s=>s.t==='phouse'),st2=[...R107.rend.get('uA').values()].find(s=>s.t==='stash'&&s.in);setBuild('stash');const g=ghostPos();setBuild(null);
       return{int:INT.on,isH:INT.s===H,vis:!!(st2&&st2.m&&st2.m.visible),lab:st2?sLabel(st2):null,place:g.ok,why:g.why||'',home:JSON.stringify(S.home)}}""")
     if SHOTS:await Bp.screenshot(path=os.path.join(OUT,'p107_inside.jpg'),type='jpeg',quality=85)
     R['pw']={'kp':k1,'wrong':wrong,'inside':inside}
-    R['pw_ok']=k1=='pw91' and not wrong['int'] and '틀렸' in (wrong['t'] or '') and inside['int'] and inside['isH'] and inside['vis'] and inside['lab']=='📦 보관함 털기' and not inside['place'] and '다른 사람 집' in inside['why'] and inside['home']==home0
-    await Bp.evaluate("()=>intOut()");await Bp.wait_for_timeout(1500)
+    R['pw_ok']=k1=='pw91' and not wrong['int'] and '틀렸' in (wrong['t'] or '') and inside['int'] and inside['isH'] and inside['vis'] and inside['lab']=='📦 보관함 털기' and not inside['place'] and ('다른 사람 집' in inside['why']) and inside['home']==home0
+    await Bp.evaluate("()=>{intOut();door111Open=__do}");await Bp.wait_for_timeout(1500)
     # ⑥ 남의 포탑 — 사거리 안이면 맞고, 총으로 맞히면 기절
     await put(Bp,sp['hx']-5,sp['hz']+11);await Bp.evaluate("()=>{S.hp=100;P.inv=0}");await Bp.wait_for_timeout(2200)
     t1=await Bp.evaluate("()=>{const T=R107.turs[0];return{hp:S.hp,n:R107.turs.length,pe:T?T.pe107>Date.now():null}}")
@@ -137,17 +137,17 @@ async def body(c,R,errs):
     s4=await Bp.evaluate(SEE+"")
     acts=await Bp.evaluate("()=>{const o=JSON.parse(__raw107.get('__db107')||'{}');const a=o['acts/uB'];return a?a.L.map(e=>e[4]):null}")
     R['afterRaid']={'see':{k:s4[k] for k in('n','types','stashLab','bag')},'acts':acts}
-    R['raidpersist_ok']=s4['n']==7 and s4['bag'] is None and acts==['x','x','t','g']
+    R['raidpersist_ok']=s4['n']==8 and s4['bag'] is None and acts==['x','o','t','g']
     # A 가 다시 들어와요 → 내 기지에 반영
     A2=await boot(c,errs,'A2','who=A');await A2.wait_for_timeout(3500)
     a2=await A2.evaluate("""()=>({fence:structs.filter(s=>s.own&&s.t==='fence').length,stash:S.stash,bag:S.bag,ack:S.r107ack,toasts:__toasts.filter(t=>t.includes('🏚')),house:structs.filter(s=>s.own&&s.t==='phouse').length})""")
-    R['ownerBack']=a2;R['owner_ok']=a2['fence']==1 and a2['stash']=={} and a2['bag'] is None and 'uB' in (a2['ack'] or {}) and len(a2['toasts'])==1 and '설치물 2개' in a2['toasts'][0] and '보관함에서 42개' in a2['toasts'][0] and '가방에서 25개' in a2['toasts'][0] and a2['house']==1
+    R['ownerBack']=a2;R['owner_ok']=a2['fence']==2 and a2['stash']=={'ammoS':15,'fuel':6} and a2['bag'] is None and 'uB' in (a2['ack'] or {}) and len(a2['toasts'])==1 and '문을 부쉈어요' in a2['toasts'][0] and '설치물 1개' in a2['toasts'][0] and '보관함에서 21개' in a2['toasts'][0] and '가방에서 25개' in a2['toasts'][0] and a2['house']==1
     for _ in range(20):
         await Bp.wait_for_timeout(700)
         if await Bp.evaluate("()=>{const o=JSON.parse(__raw107.get('__db107')||'{}');return R107.log.length===0&&o['acts/uB']&&o['acts/uB'].L.length===0}"):break
     pr=await Bp.evaluate("()=>{const o=JSON.parse(__raw107.get('__db107')||'{}');const B=o['bases/uA'];return{dirty:R107.logDirty,wA:R107.wA,na:Math.round(R107.nextA-performance.now()),init:R107.logInit,dbOk:R107.dbOk,log:R107.log.length,acts:(o['acts/uB']||{}).L?o['acts/uB'].L.length:null,ackB:B&&B.ack&&B.ack.uB>0,L:B&&B.L.length}}")
     s5=await Bp.evaluate(SEE);R['prune']=pr;R['afterAck']=s5['n']
-    R['prune_ok']=pr['log']==0 and pr['acts']==0 and pr['ackB'] and s5['n']==7
+    R['prune_ok']=pr['log']==0 and pr['acts']==0 and pr['ackB'] and s5['n']==8
     # room 같이 켜도 겹쳐 안 보임(106차 presence 대신 db)
     rm=await Bp.evaluate("()=>({r106:R106.on,peers:[...R106.peers.values()].filter(r=>r.ok).map(r=>({nm:r.nm,bd:r.pres&&r.pres.bd,u:r.pres&&r.pres.u})),bs:[...R106.bs.keys()],dup:structs.filter(s=>s.r106&&!s.r107).length})")
     R['room']=rm;R['room_ok']=rm['r106'] and any(p['u']=='uA' and p['bd']==1 for p in rm['peers']) and rm['dup']==0
@@ -155,11 +155,11 @@ async def body(c,R,errs):
     C=await boot(c,errs,'C','who=C&ro=1');await put(C,sp['hx']+5,sp['hz']+8);await C.wait_for_timeout(2500)
     cv=await C.evaluate("""()=>{const M=R107.rend.get('uA');const L=M?[...M.values()]:[];const F=L.find(s=>s.t==='fence');if(!F)return{n:L.length,dbOk:R107.dbOk};const h0=F.hp;R95.shooting=true;try{r95HitStruct(F,400,F.x,F.z)}finally{R95.shooting=false}
       return{n:L.length,dbOk:R107.dbOk,hp:F.hp===h0,still:structs.includes(F),demo:canDemo(F),log:R107.log.length,warn:__toasts.some(t=>t.includes('참여'))}}""")
-    R['viewer']=cv;R['viewer_ok']=cv.get('dbOk') is False and cv.get('still') and cv.get('hp') and cv.get('demo') is False and cv.get('log')==0 and cv['n']==7
+    R['viewer']=cv;R['viewer_ok']=cv.get('dbOk') is False and cv.get('still') and cv.get('hp') and cv.get('demo') is False and cv.get('log')==0 and cv['n']==8
     await C.close()
     # 가짜 기지 여럿 — 계산 시간, 150m 밖은 안 만듦
     pf=await Bp.evaluate("""async(N)=>{const o=JSON.parse(__raw107.get('__db107')||'{}');let s=1;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
-      for(let i=0;i<N;i++){const cx=100+rnd()*800,cz=100+rnd()*800,L=[];for(let j=0;j<300;j++)L.push([0,Math.round((cx+rnd()*30)*10),Math.round((cz+rnd()*30)*10),0,0,0,0,0,0]);o['bases/fake'+i]={v:1,b:'f'+i,n:'가짜'+i,T:['fence'],L,st:{wood:3},bag:null,pw:{},ack:{}}}
+      for(let i=0;i<N;i++){const cx=100+rnd()*800,cz=100+rnd()*800,L=[];for(let j=0;j<300;j++)L.push([0,Math.round((cx+rnd()*30)*10),Math.round((cz+rnd()*30)*10),0,0,0,0,0,0]);o['bases/fake'+i]={v:2,b:'f'+i,n:'가짜'+i,T:['fence'],L,st:{fuel:3},bag:null,pw:{},ack:{}}}
       __raw107.set('__db107',JSON.stringify(o));__db107deliver();await new Promise(r=>setTimeout(r,1500));
       const t0=performance.now();for(let i=0;i<5;i++){R107.rdirty=true;R107.cx=P.x;R107.cz=P.z;r107Render()}const tr=(performance.now()-t0)/5;
       let mx=0,n=0;const _u=r107Tick;let tt=0;for(let i=0;i<40;i++){const a=performance.now();r107Tick(.016);tt+=performance.now()-a}
