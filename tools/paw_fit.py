@@ -20,7 +20,7 @@ JS=r"""(side)=>{const a=P.a;a.root.updateMatrixWorld(true);const mdl=a.holder.ch
  return {bad,grip,deep}}"""
 async def steps(pg):
     ev=pg.evaluate
-    await ev("()=>{WX.t=1e9;WX.on=false;WX.b=0;S.time=.42;enemies.slice().forEach(dropEnemy);window.updSpawns=()=>{};P.x=VIL.x+8;P.z=VIL.z+14}")
+    await ev("()=>{WX.t=1e9;WX.on=false;WX.b=0;S.time=.42;window.updSpawns=()=>{};P.x=VIL.x+8;P.z=VIL.z+14}")
     await ev("""()=>{window.__pm={want:0,res:null,side:'r'};window.__ov={};const WP0={};for(const k in weaponPose)WP0[k]=weaponPose[k].map(a=>Array.isArray(a)?a.slice():a);window.__WP0=WP0;window.__T0=PAW80.t;
       const _ph=placeHeldWeapon;placeHeldWeapon=function(actor,dt){const id=actor.wid,o=window.__ov;if(WP0[id]&&o.on){const p=weaponPose[id];p[0]=[WP0[id][0][0],WP0[id][0][1]-o.r,WP0[id][0][2]];if(WP0[id][1])p[1]=[WP0[id][1][0],WP0[id][1][1]+o.l,WP0[id][1][2]]}
         const r=_ph.apply(this,arguments);if(WP0[id]&&o.on){weaponPose[id][0]=WP0[id][0].slice();if(WP0[id][1])weaponPose[id][1]=WP0[id][1].slice()}return r};

@@ -4,7 +4,7 @@
 import os
 async def steps(pg):
     ev=pg.evaluate;O=lambda n:os.path.join(OUT,n)
-    await ev("()=>{WX.t=1e9;WX.on=false;WX.b=0;S.time=.42;enemies.slice().forEach(dropEnemy);DEV.god=true}")
+    await ev("()=>{WX.t=1e9;WX.on=false;WX.b=0;S.time=.42;DEV.god=true}")
     print('ferries',await ev("()=>{const F=structs.filter(s=>s.t==='ferry');return JSON.stringify({n:F.length,ports:F.map(s=>s.pi).sort(),nearBoat:F.every(s=>PBOATS.some(b=>dist(b.m.position.x,b.m.position.z,s.x,s.z)<.1))})}"))
     # 항구마다 배 옆 부두/땅에 서서 라벨 확인
     print('labels',await ev("""()=>{const out=[];for(const s of structs.filter(q=>q.t==='ferry')){let ok=null;for(let r=1.6;r<4.5&&!ok;r+=.3)for(let a=0;a<24&&!ok;a++){const an=a/24*6.283,x=s.x+Math.cos(an)*r,z=s.z+Math.sin(an)*r;if((onDock(x,z)||hAt(x,z)>.9)&&walk(x,z,.42,P)===null){P.x=x;P.z=z;P.rot=Math.atan2(s.x-x,s.z-z);P.auto=null;const t=findTarget();ok={pi:s.pi,lab:t&&t.lab,d:+r.toFixed(1)}}}out.push(ok||{pi:s.pi,lab:'자리 없음'})}return JSON.stringify(out)}"""))

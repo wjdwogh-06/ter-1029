@@ -30,7 +30,7 @@ JS=r"""()=>{if(window.__clip)return 1;window.__clip={want:0,res:null};
  const _u=updEnv;updEnv=function(){const r=_u.apply(this,arguments);if(window.__clip.want){window.__clip.want--;if(!window.__clip.want)window.__clip.res=meas()}return r};return 1}"""
 async def steps(pg):
     ev=pg.evaluate;out={}
-    await ev("()=>{WX.t=1e9;WX.on=false;WX.b=0;S.time=.42;enemies.slice().forEach(dropEnemy);window.updSpawns=()=>{};P.x=VIL.x+8;P.z=VIL.z+14;S.inv.ammoS=999}")
+    await ev("()=>{WX.t=1e9;WX.on=false;WX.b=0;S.time=.42;window.updSpawns=()=>{};P.x=VIL.x+8;P.z=VIL.z+14;S.inv.ammoS=999}")
     await ev(JS)
     for ch in CHARS:
         await ev("(c)=>{DOG.sel=c}",ch);await pg.wait_for_timeout(1600)

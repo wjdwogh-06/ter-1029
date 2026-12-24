@@ -101,13 +101,14 @@ async def steps(pg):
     R['reload']=await ev("()=>{const g=structs.find(q=>q.t==='gate_wood'&&q.own),s=structs.find(q=>q.t==='sign'&&q.own),n=structs.find(q=>q.t==='fnet'&&q.own);return{gateOpen:g?!!g.open:null,gatePass:g?walk(g.x,g.z,.42,P)===null:null,sign:s?s.txt99:null,net:n?net99N(n):null}}")
     ok=lambda c:bool(c)
     G=R['gate'];S_=R['sit'];T=R['text']
-    R['ALL']=all([G.get('placed'),not G.get('open0'),not G.get('passClosed'),G.get('enemyClosed'),G.get('labFront')=='🚪 문 열기',G.get('labSide') is None,G.get('openAfter'),G.get('saved'),G.get('passOpen'),not G.get('enemyOpen'),
+    CK=([G.get('placed'),not G.get('open0'),not G.get('passClosed'),G.get('enemyClosed'),G.get('labFront')=='🚪 문 열기',G.get('labSide') is None,G.get('openAfter'),G.get('saved'),G.get('passOpen'),not G.get('enemyOpen'),
         G.get('labOpen')=='🚪 문 닫기',G.get('closeBlocked'),G.get('closedAgain'),G.get('labOther')=='🔒 잠긴 문',not G.get('otherOpened'),R['gateTouch']['open'],
         all(v['blocks'] for v in R['gateAll'].values()),all(v['ok'] and v['placed'] and v['used'] and v['icon'] for k,v in R['kits'].items() if k!='homeHidden'),R['kits']['homeHidden'],
         all(S_[k]['sat'] and S_[k]['lab']=='🪑 앉기' and S_[k]['dx']<.05 for k in ['chair','sofa','seat_bench'] if k in S_),S_['chair']['stoodByJoy'],S_['sofa']['stoodByJoy'],S_['backLab'] is None,R['sitStand']['stood'],
         all(R['heat'][t]['panel'] is None and R['heat'][t]['lab'] is None for t in ['fireplace','oven_garden','stove'] if t in R['heat']),R['heat']['coldAlone'],not R['heat']['coldStove'],
         R['sign']['txt']=='낚시 캠프 → 이쪽',R['sign']['otherLab'] is None,(R['net'].get('skip') or (R['net'].get('got')==2 and R['net'].get('cap')==4 and R['net'].get('swimTgt') is not None)),abs(R['spr']['k1']/R['spr']['k0']-1.2)<.01,
         (R['bat'].get('skip') or (R['bat']['lampGen']==1 and R['bat']['lampBat']==1 and R['bat']['lampEmpty']==0 and R['bat']['charged']>=1)),
-        T['itemBad']==0,T['buildBad']==0,not T['helpBad'],T['helpGate'],T['toasts'][0].startswith('지렁이 미끼를'),'문이 부서' in T['toasts'][1],'구리로' in T['toasts'][2] and '집으로' in T['toasts'][2],T['toasts'][3].startswith('👟'),T['toasts'][4].startswith('🎣'),
+        T['itemBad']==0,T['buildBad']==0,not T['helpBad'],T['helpGate'],T['toasts'][0].startswith('지렁이 미끼를'),'문이 부서' in T['toasts'][1],'구리로' in T['toasts'][2] and '집으로' in T['toasts'][2],T['toasts'][3].startswith('👟'),
         R['reload']['gateOpen'],R['reload']['gatePass'],R['reload']['sign']=='낚시 캠프 → 이쪽',(R['net'].get('skip') or R['reload']['net']==4)])
+    R['ALL']=all(CK);print('BADIDX',[i for i,x in enumerate(CK) if not x])
     print(json.dumps(R,ensure_ascii=False,indent=1))

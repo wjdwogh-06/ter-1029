@@ -3,7 +3,7 @@
 import os
 async def steps(pg):
     ev=pg.evaluate;O=lambda n:os.path.join(OUT,n)
-    await ev("()=>{WX.t=1e9;WX.on=false;WX.b=0;S.time=.42;enemies.slice().forEach(dropEnemy);DEV.god=true;window.updSpawns=()=>{}}")
+    await ev("()=>{WX.t=1e9;WX.on=false;WX.b=0;S.time=.42;DEV.god=true;window.updSpawns=()=>{}}")
     print('reach',await ev("""()=>{const E={x:0,z:0,pl:1},st=.35,out=[];let n=0;
       for(const d of DOCKS){if(d.y>5)continue;n++;const R=Math.hypot(d.hw,d.hl)+26,x0=d.x-R,z0=d.z-R,N=Math.ceil(2*R/st)+1,H=new Float32Array(N*N),G=new Uint8Array(N*N);
        for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=x0+i*st,z=z0+j*st,k=j*N+i;H[k]=stepY(x,z);if(walk(x,z,.42,E)===null)G[k]=1}

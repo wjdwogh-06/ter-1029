@@ -54,7 +54,7 @@
 - 올렸으면 작업판 '게임 링크 마지막 올림' 줄을 새 버전·커밋으로 고쳐서 올려요.
 
 **⑥ 끝날 때**
-- 작업판에서 **내 줄만** 지우고, AGENTS.md에 내 기능 설명을 적어요. §11 '끝난 것'은 **맨 앞에 덧붙이기만** 해요(다른 문장은 고치지 않기 → 충돌이 적어요).
+- 작업판에서 **내 줄만** 지우고, AGENTS.md에서 **바뀐 규칙의 줄만** 고쳐요(덧붙여 늘리지 않기, 30KB 안). 왜 그렇게 정했는지는 `docs/HISTORY.md` 맨 아래에 짧게 적어요.
 - 기획자가 이 대화에서 정한 것 중 **상대 담당에도 영향을 주는 결정**(예: 색 규칙, 아이템 이름, 가격)은 AGENTS.md 해당 절이나 작업판 '서로에게 남기는 말'에 꼭 적어요. 상대 클로드는 내 대화를 못 봐요.
 
 ## 1. 실행과 검사
@@ -67,7 +67,7 @@ NODE_PATH=<acorn 있는 곳> node tools/unused.js [--write]   # 아무도 안 �
 ```
 - 빌드 단계 없음, three.js r128, 전역 스크립트. 번들러·ES 모듈로 바꾸지 않아요.
 - `gt.py <스크립트>`: 새 게임을 시작한 뒤 스크립트의 `async def steps(pg)`를 실행, 사진은 `tools/out/`. `p106_check`·`p107_check`(같이 하기)는 gt.py 없이 혼자 돌아요.
-- 맵·구조물을 건드렸으면: `check_world`(기대값 `dockGround[0]=0, nOv=0, wet=[], tilt=[], objInStruct=0, objNearTown=0, errs=[]`) · `stuck_check`(count 0) · `tent_check`(bad 0) · `soak_check`(0). 규칙을 건드렸으면 그 이름의 검사. 그리고 **사진을 눈으로** 봐요.
+- 맵·구조물을 건드렸으면: `check_world`(기대값 `dockGround[0]=0, nOv=0, wet=[], tilt=[], objInStruct=0, objNearTown=0, errs=[]`) · `stuck_check`(count 0) · `tent_check`(bad 0) · `soak_check`(0). 규칙을 건드렸으면 그 이름의 검사(남은 것: `p93`·`p98`·`p99`·`p105`·`p106`·`p107`·`p108`·`p110`, 총 쥐기는 `gun_clip_check`·`paw_fit`). 그리고 **사진을 눈으로** 봐요.
 - 저장 형식을 바꾸면 `core.js` `SAVE` 버전을 올리거나 `dropRemoved`에서 옮겨 줘요. 아이템·설치물을 없애면 `REMOVED.n`(이름)·`REMOVED.c`(돌려줄 재료)에 적어요.
 
 ## 2. 파일 지도 (index.html에 읽는 순서대로)
@@ -97,7 +97,7 @@ NODE_PATH=<acorn 있는 곳> node tools/unused.js [--write]   # 아무도 안 �
 | 물건 모양 | `buffs.js`(음료·모자), `shoes.js`, `deco.js`, `deco82.js`, `frames.js`(카페트 무늬), `props.js`(관리자 배치용) |
 | 관리자 배치 도구 | `layout.js` → [배치 복사] 글은 `tools/layout_paste.py`로 `assets/world-layout.json`에 |
 | 같이 하기 | `r106.js`(room), `r107.js`(db 기지·약탈) · 예전 서버용 `net.js`, `server/` |
-| 없앤 것 정리(예전 저장용) | `r100.js`, `r101.js`, `r104.js`, `r105.js`, `tidy.js` |
+| 없앤 것 정리(예전 저장용 — 초기화 때 지워도 돼요) | `r100.js`, `r101.js`, `r104.js`, `r105.js`, `tidy.js` |
 
 부팅(`ui.js boot()`): `loadPack` → **모든 스크립트가 읽힐 때까지 기다림** → `buildProc`(모델) → `buildDressGeo` → `buildHeights` → `buildTerrain` → `genObjects` → `buildPorts`·보급지 → `pruneObjects` → `buildRegions` → 캐릭터.
 

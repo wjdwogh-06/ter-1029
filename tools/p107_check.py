@@ -97,7 +97,7 @@ async def body(c,R,errs):
       return{h0,h1,gone:!structs.includes(F1),log:R107.log.map(e=>e[4]+':'+e[5])}}""")
     R['shoot']=r1;R['shoot_ok']=r1['h0']==300 and r1['h1']==180 and r1['gone'] and len(r1['log'])==1 and r1['log'][0].startswith('x:fence@')
     # ② 텐트 구역 철거(재료 절반)
-    r2=await Bp.evaluate(f"""()=>{{const M=R107.rend.get('uA'),F3=[...M.values()].find(s=>s.t==='fence'&&s.x>{sp['x']});const w0=S.inv.wood||0;P.x=F3.x;P.z=F3.z+1.2;setBuild('demo');placeBuild();setBuild(null);
+    r2=await Bp.evaluate(f"""()=>{{const M=R107.rend.get('uA'),F3=[...M.values()].find(s=>s.t==='fence'&&Math.hypot(s.x-{sp['x']}-3,s.z-{sp['z']}-5)<1);const w0=S.inv.wood||0;P.x=F3.x;P.z=F3.z+1.2;setBuild('demo');placeBuild();setBuild(null);
       return{{gone:!structs.includes(F3),wood:(S.inv.wood||0)-w0,bund:typeof drops!=='undefined'?drops.length:0,log:R107.log.length}}}}""")
     R['demo']=r2;R['demo_ok']=r2['gone'] and r2['log']==2
     # ③ 보관함 털기
