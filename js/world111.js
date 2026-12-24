@@ -61,10 +61,10 @@ function drop111Tick(){const now=Date.now(),ep=Math.floor(now/W111.dropT),t=now-
  if(gone){PL111.x=-99;if(!D.over){D.over=1;if(D.s&&t>DROP111.fall+5000)toast('🪂 보급 낙하 상자를 누가 가져갔어요')}}else{PL111.x=q.x;PL111.z=q.z}
  if(t<DROP111.fall)w111Say('drop',ep,`🪂 보급 낙하! ${w111Dir(q.x,q.z)} · 지도의 빨간 표시`);
  drop111Geo();
- if(t<DROP111.fall+20e3){const k=(t-DROP111.fly)/1000,sx=Math.sin(q.a),sz=Math.cos(q.a),X=q.x+sx*k*22,Z=q.z+sz*k*22,on=dist(X,Z,P.x,P.z)<230;if(!D.plane){D.plane=mesh(GEO.w111_plane,MATT);D.plane.rotation.y=q.a;scene.add(D.plane)}D.plane.visible=on&&!INT.on;D.plane.position.set(X,24,Z)}
+ if(t<DROP111.fall+20e3){const k=(t-DROP111.fly)/1000,sx=Math.sin(q.a),sz=Math.cos(q.a),X=q.x+sx*k*22,Z=q.z+sz*k*22,on=dist(X,Z,P.x,P.z)<230;if(!D.plane){D.plane=mesh(GEO.w111_plane,MATT);D.plane.rotation.y=q.a;scene.add(D.plane)}D.plane.visible=on&&!INT.on;D.plane.position.set(X,10.5,Z)}
  else if(D.plane){scene.remove(D.plane);D.plane=null}
  if(t>=DROP111.fly&&t<DROP111.fall){const k=(t-DROP111.fly)/(DROP111.fall-DROP111.fly);if(!D.box){D.box=mesh(GEO.pl_spcrate,MATT);D.box.add(mesh(GEO.w111_chute,PLM2()));scene.add(D.box)}
-  D.box.position.set(q.x+Math.sin(now/900)*.8*(1-k),hAt(q.x,q.z)+22*(1-k),q.z);D.box.rotation.y=now/2600}
+  D.box.position.set(q.x+Math.sin(now/900)*.8*(1-k),hAt(q.x,q.z)+10.5*(1-k),q.z);D.box.rotation.y=now/2600}
  else if(t>=DROP111.fall){if(D.box){scene.remove(D.box);D.box=null;if(dist(q.x,q.z,P.x,P.z)<70){puff(q.x,hAt(q.x,q.z)+.4,q.z,0xd9c9a4,14,1.1);sfx(90,.25,'sine',.09)}}
   if(!D.s&&!gone){D.s=addStruct({t:'spsupply',x:q.x,z:q.z,r:q.a%1.2-.6,hp:1e9});D.s.li='ad';D.s.ep111=ep}}}
 /* 떨어진 상자 위로 연기 기둥(멀리서 보여요) */

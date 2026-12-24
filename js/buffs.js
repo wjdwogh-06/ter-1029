@@ -2,7 +2,7 @@
    기획자(11-22 17:15): 아이템(이미지만) + 효과
    - 에너지 드링크 순한맛: 300초 동안 5% 빨라짐
    - 에너지 드링크 강한맛: 30초 동안 20% 빨라지고, 끝나면 30초 동안 10% 느려짐(그동안 또 마시면 +20 −10 = 10%만 빨라짐)
-   - 보드카: 999초 동안 추위를 안 타고, 5초마다 에너지 0.5칸 회복, 10% 빨라짐 → 끝나면 999초 동안 90% 느려지고 5초마다 1칸씩 닳음
+   - 보드카: 999초 동안 5초마다 에너지 0.5칸 회복, 10% 빨라짐 → 끝나면 999초 동안 90% 느려지고 5초마다 1칸씩 닳음
    - 강탈 모자: 사람을 쓰러뜨리면 그 사람 돈 10%를 빼앗음(멀티 서버 판정 필요 → 규칙 담당), 총·근접 공격 5% 치명타
    - 나무꾼 모자: 나무를 베면 나무 두 배 / 전투 모자: 받는 피해 −10%, 총알이 안 퍼짐 / 호박 모자: 30% 빨라짐, 받는 피해 +10%, 사람과 안 부딪힘
    계산 규칙(BUFDEF): 효과마다 따로 시간이 흐르고, 빠르기는 모두 더해요(1 + 합, 가장 느려도 10%). 같은 효과를 또 마시면 겹치지 않고 시간만 처음으로 되돌려요.
@@ -11,9 +11,8 @@
 Object.assign(ITEMS,{
  drink_mild:{n:'에너지 드링크 순한맛',ty:'food',food:0,p:150,ic:'lk_drink_mild',buff:'mild',d:'마시면 300초 동안 5% 빨라져요'},
  drink_strong:{n:'에너지 드링크 강한맛',ty:'food',food:0,p:320,ic:'lk_drink_strong',buff:'str',d:'마시면 30초 동안 20% 빨라져요. 끝나면 30초 동안 10% 느려져요'},
- vodka:{n:'보드카',ty:'food',food:0,p:600,ic:'lk_vodka',buff:'vod',d:'999초 동안 추위를 안 타고, 5초마다 에너지 0.5칸이 차고, 10% 빨라져요. 끝나면 999초 동안 90% 느려지고 5초마다 1칸씩 닳아요'},
+ vodka:{n:'보드카',ty:'food',food:0,p:600,ic:'lk_vodka',buff:'vod',d:'999초 동안 5초마다 에너지 0.5칸이 차고, 10% 빨라져요. 끝나면 999초 동안 90% 느려지고 5초마다 1칸씩 닳아요'},
  hat_plunder:{n:'강탈 모자',ty:'res',eq:'hat',one:1,p:2400,ic:'lk_hat_plunder',d:'사람을 쓰러뜨리면 그 사람 돈의 10%를 빼앗아요. 총·근접 무기 공격이 5% 확률로 치명타(피해 2배)'},
- hat_lumber:{n:'나무꾼 모자',ty:'res',eq:'hat',one:1,p:1500,ic:'lk_hat_lumber',d:'나무를 베면 나무가 두 배로 나와요'},
  hat_combat:{n:'전투 모자',ty:'res',eq:'hat',one:1,p:2000,ic:'lk_hat_combat',d:'받는 피해가 10% 줄고, 총알이 퍼지지 않아요'},
  hat_pumpkin:{n:'호박 모자',ty:'res',eq:'hat',one:1,p:1800,ic:'lk_hat_pumpkin',d:'30% 빨라지지만 받는 피해가 10% 늘어요. 다른 사람과 부딪히지 않고 지나가요'}});
 const BUFDEF={
@@ -22,8 +21,8 @@ const BUFDEF={
  strC:{n:'기운 빠짐',ic:'🐢',sp:-.10,T:30,c:'#8a7d70'},
  vod:{n:'보드카',ic:'🍸',sp:.10,T:999,hp:5,noCold:1,after:'vodH',c:'#3f7fd0'},
  vodH:{n:'숙취',ic:'🤢',sp:-.90,T:999,hp:-10,c:'#7a5aa8'}};
-const HATFX={hat_plunder:{crit:.05,steal:.1},hat_lumber:{wood:2},hat_combat:{dmg:-.1,noSpread:1},hat_pumpkin:{sp:.3,dmg:.1,ghost:1}};
-const BUF={hpT:0,critNow:false,lumber:false,ui:0};
+const HATFX={hat_plunder:{crit:.05,steal:.1},hat_combat:{dmg:-.1,noSpread:1}};
+const BUF={hpT:0,critNow:false,ui:0};
 const hatOn=()=>typeof eqGet==='function'&&S&&S.eq?(eqGet('hat')&&invN(eqGet('hat'))>0?eqGet('hat'):null):null;
 const hatFx=()=>HATFX[hatOn()]||{};
 function bufList(){if(!S.buffs)S.buffs=[];return S.buffs}
@@ -56,7 +55,7 @@ function bufDrink(id){const it=ITEMS[id];if(!take(id,1))return;bufAdd(it.buff);c
   try{_a.apply(this,arguments)}finally{w.spread=sp0;w.dmg=dm0;BUF.critNow=false}
   if(crit&&w.melee&&P.hitW===w)P.hitW=Object.assign({},w,{dmg:w.dmg*2,crit:1})}}
 /* 나무꾼 모자: 나무가 다 베어질 때 나오는 나무 두 배 */
-{const _g=give;give=function(id,n){if(BUF.lumber&&id==='wood'&&n>0){n*=hatFx().wood||1;if(P)ftext(P.x,groundY(P.x,P.z)+3.4,P.z,'🪓 나무꾼 모자 ×2','#ffe08a')}return _g.call(this,id,n)}}
+{const _g=give;give=function(id,n){return _g.call(this,id,n)}}
 /* 시간: 게임이 도는 동안(updStats) · 쓰러지면 효과 없어짐 */
 {const _us=updStats;updStats=function(dt){const r=_us.apply(this,arguments);if(mode==='play'&&!P.dead)bufTick(dt);bufUi(dt);hatSync();return r}}
 {const _d=die;die=function(){const was=P.dead;const r=_d.apply(this,arguments);if(!was&&P.dead&&S.buffs&&S.buffs.length){S.buffs.length=0;BUF.hpT=0;hudDirty=true}return r}}

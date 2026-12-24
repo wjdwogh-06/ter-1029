@@ -107,4 +107,4 @@ function placeFishBuyer(p){if(!GEO.fbuy_stall)GEO.fbuy_stall=typeof plStallGeo==
  if(rc)C.push([rc.x+DECO.recycle.bx+1.25+1.31,rc.z+DECO.recycle.bz-.45]);if(v)C.push([v.x-DECO.vend.bx-1.25-1.31,v.z+DECO.vend.bz-.45]);
  const o=v||rc||p;for(let r=3;r<=14;r+=1)for(let k=0;k<16;k++){const a=k/16*Math.PI*2;C.push([o.x+Math.cos(a)*r,o.z+Math.sin(a)*r])}
  for(const [x,z] of C)if(fbFits(x,z,p)){addStruct({t:'fbuy',x,z,r:0,pi:p.i,hp:1e9});addStruct({t:'fbuy_npc',x,z:z-1.25,r:0,pi:p.i,hp:1e9});return true}
- console.warn('생선 상인 자리를 못 찾음',p.n);return false}
+ console.warn('생선 자판기 자리를 못 찾음',p.n);return false}

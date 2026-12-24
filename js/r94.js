@@ -11,7 +11,7 @@ const r94Put=(k,p,sm=40)=>{const g=mg(p);lkSmooth(g,sm);g.computeBoundingSphere(
 /* ================= 아이템 ================= */
 Object.assign(ITEMS,{
  bag_mil:{n:'군장',ic:'lk_bag_mil',ty:'res',eq:'bag',one:1,p:6000,d:'가방 칸에 끼면 인벤토리가 20칸 늘어나요(20 → 40칸). 대신 25% 느려져요 (특수 보급)'},
- hat_fisher:{n:'어부 모자',ic:'lk_hat_fisher',ty:'res',eq:'hat',one:1,p:3500,d:'물고기를 낚을 때 40% 확률로 한 번에 3마리 (가방이 꽉 차면 발밑에 떨어져요) — 낚시 가게 상인'}});
+ hat_fisher:{n:'어부 모자',ic:'lk_hat_fisher',ty:'res',eq:'hat',one:1,p:3500,d:'물고기를 낚을 때 40% 확률로 한 번에 3마리 (가방이 꽉 차면 발밑에 떨어져요)'}});
 
 /* ================= ① 특수 보급지 ================= */
 if(typeof NOB_N!=='undefined')NOB_N.sx94='특수 보급지';

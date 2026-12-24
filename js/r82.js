@@ -21,7 +21,7 @@ if(typeof sLabel!=='undefined'){}   /* 보따리는 구조물이 아니라 findT
 
 /* ---------- ④⑤ 기름 · 발전기 · 전기 ---------- */
 const PW82={per:4*3600e3,genCap:6,houseCap:12,gen:30,wire:30,max:100,t:0};
-if(ITEMS.fuel){ITEMS.fuel.n='기름';ITEMS.fuel.d='기름통. 발전기나 전력 증설한 집(작업대 기름 칸)에 넣어요. 1통 = 4시간'}
+if(ITEMS.fuel){ITEMS.fuel.n='기름';ITEMS.fuel.d='기름통. 발전기나 전력 증설한 집에 넣어요. 1통 = 4시간'}
 if(BUILDS.gen)Object.assign(BUILDS.gen,{d:'기름을 넣으면 4시간 동안 전력 30을 만들어요(6통까지). 내 집 구역 안에 두면 전기 배선한 집에 전기가 들어가요. 밖에만 놓아요'});
 if(BUILDS.lamp)BUILDS.lamp.elec=4;if(BUILDS.lamp2)BUILDS.lamp2.elec=3;
 for(const t of['lamp','lamp2'])if(BUILDS[t])BUILDS[t].d='밤에 켜져요. 전기 4 필요(전기 배선한 집 구역 안 + 기름 든 발전기)'.replace('4',BUILDS[t].elec);
@@ -50,8 +50,8 @@ function pw82Apply(){const dk=dark()>.3;for(const s of structs){const d=sdef(s);
 Object.assign(ITEMS,{
  kit_floor2:{n:'2층 증축 키트',ic:'h82_kit_floor2',ty:'res',p:8000,d:'집 관리에서 쓰면 2층 집이 돼요. 안이 더 넓어지고 바깥 구역도 넓어져요 (가격 임시)'},
  kit_wiring:{n:'전기 배선 키트',ic:'h82_kit_wiring',ty:'res',p:4000,d:'집 관리에서 쓰면 집 구역 안 발전기의 전기를 받아 가로등·전기 장식을 켤 수 있어요 (가격 임시)'},
- kit_power:{n:'전력 증설 키트',ic:'h82_kit_power',ty:'res',p:6000,d:'전기 배선한 집에 넣으면 받을 수 있는 전력이 30 → 최대 100. 작업대 기름 칸에 기름을 넣어 둬야 해요(1통 = 4시간) (가격 임시)'}});
-BUILDS.phouse2={n:'2층 집',g:'phouse2',s:.88,bx:2.64,bz:2.82,hp:900,c:{wood:120},kit:'kit_tent',home:1,fixR:1,foot:[2.55,2.29],tilt:.1,room:'house2',hide:1,d:'2층으로 증축한 통나무 집. 안이 더 넓고 바깥 구역도 넓어요'};   /* 84차(기획자: '집 크기가 좀 크다, 살짝만 줄이면'): 모델 0.88배(약 5.3×5.6m), 부딪힘·깔개도 같이 줄임. 83차(기획자: '외부는 집이 엄청 이상해'): 집보다 넓은 약 6×6.4m 2층 통나무 집(앞 발코니·현관), 모델은 미터 그대로(s 1) */
+ kit_power:{n:'전력 증설 키트',ic:'h82_kit_power',ty:'res',p:6000,d:'전기 배선한 집에 넣으면 받을 수 있는 전력이 30 → 최대 100. 집 관리 창에서 기름을 넣어 둬야 해요(1통 = 4시간)'}});
+BUILDS.phouse2={n:'2층 집',g:'phouse2',s:.88,bx:2.64,bz:2.82,hp:900,c:{wood:120},kit:'kit_tent',home:1,fixR:1,foot:[2.55,2.29],tilt:.1,room:'house2',hide:1,d:'2층으로 올린 집. 안이 더 넓고 바깥 구역도 넓어요'};   /* 84차(기획자: '집 크기가 좀 크다, 살짝만 줄이면'): 모델 0.88배(약 5.3×5.6m), 부딪힘·깔개도 같이 줄임. 83차(기획자: '외부는 집이 엄청 이상해'): 집보다 넓은 약 6×6.4m 2층 통나무 집(앞 발코니·현관), 모델은 미터 그대로(s 1) */
 /* 83차 2층 집 모양 치수: 몸채 반폭 W·반깊이 D·가운데 z ZC, 기단 Y0, 통나무 반지름 LR·간격 LS, 1층 N1·2층 N2 줄, 층 사이 띠 BAND, 앞 현관 끝 PZ */
 const H83={W:2.7,D:2.05,ZC:-.45,Y0:.42,LR:.15,LS:.285,N1:8,N2:6,BAND:.16,PZ:2.95,BD:.95};   /* BD: 발코니 깊이(얕게 해서 1층 문이 보이게) */
 ZONE_K.phouse2=Math.sqrt(1.5);
@@ -95,7 +95,7 @@ function h83Clear(s){const q=h83Box(s),c=Math.cos(q.r),sn=Math.sin(q.r),inB=(X,Z
 {const _as=addStruct;addStruct=function(s){const r=_as.apply(this,arguments);try{if(r&&r.t==='phouse2'&&r.own)h83Clear(r)}catch(e){console.error('83차 2층 집 자리',e)}return r}}
 function h82Floor2(s){closePanel();joyEnd();P.auto=null;HUP.on=true;busy=true;const T=3800,f=$('respawn'),bar=$('rsBar'),st=$('rsSt');
  f.classList.add('house','on');f.querySelector('.rsT').textContent='🏠 2층을 올리는 중…';f.querySelector('.rsH').textContent='2층 증축 키트로 집을 넓혀요';bar.style.width='0%';st.textContent='';
- const msgs=[[0,'지붕을 걷어요'],[.3,'2층 통나무를 쌓는 중…'],[.62,'새 지붕을 올려요'],[.86,'발코니를 달아요']];sfx(180,.12,'square',.04);let t0=0,k0=-1;
+ const msgs=[[0,'지붕을 걷어요'],[.3,'2층을 올리는 중…'],[.62,'새 지붕을 올려요'],[.86,'발코니를 달아요']];sfx(180,.12,'square',.04);let t0=0,k0=-1;
  const step=now=>{if(!t0)t0=now;const k=Math.min(1,(now-t0)/T);bar.style.width=(k*100).toFixed(1)+'%';let m='',mi=0;msgs.forEach(([a,q],i)=>{if(k>=a){m=q;mi=i}});if(mi!==k0){k0=mi;sfx(220+mi*60,.07,'square',.035)}if(st.textContent!==m)st.textContent=m;if(k<1){requestAnimationFrame(step);return}
   const inn=INT.on&&INT.s===s;if(!inn)intOut();const ns=addStruct({t:'phouse2',x:s.x,z:s.z,r:s.r,own:1,kit:s.kit,hp:BUILDS.phouse2.hp,el:s.el,oil:s.oil});ns.hk=homeKey(s);removeStruct(s);   /* 83차: 안에서 올리면 그 자리에 그대로(house.js upStay) */
   if(!inn||!upStay(s,ns)){S.home={x:ns.x,z:ns.z+BUILDS.phouse2.bz+1.1};P.x=S.home.x;P.z=S.home.z;P.rot=0;unstuck();updCamera(0,P.x,groundY(P.x,P.z),P.z,true)}st.textContent='다 지었어요!';pw82Solve();save();

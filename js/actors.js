@@ -84,7 +84,7 @@ function portSpawn(only){const order=only!=null?[only]:PORTS.map((p,i)=>i).sort(
 function placeBag(){if(bagM){scene.remove(bagM);bagM=null}if(!S.bag)return;bagM=new THREE.Group();const m=mesh(GEO.sack);m.scale.setScalar(9);bagM.add(m);const g=glow(0x6cb8ff,3,.5);g.position.y=1.2;bagM.add(g);bagM.position.set(S.bag.x,surfY(S.bag.x,S.bag.z)+.1,S.bag.z);scene.add(bagM)}
 function attack(){const id=curId(),w=WEAP[id];if(P.cd>0)return;const y=groundY(P.x,P.z);
  if(w.melee){P.cd=w.cd;if(id==='fist')P.a.punchLeft=!P.a.punchLeft;P.a.play(toolSwing(id),{once:1,lock:.36,force:1,speed:1.5});P.hitT=.16;P.hitW=w;sfx(260,.08,'triangle',.03,.6);return}
- if(invN(w.ammo)<=0){P.cd=.4;sfx(900,.03,'square',.03);toast(ITEMS[w.ammo].n+'이 없어요! 제작하거나 상인에게 사요');return}
+ if(invN(w.ammo)<=0){P.cd=.4;sfx(900,.03,'square',.03);toast(ITEMS[w.ammo].n+'이 없어요! 항구 자판기에서 사요');return}
  P.cd=w.cd;take(w.ammo,1);shotSfx(id);shake=Math.min(.5,shake+(id==='smg'?.1:id==='pistol'?.14:.32));const shot=beginWeaponShot(P.a,id,P.adx,P.adz);
  for(let i=0;i<(w.pel||1);i++){
   const angle=Math.atan2(P.adx,P.adz)+(Math.random()-.5)*2*w.spread,dx=Math.sin(angle),dz=Math.cos(angle);
@@ -127,7 +127,7 @@ function interact(){const t=target;if(!t)return;
  if(!inp.actEdge)return;
  if(t.k==='bag'){for(const k in S.bag.inv)if(S.bag.inv[k]>0)give(k,S.bag.inv[k]);S.bag=null;placeBag();P.a.play('PickUp',{once:1,lock:.5,force:1});toast('가방을 되찾았어요!');jingle([523,784]);hudDirty=true;return}
  const s=t.s,df=sdef(s);
- if(s.t==='gen'){if(!invN('fuel')){toast('발전기에는 연료(기름통)를 넣어요. 상점에서 받을 수 있어요');sfx(240,.06,'square',.03);return}const n=Math.min(invN('fuel'),Math.ceil((GEN_CAP-s.fuel)/GEN_PER));take('fuel',n);s.fuel=Math.min(GEN_CAP,s.fuel+n*GEN_PER);sfx(300,.1,'square',.04);ftext(s.x,groundY(s.x,s.z)+2.2,s.z,`연료 ${Math.ceil(s.fuel/60)}분`,'#ffe08a');hudDirty=true;return}
+ if(s.t==='gen'){if(!invN('fuel')){toast('기름이 없어요. 항구 자판기에서 사요');sfx(240,.06,'square',.03);return}const n=Math.min(invN('fuel'),Math.ceil((GEN_CAP-s.fuel)/GEN_PER));take('fuel',n);s.fuel=Math.min(GEN_CAP,s.fuel+n*GEN_PER);sfx(300,.1,'square',.04);ftext(s.x,groundY(s.x,s.z)+2.2,s.z,`연료 ${Math.ceil(s.fuel/60)}분`,'#ffe08a');hudDirty=true;return}
  if(df.loot){if(inp.actEdge&&typeof boxOpen==='function')boxOpen(s);return}   /* 36차: 보급 상자·보물 상자·벙커·특수 보급은 바로 먹지 않고 상자 창(ui.js boxOpen) */
  if(s.t==='vend'){VENDAT=s.pi|0;openPanel('vend')}else if(s.t==='recycle')openPanel('recycle');else if(s.t==='stash')openPanel('stash');else if(df.home)intEnter(s);else if(s.t==='int_exit')intLeave()}
 /* ---- building ---- */
@@ -169,9 +169,9 @@ function ghostPos(){const b=BUILDS[bmode],d=Math.max(b.bx,b.bz)+1.6;let x=BPIN.o
  const pr={t:bmode,x,z,r},R0=Math.max(b.bx,b.bz);let why='';
  /* 실내 설치: 집·텐트 안에는 보관 상자(b.inok)만. 방 안으로 끌어당기고 문과 입장 지점 사이만 비워요 */
  if(INT.on){if(!b.inok)why='집 안에는 보관 상자만 놓을 수 있어요';else{const E=rotExt(b.bx,b.bz,r),ax=INT.hw-E[0]-.1;pr.x=clamp(x,INT.x-ax,INT.x+ax);pr.z=clamp(z,INT.z-INT.hd+E[1]+(b.wall?0:.1),INT.z+INT.hd-.1-E[1]);pr.r=r;pr.in=1;pr.yo=INT.y-hAt(pr.x,pr.z);
-   if(!canBuild(bmode))why='재료가 부족해요';else if(zoneOverlap({x:pr.x,z:pr.z,r,hw:b.bx,b:b.bz,f:b.bz},{x:INT.x,z:INT.z+INT.door,r:0,hw:INT.cw||.70,b:2.2,f:.1}))why='출입구는 비워 주세요';else if(Math.abs(P.x-pr.x)<E[0]+.45&&Math.abs(P.z-pr.z)<E[1]+.45)why='너무 가까워요. 조금 물러나요';else for(const s of structs){if(!s.in||s.hk!==curHK())continue;if(bldHit(b,pr.x,pr.z,pr.r,s)){why='다른 물건과 겹쳐요';break}}}
+   if(!canBuild(bmode))why='키트가 없어요';else if(zoneOverlap({x:pr.x,z:pr.z,r,hw:b.bx,b:b.bz,f:b.bz},{x:INT.x,z:INT.z+INT.door,r:0,hw:INT.cw||.70,b:2.2,f:.1}))why='출입구는 비워 주세요';else if(Math.abs(P.x-pr.x)<E[0]+.45&&Math.abs(P.z-pr.z)<E[1]+.45)why='너무 가까워요. 조금 물러나요';else for(const s of structs){if(!s.in||s.hk!==curHK())continue;if(bldHit(b,pr.x,pr.z,pr.r,s)){why='다른 물건과 겹쳐요';break}}}
   pr.why=why;pr.ok=!why;return pr}
- if(INT.on)why='텐트 안에서는 설치할 수 없어요';else if(!canBuild(bmode))why='재료가 부족해요';else if(nobAt(x,z,R0)){const n=nobAt(x,z,R0);why=`${NOB_N[n.k]} 주변은 설치 금지 구역이에요`}else if(typeof mesaAt==='function'&&mesaAt(x,z,R0+.3))why='바위 언덕과 겹쳐요';else if(onDock(x,z))why='부두 위에는 놓을 수 없어요';else if(dist(x,z,P.x,P.z)<=R0+.5)why='너무 가까워요';else if(BPIN.on&&dist(x,z,P.x,P.z)>16+R0)why='너무 멀어요. 조금 더 가까이 가요';
+ if(INT.on)why='텐트 안에서는 설치할 수 없어요';else if(!canBuild(bmode))why='키트가 없어요';else if(nobAt(x,z,R0)){const n=nobAt(x,z,R0);why=`${NOB_N[n.k]} 주변은 설치 금지 구역이에요`}else if(typeof mesaAt==='function'&&mesaAt(x,z,R0+.3))why='바위 언덕과 겹쳐요';else if(onDock(x,z))why='부두 위에는 놓을 수 없어요';else if(dist(x,z,P.x,P.z)<=R0+.5)why='너무 가까워요';else if(BPIN.on&&dist(x,z,P.x,P.z)>16+R0)why='너무 멀어요. 조금 더 가까이 가요';
  if(!why&&b.water)why=waterSpotWhy(x,z,r,b);   /* 25차: 보트처럼 물 위에만 놓는 것 */
  if(!why&&!b.water){let lo=9,hi=-9;const c=Math.cos(r),sn=Math.sin(r),fx=b.foot?b.foot[0]:b.bx,fz=b.foot?b.foot[1]:b.bz,st=b.foot?.25:1;   /* ground sheets (b.foot) are checked over their whole area */
   for(let ax=-1;ax<=1.001;ax+=st)for(let az=-1;az<=1.001;az+=st){const lx=ax*fx,lz=az*fz,h=b.foot?gridH(x+lx*c+lz*sn,z-lx*sn+lz*c):hAt(x+lx*c+lz*sn,z-lx*sn+lz*c);if(h<lo)lo=h;if(h>hi)hi=h}
@@ -193,11 +193,12 @@ function waterSpotWhy(x,z,r,b){const c=Math.cos(r),sn=Math.sin(r);for(let ax=-1;
 /* 39차: 구역 규칙 — 텐트·집의 구역끼리는 겹칠 수 없고(내 것끼리도), 남의 '집' 구역 안에는 아무것도 못 놓아요. 남의 '텐트' 구역에는 놓아도 돼요 */
 function zoneWhy(t,x,z,r,R0){if(isZoneT(t)){const q=zoneRect(x,z,r,t);for(const s of structs){if(!isZoneT(s.t)||s.in)continue;if(zoneOverlap(q,zoneRect(s.x,s.z,s.r,s.t)))return s.own?'내 구역과 겹쳐요. 텐트 구역끼리는 겹칠 수 없어요':'다른 사람 구역과 겹쳐요'}return''}
  if(INT.on)return'';for(const s of structs){if(!isHouseT(s.t)||s.own||s.in)continue;if(zoneIn(zoneRect(s.x,s.z,s.r,s.t),x,z,R0))return'다른 사람 집 구역이에요. 집 주인만 설치할 수 있어요'}return''}
-/* 철거: 내 것은 어디서든. 남이 지은 것(멀티, s.by)은 누군가의 '텐트' 구역 안에 있을 때만 — '집' 구역 안이면 못 해요. 텐트·집 자체는 남이 못 없애요 */
-function canDemo(s){if(s.in&&s.hk!==curHK())return false;   /* 44차: 다른 텐트 안의 것은 안 보이니 철거도 안 돼요 */if(s.own)return true;if(!BUILDS[s.t]||isZoneT(s.t)||!s.by||s.in)return false;let inT=false;for(const h of structs){if(!isZoneT(h.t)||h.in)continue;if(zoneIn(zoneRect(h.x,h.z,h.r,h.t),s.x,s.z,0)){if(isHouseT(h.t))return false;inT=true}}return inT}
-function placeBuild(){if(bmode==='demo'){let b=null,bd=3.6;for(const s of structs)if(canDemo(s)){const d=dist(P.x,P.z,s.x,s.z);if(d<bd){bd=d;b=s}}if(!b){toast('가까이에 철거할 수 있는 건물이 없어요');return}const c=BUILDS[b.t].c;if(!b.own)b.zdemo=1;if(b.kit&&b.own)give(BUILDS[b.t].kit,1);if(!b.kit||BUILDS[b.t].hide||!b.own)for(const k in c)give(k,Math.ceil(c[k]*.5));if(b.upc)for(const k in b.upc)give(k,b.upc[k]);removeStruct(b);sfx(200,.1,'square',.05);toast(b.kit?'걷어서 가방에 넣었어요':'철거했어요 (재료 절반 반환)');hudDirty=true;return}
+/* 철거는 내 것만. 놓을 때 쓴 키트가 그대로 돌아와요(집은 텐트·집·2층 키트 모두). 남의 것은 총으로 부숴요 */
+function canDemo(s){return !!s.own&&!!BUILDS[s.t]&&!(s.in&&s.hk!==curHK())}
+const demoKits=t=>({ptent:['kit_tent'],phouse:['kit_tent','kit_house'],phouse2:['kit_tent','kit_house','kit_floor2']})[t]||[BUILDS[t].kit].filter(Boolean);
+function placeBuild(){if(bmode==='demo'){let b=null,bd=3.6;for(const s of structs)if(canDemo(s)){const d=dist(P.x,P.z,s.x,s.z);if(d<bd){bd=d;b=s}}if(!b){toast('가까이에 철거할 수 있는 건물이 없어요');return}for(const k of demoKits(b.t))if(ITEMS[k])give(k,1);removeStruct(b);sfx(200,.1,'square',.05);toast('걷어서 가방에 넣었어요');hudDirty=true;return}
  const g=ghostPos(),b=BUILDS[bmode];if(!g.ok){toast(g.why||'여기엔 놓을 수 없어요');sfx(160,.1,'square',.04);return}const kit=payBuild(bmode);const s=addStruct({t:bmode,x:g.x,z:g.z,r:g.r,own:1,fresh:1,kit,in:g.in,yo:g.yo});const k='b_'+bmode;if(S.st[k]!==undefined)S.st[k]++;if(b.tur){S.st.b_tur++;sfx(180,.25,'sawtooth',.04,2.2);if(DEV.on)s.ammo=b.tur.cap}
- if(b.home){S.home={x:g.x,z:g.z+b.bz+1.1};toast('텐트를 쳤어요. 여기가 내 기지예요')}puff(g.x,groundY(g.x,g.z)+.6,g.z,0xffffff,8);sfx(300,.08,'square',.05);P.a.play('Interact',{once:1,lock:.3,force:1,speed:1.5});hudDirty=true;if(!canBuild(bmode)){toast(kit?'키트를 다 썼어요':'재료를 다 썼어요');setBuild(null)}}
+ if(b.home){S.home={x:g.x,z:g.z+b.bz+1.1};toast('텐트를 쳤어요. 여기가 내 기지예요')}puff(g.x,groundY(g.x,g.z)+.6,g.z,0xffffff,8);sfx(300,.08,'square',.05);P.a.play('Interact',{once:1,lock:.3,force:1,speed:1.5});hudDirty=true;if(!canBuild(bmode)){toast('키트를 다 썼어요');setBuild(null)}}
 
 
 

@@ -25,9 +25,8 @@ const TRACK99=isGate99;
 function jong99(w){const m=String(w).match(/[가-힣](?=[^가-힣]*$)/);if(!m)return -1;return(m[0].charCodeAt(0)-0xac00)%28}
 function fixJosa99(t){return String(t).replace(/([^\s(]+)(을\(를\)|이\(가\)|은\(는\)|와\(과\)|\(으\)로)/g,(m,w,p)=>{const j=jong99(w),b=j>0;
   if(p==='을(를)')return w+(b?'을':'를');if(p==='이(가)')return w+(b?'이':'가');if(p==='은(는)')return w+(b?'은':'는');if(p==='와(과)')return w+(b?'과':'와');return w+(b&&j!==8?'으로':'로')})}
-const TX99=[['제작하거나 상인에게 사요','자판기·보급 상자에서 구해요'],['상인에게 받거나 제작해요','손도끼는 자판기에서 사요'],['상점에서 받을 수 있어요','자판기·보급 상자에서 구해요']];   /* 없어진 상인·제작법을 가리키던 안내 */
-{const _t=toast;toast=function(m){let s=fixJosa99(m);for(const[a,b]of TX99)if(s.includes(a))s=s.replace(a,b);const q=s.match(/^🗡 (.+?)(?: ↔ .+?)? — (모자|가방|신발|장비|탄약) 칸에 꼈어요/);
-  if(q){let e={모자:'🧢',가방:'🎒',신발:'👟',탄약:'🔸'}[q[2]];if(!e){const id=Object.keys(ITEMS).find(k=>ITEMS[k].n===q[1]),w=id&&WEAP[id];e=w&&w.rod?'🎣':w&&(w.ammo||w.nade)?'🔫':id&&/axe|saw|pick|hammer/.test(id)?'🪓':'🗡'}s=e+s.slice(2)}
+{const _t=toast;toast=function(m){let s=fixJosa99(m);const q=s.match(/^🗡 (.+?)(?: ↔ .+?)? — (모자|가방|신발|장비|탄약) 칸에 꼈어요/);
+  if(q){let e={모자:'🧢',가방:'🎒',신발:'👟',탄약:'🔸'}[q[2]];if(!e){const id=Object.keys(ITEMS).find(k=>ITEMS[k].n===q[1]),w=id&&WEAP[id];e=w&&w.rod?'🎣':w&&(w.ammo||w.nade)?'🔫':'🗡'}s=e+s.slice(2)}
   return _t.call(this,s)}}
 
 /* ================= ① 울타리 문: 주인이 눌러서 열고 닫기 ================= */
@@ -59,8 +58,8 @@ function help99(){const L=opt.leftHand?'오른쪽':'왼쪽',Rt=opt.leftHand?'왼
  '🏠 텐트를 치면 내 구역이 생겨요. 안에서 [집 관리]로 집을 짓고 전기를 넣으면 자동 포탑을 세울 수 있어요',
  '💥 남의 집 문은 총이나 수류탄으로 부술 수 있어요. 들어가면 보관함의 절반까지 가져가요. 털린 집은 4시간 동안 못 털어요',
  '📦 보급지 상자는 15분마다, 야적장 특수 상자는 30분마다 다시 차요. 먼저 연 사람이 가져가요',
- '🪂 10분마다 보급 낙하 상자가 아무 데나 떨어져요. 지도의 주황 표시로 달려가요',
+ '🪂 10분마다 보급 낙하 상자가 아무 데나 떨어져요. 지도의 빨간 표시로 달려가요',
  '🛡 항구는 안전 구역이에요. 거기서 사람을 공격하면 내가 다쳐요',
- '☠ 쓰러지면 든 것을 모두 그 자리에 떨어뜨리고, 아무 항구에서 다시 시작해요. 보관 상자에 넣은 것은 안전해요']}
+ '☠ 쓰러지면 낚싯대만 빼고 든 것을 모두 그 자리에 떨어뜨리고, 아무 항구에서 다시 시작해요. 보관 상자에 넣은 것은 안전해요']}
 {const _rp=renderPanel;renderPanel=function(){const r=_rp.apply(this,arguments);try{if(panel==='help'){const b=$('pbody');if(b)b.innerHTML=help99().map(s=>`<div class="row"><div class="tx" style="font-size:17px;font-weight:600">${s}</div></div>`).join('')}}catch(e){}return r}}
 

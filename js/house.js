@@ -1,13 +1,7 @@
 'use strict';
-/* ===== 집 업그레이드 (15차, 기획자) =====
-   텐트 안 작업대를 누르면 왼쪽은 제작, 오른쪽은 업그레이드. 지금은 '텐트 → 집' 하나뿐.
-   - 필요한 것: BUILDS.ptent.upg = {to:'phouse', c:{wood:120}} (core.js). 나무는 작업대에서 [넣기]로 조금씩 넣어 두고(텐트에 s.upc로 저장),
-     다 넣으면 [업그레이드] → 로딩 화면('집을 짓는 중…') → 같은 자리에 통통한 통나무 집(BUILDS.phouse)이 서고, 그 앞에서 깨어나요.
-   - 집 안은 더 넓은 방(interior.js INT_ROOM.house). 작업대 등 안에 놓은 것은 그대로.
-   - 집을 철거하면 텐트 키트 + 나무 절반, 업그레이드 전에 텐트를 철거하면 넣어 둔 나무를 모두 돌려받아요(actors.js placeBuild).
-   - 멀티 서버는 아직 받지 않아요(서버 마무리 때 같이).
-   집 모양: 우리 숲 컨셉의 통나무 집. 둥근 통나무 벽 + 돌 기단 + 짙은 청록 지붕(크림색 테두리) + 앞쪽 박공(삼각형) 아래 문, 양옆 덧창 달린 창, 돌 굴뚝.
-   문·정면은 +z(카메라 쪽). 롱빈터의 주황 기와 오두막·마름모 창 문과 다르게 만들었어요. */
+/* ===== 집 업그레이드 =====
+   텐트·집 안에 서 있으면 아래에 [🏠 집 관리] 버튼이 떠요 → 창(upCard) → 집 짓기 키트(kit_house)를 쓰면 로딩 화면 뒤 같은 자리에 집(BUILDS.phouse).
+   2층·전기·전력은 r82.js, 비밀번호는 r91.js가 같은 창에 이어 그려요. 집 모양은 cabin.js, 문·정면은 +z(카메라 쪽). */
 const HUP={on:false};let HOUSE_IC;
 /* 집 모양은 cabin.js */
 /* the windows and the door lantern glow (always a little, like the boat's windows); the lantern lights up at night */
