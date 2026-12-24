@@ -295,13 +295,6 @@ for(const T of [ITEMS,BUILDS])for(const k in T){const it=T[k];if(it.d)it.d=it.d.
 const GEN_PER=300,GEN_CAP=900;   /* 27차(기획자: '연료는 발전기 연료 넣을 때'): 연료 1통 = 5분, 최대 3통(임시) */
 Object.assign(WEAP,{chainsaw:{melee:1,dmg:18,cd:.4,range:2.4},crossbow:{dmg:30,cd:1.1,range:22,ammo:'arrow',spread:.01}});
 WEAP.grenade={nade:1,dmg:90,cd:.9,range:14,h1:1};ITEMS.grenade.d='손에 들고 오른쪽 조이스틱을 끌었다 떼면 그쪽으로 던져요(끈 만큼 멀리). 주변에 큰 피해';   /* 32차(기획자: '수류탄은 왜 장착하자마자 발사되냐'): 수류탄도 손에 드는 것 → 누를 때마다 하나씩 던져요(ui.js throwNadeAt) */
-const ENEMY={bandit:{n:'약탈자',hp:42,sp:3.7,dmg:9,reach:1.9,w:'dagger',col:[.62,.2,.18],loot:[['cloth',1,.6],['berry',2,.3],['coin',60,1]]},
- gunner:{n:'소총수',hp:36,sp:3.2,dmg:10,range:14,w:'rifle',col:[.3,.34,.42],helmet:1,loot:[['ammoS',5,.7],['scrap',2,.6],['coin',90,1]]},
- rgolem:{n:'바위 골렘',hp:240,sp:2.1,dmg:26,reach:3.0,proc:'rg',big:1,blood:0x9aa1a8,loot:[['stone',8,1],['scrap',4,.7],['coin',300,1]]},
- wgolem:{n:'나무 골렘',hp:105,sp:3.0,dmg:14,reach:2.3,proc:'wg',blood:0x8a5a32,loot:[['wood',8,1],['berry',3,.6],['coin',140,1]]},
- wraith:{n:'악령',hp:52,sp:3.3,dmg:12,range:12,proc:'wr',blood:0x9fe8ff,loot:[['powder',3,.8],['cloth',2,.7],['coin',180,1]]},
- plant:{n:'식인 덩굴',hp:85,sp:0,dmg:19,reach:3.4,proc:'pl',root:1,blood:0x5fae4a,loot:[['berry',5,1],['cloth',2,.6],['coin',100,1]]},
- brute:{n:'두목',hp:190,sp:2.9,dmg:22,reach:2.4,w:'axe_2handed',big:1,col:[.5,.16,.14],loot:[['scrap',8,1],['powder',4,1],['can',2,1],['coin',400,1]]}};
 /* 경제(기획자 요청 6차): 아이템마다 p = 원래 가격(동전). 지금 값은 바로 쓸 수 있게 넣어 둔 임시값이라 기획자가 고치면 돼요.
    재활용 쓰레기통에서 팔면 원래 가격의 20%(ECON.sell). 랜덤 자판기는 원래 가격 그대로(VEND.free=1이면 무료). 동전은 10배 단위로 바꿨어요(cx:1). */
 const ECON={sell:.2};

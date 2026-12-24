@@ -64,7 +64,7 @@ function plnCol(p){if(!p.sb)return;const on=!plGone(p),i=structs.indexOf(p.sb);i
 function plnCover(p){for(const s of structs){if(s===p.sb||s.in)continue;const dx=p.x-s.x,dz=p.z-s.z;if(dx*dx+dz*dz>64||/^pb_/.test(s.t))continue;const d=sdef(s);if(!d)continue;
   const c=Math.cos(s.r||0),sn=Math.sin(s.r||0),fx=(d.foot?d.foot[0]:d.bx||0)+.3,fz=(d.foot?d.foot[1]:d.bz||0)+.3,lx=dx*c-dz*sn,lz=dx*sn+dz*c;if(Math.abs(lx)<fx&&Math.abs(lz)<fz)return s}return null}
 /* 부딪히는 식물은 누가 바로 위에 서 있으면 조금 기다려요 */
-function plnStand(p){const cr=PLD[p.id].cr;if(!cr)return false;const r=cr+.5;if(!INT.on&&dist(P.x,P.z,p.x,p.z)<r)return true;for(const e of enemies)if(!e.dead&&dist(e.x,e.z,p.x,p.z)<r)return true;return false}
+function plnStand(p){const cr=PLD[p.id].cr;if(!cr)return false;const r=cr+.5;if(!INT.on&&dist(P.x,P.z,p.x,p.z)<r)return true;return false}
 /* 다시 자라기: 덮여 있으면 PL.RE초 뒤 다시 보고, 아니면 '뿅' */
 function plnRegrow(p){if(plnCover(p)||plnStand(p)){S.pgone[p.i]=PL.RE;return}delete S.pgone[p.i];plnCol(p);p.pop=0;PL.pops.push(p);PL.tU=0;
  if(!INT.on&&dist(P.x,P.z,p.x,p.z)<30){const q=PLD[p.id],y=groundY(p.x,p.z);puff(p.x,y+.3,p.z,q.cat==='flower'?0xf3c3da:q.cat==='mush'?0xe2c9a6:0xb7e08f,5,.6);if(dist(P.x,P.z,p.x,p.z)<16)sfx(880,.07,'sine',.025,300)}}

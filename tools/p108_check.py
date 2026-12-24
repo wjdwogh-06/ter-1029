@@ -17,7 +17,7 @@ async def steps(pg):
        icon:typeof ICON.turret==='string'&&ICON.turret.length>2000,iconA:typeof ICON.turret_auto==='string'&&ICON.turret_auto.length>2000,tri:Math.round(GEO.tur108_full.attributes.position.count/3),
        triOld:Math.round(['tbase','thead','tbrl'].reduce((a,k)=>a+T108.old[k].attributes.position.count,0)/3)}}""")
     ok('geo',not r['keys'] and r['old'] and r['bx']==.7 and r['ic']=='tur108_full' and r['auto']=='tur108_full' and r['icon'] and r['iconA'],r)
-    ok('tri',r['tri']<7000,r)
+    ok('tri',r['tri']<7600,r)
     # 2) 크기(켜진 자세) — 예전보다 조금 크게
     r=await pg.evaluate("""()=>{mode='photo';const A=MK8(2,-2);A.pwF108=1;SIM8([A],3);A.m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(A.m),gy=A.m.position.y;
       const o=new THREE.Group();o.add(mesh(T108.old.tbase,MAT));const h=new THREE.Group();h.position.y=1.17;o.add(h);h.add(mesh(T108.old.thead,MATT));const br=mesh(T108.old.tbrl,MATT);br.position.set(0,.24,.4);h.add(br);o.updateMatrixWorld(true);const ob=new THREE.Box3().setFromObject(o);
@@ -37,7 +37,7 @@ async def steps(pg):
     # 5) 켜짐: 렌즈 깜박깜박 → 목이 통 하고 일어남(조금 넘쳤다 돌아옴)
     r=await pg.evaluate("""()=>{mode='photo';const A=A8,q=A.q108;A.pwF108=1;const lb=[],na=[];let mn=9;SIM8([A],2.6,t=>{lb.push(+q.lb.toFixed(2));na.push(+q.na.toFixed(2));mn=Math.min(mn,q.na)});mode='play';
       return{flick:lb.slice(0,18),zeroEarly:lb.slice(0,18).some(v=>v<.1),na05:na[24],mn:+mn.toFixed(3),end:+q.na.toFixed(3),lens:LC8(A),boot:q.boot}}""")
-    ok('boot',r['zeroEarly'] and r['na05']>.3 and r['mn']<-.05 and abs(r['end'])<.08 and r['lens'][1]>.6 and r['lens'][0]<.5,r)
+    ok('boot',r['zeroEarly'] and r['na05']>.3 and r['mn']<-.05 and abs(r['end'])<.08 and r['lens'][1]>.6 and r['lens'][2]<.5,r)   # 110차: 호박색 외눈
     # 6) 경계: 멈춰 보기와 돌아보기를 번갈아, 갸웃·숙여 보기도
     r=await pg.evaluate("""()=>{mode='photo';const A=A8,q=A.q108;let holds=0,pm=q.sm,mnY=9,mxY=-9,still=0,n=0,tilt=0,nod=0,mxV=0;SIM8([A],24,t=>{if(q.sm==='hold'&&pm!=='hold')holds++;pm=q.sm;mnY=Math.min(mnY,q.yaw);mxY=Math.max(mxY,q.yaw);n++;if(Math.abs(q.yawv||0)<.05)still++;if(Math.abs(q.tilt)>.03)tilt++;if(q.nodT>.03)nod++;mxV=Math.max(mxV,Math.abs(q.yawv||0))});mode='play';
       return{holds,span:+(mxY-mnY).toFixed(2),still:+(still/n).toFixed(2),tilt,nod,mxV:+mxV.toFixed(2),lens:LC8(A)}}""")

@@ -13,15 +13,9 @@ const r100Gone=id=>{const it=ITEMS[id];if(!it)return;R100.gone[id]=it.n;REMOVED.
 const r100N=f=>(f/10).toFixed(1).replace('.0','');
 
 /* ---------- ① 몬스터·사냥 ---------- */
-updSpawns=function(){};                                   /* 몹이 안 생겨요(옛 무작위·86차 몹·경계병 모두) */
-if(typeof snowSlots!=='undefined')snowSlots.length=0;    /* 동북섬 설원 사냥꾼도 */
-for(const k of Object.keys(ENEMY))delete ENEMY[k];
 Object.keys(ITEMS).filter(k=>ITEMS[k].trophy||/^tr_/.test(k)).forEach(r100Gone);
 r100Gone('meat');r100Gone('hat_hunter');
 if(typeof r94SpecialIds==='function'){const _f=r94SpecialIds;r94SpecialIds=function(){const L=_f.apply(this,arguments);for(const k of['att_stone','kit_mushbed'])if(ITEMS[k]&&!L.includes(k))L.push(k);return L}}
-{const st=document.createElement('style');st.textContent='[data-a="dtool"][data-k="mob"],[data-a="dtool"][data-k="raid"],[data-a="dtool"][data-k="clear"]{display:none!important}';document.head.appendChild(st)}
-/* 혹시 남아 있는 적(예전 장면)은 치워요 */
-setInterval(()=>{try{if(typeof enemies!=='undefined'&&enemies.length)for(const e of enemies.slice())dropEnemy(e)}catch(e){}},1000);
 
 /* ---------- ② 요리 ---------- */
 const EAT100={potato:1,wheat:1,tomato:1,onion:1,corn:1,cacao:1,mush:1};

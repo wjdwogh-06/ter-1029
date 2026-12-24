@@ -59,71 +59,6 @@ function sea73Map(){if(!SEA73.m||!MAPC)return;const c=MAPC.getContext('2d'),im=c
  for(let j=0;j<WS;j++)for(let i=0;i<WS;i++){if(hAt(i+.5,j+.5)>=0)continue;const k=(j*WS+i)*4;if(seaDeep(i+.5,j+.5)){D[k]*=.8;D[k+1]*=.84;D[k+2]*=.9}else{D[k]=D[k]+(150-D[k])*.18;D[k+1]=D[k+1]+(214-D[k+1])*.18;D[k+2]=D[k+2]+(226-D[k+2])*.18}}
  c.putImageData(im,0,0);SEA73.map=1}
 
-/* ---------- ① 특수 보급섬 ---------- */
-const SI73=[{isl:'조약돌섬',x:333,z:141,k:'si3'},{isl:'안개섬',x:865,z:417,k:'si5'}];
-const SI73_RE=20*60*1000;   /* 쓰러진 경계병이 다시 서기까지(실제 시간, 임시) */
-ENEMY.sentry={n:'경계병',hp:70,sp:3.3,dmg:11,range:16,w:'rifle',helmet:1,col:[.32,.4,.3],actor:()=>new Actor('gunner'),loot:[['ammoS',8,.8],['scrap',2,.6],['coin',150,1]]};
-if(typeof HUNT_IC!=='undefined')HUNT_IC.sentry='🪖';
-for(const Q of SI73){if(typeof PLACES!=='undefined')PLACES.push({k:Q.k,n:Q.isl+' 특수 보급',x:Q.x,z:Q.z,c:'#ff7a3d'});if(typeof NOB_N!=='undefined')NOB_N[Q.k]=Q.isl}
-function si73Geo(Q){if(Q.cx!=null)return Q;const I=Q.I=ISL.find(i=>i.n===Q.isl);let n=0,sx=0,sz=0;const L=[];
- for(let x=Q.x-62;x<=Q.x+62;x++)for(let z=Q.z-62;z<=Q.z+62;z++){const h=hAt(x,z);if(h>0&&islAt(x,z)===I){L.push([x,z]);if(h>.97){n++;sx+=x;sz+=z}}}
- Q.cx=n?sx/n:Q.x;Q.cz=n?sz/n:Q.z;let R=0;for(const[x,z]of L)R=Math.max(R,Math.hypot(x-Q.cx,z-Q.cz));Q.R=R;Q.nr=Math.ceil(R+3);return Q}
-function si73In(Q,dx,dz){for(let r=0;r<60;r+=.25)if(hAt(Q.cx+dx*r,Q.cz+dz*r)<.97)return r;return 60}   /* 가운데에서 그 쪽으로 땅 끝까지 */
-function si73Fit(Q,x,z,bx,bz,r,pad){const c=Math.cos(r),s=Math.sin(r);let lo=9,hi=-9;
- for(const u of[-1,0,1])for(const v of[-1,0,1]){const lx=u*(bx+.3),lz=v*(bz+.3),px=x+lx*c+lz*s,pz=z-lx*s+lz*c,h=hAt(px,pz);if(h<.97||islAt(px,pz)!==Q.I)return false;lo=Math.min(lo,h);hi=Math.max(hi,h)}
- if(hi-lo>.24)return false;const rr=Math.hypot(bx,bz);
- for(let a=0;a<8;a++){const dx=Math.cos(a*.7854),dz=Math.sin(a*.7854);if(hAt(x+dx*(rr+1.6),z+dz*(rr+1.6))<.9)return false}   /* 바닷가에 바짝 붙지 않게(뒤로 지나갈 틈) */
- for(const o of Q.used)if(Math.hypot(o[0]-x,o[1]-z)<rr+o[2]+pad)return false;return true}
-function si73Spot(Q,lx,lz,bx,bz,r,pad=1.1,nm=''){const x0=Q.cx+lx,z0=Q.cz+lz;for(let k=0;k<200;k++){const a=k*2.39996,d=Math.sqrt(k)*.45,x=x0+Math.cos(a)*d,z=z0+Math.sin(a)*d;
-  if(si73Fit(Q,x,z,bx,bz,r,pad)){Q.used.push([x,z,Math.hypot(bx,bz)]);return[x,z]}}Q.miss.push(nm||(lx+','+lz));return null}
-function si73Build(Q){si73Geo(Q);Q.used=[];Q.miss=[];Q.g=[];Q.cr=0;const gh=(x,z)=>hAt(x,z),bl=(x,z,bx,bz,r=0)=>addStruct({t:PLB(bx,bz),x,z,r,hp:1e9});
- CLEARS.push([Q.cx,Q.cz,Math.min(Q.R*.72,19)]);
- const V=[],add=(k,x,z,ry=0,s=1,dy=0)=>{if(GEO[k])V.push(pt(GEO[k],null,[x,gh(x,z)-.02+dy,z],[0,ry,0],[s,s,s]))};
- const lampAt=(x,y,z,c=0xffc46a,r=2.8)=>{const l=glow(c,r,.62);l.position.set(x,y,z);l.visible=false;scene.add(l);if(typeof PLAMPS!=='undefined')PLAMPS.push(l)};
- /* 상자 6개: 가운데 낙하 지점 (서로 1m 넘게 띄워 사이로 지나가요) */
- [[-2.8,-1.4,.2],[0,-2.9,-.3],[2.9,-1.2,.5],[2.6,2.0,-.2],[-.2,2.8,.1],[-3.0,1.9,-.6]].forEach(([lx,lz,r],i)=>{const p=si73Spot(Q,lx,lz,.66,.53,r,1.05,'상자'+i);if(!p)return;const c=addStruct({t:'spsupply',x:p[0],z:p[1],r});c.li=Q.k+'_'+i;c.si=Q.k;Q.cr++});
- {const p=si73Spot(Q,-5.2,.2,.9,.9,.4,.6,'낙하산');if(p)add('chute',p[0],p[1],.4,1.1)}
- /* 모래주머니 초소 넷(북·동·남·서) + 경계병 자리 */
- for(const [dx,dz] of [[0,-1],[1,0],[0,1],[-1,0]]){const rin=si73In(Q,dx,dz),rp=clamp(rin-3.4,6,10.5),ry=Math.atan2(dx,dz);
-  const p=si73Spot(Q,dx*rp,dz*rp,1.2,.36,ry,.8,'초소');if(!p)continue;V.push(pt(plSandbagGeo(4),null,[p[0],gh(p[0],p[1])-.02,p[1]],[0,ry,0]));bl(p[0],p[1],1.18,.24,ry);
-  Q.g.push({x:p[0]-dx*1.35,z:p[1]-dz*1.35,face:ry,tx:dz,tz:-dx,e:null,dt:0});Q.used.push([p[0]-dx*1.35,p[1]-dz*1.35,.6])}
- /* 감시탑(다리 넷만 부딪힘, 밑으로 지나가요) */
- {const r=-.15,p=si73Spot(Q,-7.4,-6.4,1.05,1.05,r,1.2,'감시탑');if(p){const tw=plAdd(plTowerGeo(),p[0],gh(p[0],p[1])-.02,p[1],r);tw.userData.layoutName='감시탑';const c=Math.cos(r),s=Math.sin(r);
-   for(const[lx,lz]of[[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])bl(p[0]+lx*c+lz*s,p[1]-lx*s+lz*c,.14,.14);lampAt(p[0],gh(p[0],p[1])+4.7,p[1])}}
- /* 깃발 */
- {const p=si73Spot(Q,6.6,-6.2,.25,.25,0,1.4,'깃발');if(p){const f=plFlagGeo();plAdd(f.pole,p[0],gh(p[0],p[1])-.02,p[1]);plAdd(f.cloth,p[0],gh(p[0],p[1])-.02,p[1],0,PLM2());bl(p[0],p[1],.18,.18)}}
- /* 주황 신호등 */
- {const p=si73Spot(Q,4.8,-4.2,.3,.3,0,1.2,'신호등');if(p){const b=addStruct({t:'spbeacon',x:p[0],z:p[1],r:0,hp:1e9});lampAt(b.x,gh(b.x,b.z)+3.25,b.z,0xff8a3d,3.6)}}
- /* 천막 + 탄약 팔레트·기름통 */
- {const p=si73Spot(Q,-7.2,4.6,1.75,.95,.2,1.1,'천막');if(p){add('suptent',p[0],p[1],.2,1.05);bl(p[0],p[1],1.75,.95,.2)}}
- {const p=si73Spot(Q,-4.4,6.4,.65,.55,.1,.9,'팔레트');if(p){add('lk_pallet',p[0],p[1],.1);add('ammostack',p[0],p[1],.2,1.1,.16);bl(p[0],p[1],.65,.55,.1)}}
- {const p=si73Spot(Q,4.6,6.2,.4,.4,0,.9,'기름통');if(p){add('jerry',p[0]-.2,p[1],.5);add('jerry',p[0]+.25,p[1]+.2,1.2);bl(p[0],p[1],.4,.35)}}
- /* 무전 책상: 위장망 그늘 + 탁자 + 발전기·드럼통 */
- {const p=si73Spot(Q,7.0,2.2,1.9,1.4,0,1.0,'무전 책상');if(p){const sh=plShadeGeo(3.4,2.4,2.2);plAdd(sh.poles,p[0],gh(p[0],p[1])-.02,p[1]);plAdd(sh.net,p[0],gh(p[0],p[1])-.02,p[1],0,PLM2()).castShadow=true;plAdd(plTableGeo(),p[0],gh(p[0],p[1])-.02,p[1],0);
-   for(const[x,z]of[[-1.7,-1.2],[1.7,-1.2],[-1.7,1.2],[1.7,1.2]])bl(p[0]+x,p[1]+z,.08,.08);bl(p[0],p[1],.85,.45)}}
- {const p=si73Spot(Q,8.4,-1.4,.85,.75,0,.9,'드럼통');if(p){add('lk_drum_1',p[0]-.3,p[1]-.2,.2,.95);add('lk_drum_0',p[0]+.3,p[1]+.1,1.2,.95);add('lk_gen',p[0],p[1]+.9,-1.57);bl(p[0],p[1]+.3,.75,.85)}}
- /* 등 둘 */
- for(const [lx,lz,nm] of [[-5.6,-3.6,'등1'],[5.2,4.4,'등2']]){const p=si73Spot(Q,lx,lz,.25,.25,0,1.0,nm);if(p)addStruct({t:'suplamp',x:p[0],z:p[1],r:0})}
- /* 경고판(앞쪽 바닷가 가까이, 카메라 쪽을 봐요) */
- {const rin=si73In(Q,0,1),p=si73Spot(Q,2.4,Math.max(5,rin-2.6),1.3,.16,0,.8,'경고판');if(p){const b=plAdd(plBoardGeo(),p[0],gh(p[0],p[1])-.02,p[1],0),t=plSignText('⚠ 특수 보급섬',2.3,.46,70);t.position.set(0,1.32,.08);b.add(t);bl(p[0],p[1],1.3,.14)}}
- if(V.length)plAdd(mg(V),0,0,0);
- if(Q.miss.length)console.warn(Q.isl+' 특수 보급섬: 자리 못 찾음',Q.miss)}
-{const _nb=buildNoBuild;buildNoBuild=function(){_nb();for(const Q of SI73){si73Geo(Q);NOB.push({k:Q.k,x:Q.cx,z:Q.cz,r:Q.nr})}}}
-
-/* 경계병: 가까이 가면 나타나고, 초소를 지켜요 */
-function si73Tick(){if(mode!=='play')return;const now=Date.now();
- for(const Q of SI73){if(!Q.g)continue;const pd=INT.on?1e9:dist(P.x,P.z,Q.cx,Q.cz);
-  for(const g of Q.g){if(g.e&&g.e.dead){g.dt=now;g.e=null;continue}
-   if(!g.e){if(pd<100&&now-g.dt>=SI73_RE&&dist(P.x,P.z,g.x,g.z)>16)g.e=spawnEnemy('sentry',g.x,g.z,{si:Q,sg:g,ax:g.x,az:g.z,rot:g.face})}
-   else if(pd>130&&!g.e.agg){dropEnemy(g.e);g.e=null}}}}
-{const _us=updSpawns;updSpawns=function(dt){_us.apply(this,arguments);try{si73Tick()}catch(e){console.warn('경계병',e)}}}
-{const _ue=updEnemy;updEnemy=function(e,dt){const Q=e.si;if(Q&&!e.dead){const onI=!P.dead&&!DEV.on&&!INT.on&&dist(P.x,P.z,Q.cx,Q.cz)<Q.R+4;
-   if(onI&&!e.agg&&dist(e.x,e.z,P.x,P.z)<18){for(const g of Q.g)if(g.e&&!g.e.dead)g.e.agg=1}   /* 한 명이 보면 섬 경계병이 다 같이 */
-   if(e.agg&&!onI)e.agg=0;
-   if(!e.agg){const g=e.sg;e.pt=(e.pt||0)+dt;const side=Math.floor(e.pt/7)%2?1:-1,tx=g.x+g.tx*side*1.1,tz=g.z+g.tz*side*1.1;e.wx=tx;e.wz=tz;e.wt=9;   /* 초소 앞을 천천히 오가요 */
-    if(dist(e.x,e.z,tx,tz)<1.3)e.rot=turn(e.rot,g.face,dt*3)}}
-  return _ue.apply(this,arguments)}}
-
 /* ---------- ④ 돌다리 ---------- */
 const SB73=[{a:[800,125],b:[831.5,92.5],rise:.75,sign:'❄ 띠섬 · 해달섬'},{a:[843.5,72.5],b:[845.9,64.7],rise:.25}];
 const SB73C={st:[0x9aa0a6,0x8d939a,0xa8adb2,0x858a90,0x969ca3],cap:0xb9bdc1,dark:0x6c7177,snow:0xf2f6fa,iron:0x2f3338};
@@ -186,5 +121,5 @@ function sb73Build(){SB73.built=[];for(const D of SB73){const b=sb73Line(D),g=sb
   CLEARS.push([b.S0[0]-b.dx*2,b.S0[1]-b.dz*2,4.5],[b.S1[0]+b.dx*2,b.S1[1]+b.dz*2,4.5]);
   for(let k=n0;k<structs.length;k++)structs[k].nobx=1;SB73.built.push(b)}}
 
-{const _bpl=buildPlaces;buildPlaces=function(){_bpl();for(const Q of SI73)try{si73Build(Q)}catch(e){console.error(Q.isl+' 특수 보급섬 만들기 실패',e)}try{sb73Build()}catch(e){console.error('돌다리 만들기 실패',e)}}}
+{const _bpl=buildPlaces;buildPlaces=function(){_bpl();try{sb73Build()}catch(e){console.error('돌다리 만들기 실패',e)}}}
 {const _u=updEnv;updEnv=function(dt,x,z){_u.apply(this,arguments);if(!SEA73.map&&typeof MAPC!=='undefined'&&MAPC&&mode==='play')try{sea73Map()}catch(e){SEA73.map=1}}}

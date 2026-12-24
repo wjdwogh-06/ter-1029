@@ -107,7 +107,6 @@ function t108Powered(s){if(s.pwF108!==undefined)return!!s.pwF108;if(s.r107)retur
 const t108W=a=>{a%=6.2832;return a>3.1416?a-6.2832:a<-3.1416?a+6.2832:a};
 function t108Target(s,rg){if(s.tgt108)return s.tgt108;
  if(s.aim108&&!P.dead&&!INT.on)return{x:P.x,z:P.z,y:groundY(P.x,P.z)+1.1,k:'test'};
- if(typeof enemies!=='undefined'&&enemies.length&&typeof nearestEnemy==='function'){const e=nearestEnemy(s.x,s.z,rg);if(e)return{x:e.x,z:e.z,y:groundY(e.x,e.z)+1.1,k:'e'}}
  const safe=(x,z)=>typeof inSafe==='function'&&inSafe(x,z);
  if(s.r107){if(!P.dead&&!INT.on&&!busy&&dist(s.x,s.z,P.x,P.z)<=rg&&!safe(P.x,P.z)&&!safe(s.x,s.z))return{x:P.x,z:P.z,y:groundY(P.x,P.z)+1.1,k:'me'};return null}
  if(s.own&&typeof R106!=='undefined'&&R106.on&&!safe(s.x,s.z)){let b=null,bd=rg;for(const R of R106.peers.values()){if(!R.ok||(R.fl&3))continue;const d=dist(s.x,s.z,R.x,R.z);if(d<=bd&&!safe(R.x,R.z)){bd=d;b=R}}

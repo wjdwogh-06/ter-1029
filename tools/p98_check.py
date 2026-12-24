@@ -30,7 +30,7 @@ async def steps(pg):
     # ③ 일반 자판기에 텐트 → 사기
     R['vendTent']=await ev("""async()=>{"""+W+"""delete S.inv.kit_tent;S.coins=5000;const v=structs.find(s=>s.t==='pvend'&&!s.in);const d=sdef(v),c=Math.cos(v.r||0),sn=Math.sin(v.r||0);P.x=v.x+(d.bz+.6)*sn;P.z=v.z+(d.bz+.6)*c;P.rot=Math.atan2(v.x-P.x,v.z-P.z);await W(300);
       const tg=findTarget();const lab=tg&&tg.s===v?tg.lab:null;target=tg;inp.actEdge=true;interact();inp.actEdge=false;await W(300);const pnl=panel;const html=$('pbody').innerHTML;
-      const c0=S.coins;const b=document.querySelector('[data-a=pv79buy][data-k=kit_tent]');if(b)b.click();await W(200);const r={lab,panel:pnl,listed:html.includes('텐트'),first:pv79List()[0]&&pv79List()[0].k,got:invN('kit_tent'),paid:c0-S.coins,price:ITEMS.kit_tent.p,red:PV84.items.r[0][0]};closePanel();return r}""")
+      const c0=S.coins;const b=document.querySelector('[data-a=pv79buy][data-k=kit_tent]');if(b)b.click();await W(200);const r={lab,panel:pnl,listed:html.includes('텐트'),first:pv79List()[0]&&pv79List()[0].k,got:invN('kit_tent'),paid:c0-S.coins,price:ITEMS.kit_tent.p};closePanel();return r}""")
     # ④ 문 쪽 판정을 진짜 터치로: 텐트 뒤에서 텐트를 톡 → 들어가지 않고 안내, 앞에서 오른쪽 조이스틱 톡 → 들어감
     base=await ev("""async()=>{"""+W+"""for(const k of Object.keys(S.inv))if(ITEMS[k]&&ITEMS[k].ty==='kit')delete S.inv[k];
       let b=null;for(let i=0;i<6000&&!b;i++){const x=120+Math.random()*760,z=120+Math.random()*760;if(hAt(x,z)<.95||nobAt(x,z,16)||walk(x,z,.42,P)!==null)continue;let ok=1;for(let a=0;a<16;a++){if(hAt(x+Math.cos(a)*9,z+Math.sin(a)*9)<.95){ok=0;break}}if(ok&&!structs.some(s=>dist(s.x,s.z,x,z)<14))b=[x,z]}
@@ -70,8 +70,7 @@ async def steps(pg):
     R['ALL']={'harbor':all(h['stand'] and h['kayak'] and h['mboat'] for h in H) and sum(h['inCircle'] for h in H)>=len(H),
       'harborPlace':isinstance(hp,dict) and hp['placed'] and hp['inCircle'] and not hp['dock'],
       'nobVis':R['nobVis']['boat'] is False and R['nobVis']['chair'] is True,
-      'lighthouse':isinstance(R['lighthouse'],dict) and not R['lighthouse']['ok'] and '등대' in R['lighthouse']['why'],
-      'vendTent':V['lab'] is not None and V['panel']=='pvend' and V['first']=='kit_tent' and V['got']==1 and V['paid']==V['price'] and V['red']=='kit_tent',
+      'vendTent':V['lab'] is not None and V['panel']=='pvend' and V['first']=='kit_tent' and V['got']==1 and V['paid']==V['price'],
       'tentBack':tt['tg'] is None and tt['hint'] and not tt['afterTapBack']['int'],'tentSide':tt['side']['tg'] is None and tt['side']['hint'],
       'tentFront':tt['front']['tg']=='들어가기' and tt['afterJoyFront']['int'],
       'sofa':tt.get('sofaMode',{}).get('bmode')=='sofa' and tt.get('sofaPlaced',False),

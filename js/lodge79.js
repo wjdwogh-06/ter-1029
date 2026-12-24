@@ -140,7 +140,7 @@ function lg79Place(){const q=lg79Spot();if(!q){console.warn('산장 자리를 �
 function lg79Enter(s){if(P.dead||busy||INT.on)return;const df=sdef(s);
  fadeDo('산장 안으로…',()=>{intRoom('lodge');setBuild(null);if(fishing)endFish();INT.ret={x:s.x,z:s.z+df.bz+1.1};INT.s=s;INT.on=true;INT.dock.hw=INT.full;INT.g.visible=true;intShow(true);
   INT.it=[addStruct({t:'int_exit',x:INT.x,z:INT.z+INT.door-.2,yo:INT.y-hAt(INT.x,INT.z+INT.door-.2),hp:1e9})];
-  P.x=INT.x;P.z=INT.z+INT.door-1.75;camT.set(P.x,INT.y,P.z);P.rot=Math.PI;P.auto=null;enemies.forEach(e=>{if(!e.raid)e.agg=0});sfx(260,.12,'sine',.05,.6);sfx(520,.08,'sine',.03,.4);
+  P.x=INT.x;P.z=INT.z+INT.door-1.75;camT.set(P.x,INT.y,P.z);P.rot=Math.PI;P.auto=null;sfx(260,.12,'sine',.05,.6);sfx(520,.08,'sine',.03,.4);
   setTimeout(()=>lg79Say(LG79.i===0?0:null),700)})}
 {const _sl=sLabel;sLabel=function(s){if(s.t==='lodge79')return INT.on?null:'산장 들어가기';if(s.t==='lg79_counter')return lg79In()?'랜덤 상자 사기':null;return _sl(s)}}
 {const _it=interact;interact=function(){const t=target;if(t&&t.k==='s'){if(t.s.t==='lodge79'){if(inp.actEdge)lg79Enter(t.s);return}if(t.s.t==='lg79_counter'&&lg79In()){if(inp.actEdge){openPanel('lodge79');lg79Say()}return}}return _it.apply(this,arguments)}}

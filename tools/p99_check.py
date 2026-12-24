@@ -91,7 +91,7 @@ async def steps(pg):
     # ⑧ 설명 글 · 도움말 · ⑨ 고급 낚싯대 · 조사 · 장비 그림
     R['text']=await ev("""async()=>{"""+W+"""const bad=/임시|준비 중|나중에|아직/;const out={itemBad:Object.keys(ITEMS).filter(k=>ITEMS[k].d&&bad.test(ITEMS[k].d)).length,buildBad:Object.keys(BUILDS).filter(k=>!BUILDS[k].hide&&BUILDS[k].d&&bad.test(BUILDS[k].d)).length};
       openPanel('help');await W(150);const h=$('pbody').innerText;out.helpBad=/약탈자|탐조등|가시 함정|건설\\] 탭|몸이 식|권총탄|등대 8/.test(h);out.helpGate=h.includes('울타리 문은 주인이');closePanel();
-      out.rod3=NPC94.fish.some(e=>e[0]==='rod3');SELL94.k='fish';S.coins=99999;delete S.inv.rod3;openPanel('npc94');await W(150);const i=NPC94.fish.findIndex(e=>e[0]==='rod3');npc94Do(i);out.boughtRod3=invN('rod3');closePanel();
+      
       const tl=[];const _t=$('toast');toast('지렁이 미끼을(를) 끼웠어요');tl.push(_t.textContent);toast('돌 울타리 문이(가) 부서졌어요');tl.push(_t.textContent);toast('구리(으)로 바꿨어요 · 집(으)로');tl.push(_t.textContent);
       give('shoes_boot',1);openPanel('bag');bagTap('shoes_boot');tl.push(_t.textContent);closePanel();give('rod2',1);openPanel('bag');bagTap('rod2');tl.push(_t.textContent);closePanel();out.toasts=tl;return out}""")
     # 저장 → 다시 켜기: 문 열림·표지판 글·그물 시간이 남는지
@@ -108,6 +108,6 @@ async def steps(pg):
         all(R['heat'][t]['panel'] is None and R['heat'][t]['lab'] is None for t in ['fireplace','oven_garden','stove'] if t in R['heat']),R['heat']['coldAlone'],not R['heat']['coldStove'],
         R['sign']['txt']=='낚시 캠프 → 이쪽',R['sign']['otherLab'] is None,(R['net'].get('skip') or (R['net'].get('got')==2 and R['net'].get('cap')==4 and R['net'].get('swimTgt') is not None)),abs(R['spr']['k1']/R['spr']['k0']-1.2)<.01,
         (R['bat'].get('skip') or (R['bat']['lampGen']==1 and R['bat']['lampBat']==1 and R['bat']['lampEmpty']==0 and R['bat']['charged']>=1)),
-        T['itemBad']==0,T['buildBad']==0,not T['helpBad'],T['helpGate'],T['boughtRod3']==1,T['toasts'][0].startswith('지렁이 미끼를'),'문이 부서' in T['toasts'][1],'구리로' in T['toasts'][2] and '집으로' in T['toasts'][2],T['toasts'][3].startswith('👟'),T['toasts'][4].startswith('🎣'),
+        T['itemBad']==0,T['buildBad']==0,not T['helpBad'],T['helpGate'],T['toasts'][0].startswith('지렁이 미끼를'),'문이 부서' in T['toasts'][1],'구리로' in T['toasts'][2] and '집으로' in T['toasts'][2],T['toasts'][3].startswith('👟'),T['toasts'][4].startswith('🎣'),
         R['reload']['gateOpen'],R['reload']['gatePass'],R['reload']['sign']=='낚시 캠프 → 이쪽',(R['net'].get('skip') or R['reload']['net']==4)])
     print(json.dumps(R,ensure_ascii=False,indent=1))

@@ -28,7 +28,6 @@ function sub82(c){if(!c)return c;const o={};for(const k in c){const s=SUB82[k];i
 for(const k in GONE82)delete ITEMS[k];Object.assign(REMOVED.n,GONE82);
 for(const t in BUILDS){const b=BUILDS[t];if(b.c&&Object.keys(b.c).some(k=>k in GONE82))b.c=sub82(b.c);if(b.upg&&b.upg.c&&Object.keys(b.upg.c).some(k=>k in GONE82))b.upg.c=sub82(b.upg.c)}
 for(const t in REMOVED.c){if(Object.keys(REMOVED.c[t]).some(k=>k in GONE82))REMOVED.c[t]=sub82(REMOVED.c[t])}
-for(const k in ENEMY){const L=ENEMY[k].loot;if(!L)continue;ENEMY[k].loot=L.map(([id,n,p])=>{if(!(id in GONE82))return ITEMS[id]||id==='coin'?[id,n,p]:null;const s=SUB82[id];return s?[s[0],Math.max(1,Math.round(n*s[1]*.6)),p*.8]:null}).filter(Boolean)}
 if(typeof SHOP!=='undefined'&&SHOP.sell)SHOP.sell=SHOP.sell.filter(k=>ITEMS[k]);
 {const L=LOOT.map(([id,a,b])=>{if(ITEMS[id])return[id,a,b];const q=SUB82[id];return q&&ITEMS[q[0]]?[q[0],a,b]:null}).filter(Boolean);LOOT.length=0;LOOT.push(...L)}   /* 보급 상자 무작위 표: 화약 → 석탄 */
 /* 제작법: 사라진 재료는 바꾸고, 사라진 것을 만드는 제작법은 빼요. 총 = 개머리판 · 총 키트 · 포신(금속부품 줄 없음) */

@@ -498,56 +498,6 @@ function lkIcons(){try{for(const id in ITEMS){const g=GEO[ITEMS[id].ic];if(g)try
  finally{if(LKR){LKR.r.dispose();LKR.r.forceContextLoss();LKR=null}}
  try{if(S&&S.quick&&typeof drawQuick==='function')drawQuick();hudDirty=true}catch(e){}}
 
-/* ---------- 괴물 겉모습 (바위 골렘·악령) ----------
-   actors.js 의 buildCreatures 가 만든 CRG.rg / CRG.wr 의 조각만 바꿔 낀다. 조각 이름(body·head·arm·leg)과 회전축 자리, 눈 자리는 그대로라
-   움직임 코드는 손댈 것이 없다. 바위 골렘 = 일어선 옛 돌담(돌울타리와 같은 돌 + 이끼 + 박힌 창), 악령 = 해진 망토에 뼈 가면, 끊어진 쇠고랑. */
-function lkLoft(rings){const v=[],n=rings[0].length;for(let i=0;i<rings.length-1;i++)for(let j=0;j<n;j++){const k=(j+1)%n,a=rings[i][j],b=rings[i+1][j],c=rings[i][k],d=rings[i+1][k];v.push(...a,...b,...c,...c,...b,...d)}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(v),3));return g}
-const lkRing=(n,y,rx,rz,f)=>{const r=[];for(let j=0;j<n;j++){const a=j/n*Math.PI*2,o=f?f(j,a):[0,0];r.push([Math.cos(a)*(rx+o[0]),y+o[1],Math.sin(a)*(rz+o[0])])}return r};
-function lkCreatures(){if(typeof CRG==='undefined'||!CRG.rg||!CRG.wr)return;const fin=(p,d,ao,ng)=>{const g=mg(p);lkSmooth(g,d);if(ao)lkAO(g,ao,ng);g.computeBoundingSphere();return g};
- {const SB=LKSB,DK=0x6f625c,MO=[0x6f9a52,0x5f8a4a,0x7fae5c],CRY=0x8fe9ff,IR=0x4a4f5a,
-   st=(w,h,d,x,y,z,k,rx=0,ry=0,rz=0)=>pt(lkRb(w,h,d,.05,.035),SB[k%5],[x,y,z],[rx,ry,rz]),moss=(x,y,z,r,sx,sz,k)=>pt(ico(r,1),MO[k%3],[x,y,z],[0,k,0],[sx,.32,sz]),
-   crack=(x,y,z,w,h,rz)=>pt(box(w,h,.012),DK,[x,y,z],[0,0,rz]);
-  const b=[st(1.25,.46,.98,0,1.13,0,3,0,.06),st(.82,.5,1.16,-.45,1.6,.02,0,0,.05,.03),st(.86,.5,1.2,.44,1.6,0,2,0,-.04,-.02),
-   st(.74,.56,1.3,-.72,2.13,0,4,0,.04),st(.7,.56,1.34,0,2.13,-.03,1,0,-.03),st(.74,.56,1.3,.72,2.13,0,3,0,.05,.02),
-   st(1.0,.44,1.22,-.62,2.63,-.02,2,0,-.05,.04),st(1.14,.44,1.24,.5,2.63,0,0,0,.04,-.03),
-   st(.74,.5,.86,-1.12,2.62,.02,1,.08,.2,.16),st(.7,.46,.84,1.12,2.64,0,4,-.06,-.15,-.14),
-   /* 가슴 쐐기돌: 쇠테 두른 구멍 안에 수정 눈 */
-   st(.62,.72,.34,0,1.95,.79,2),pt(box(.3,.4,.03),0x2c2a30,[0,1.95,.955]),...[[0,.24,.36,.05],[0,-.24,.36,.05],[.19,0,.05,.5],[-.19,0,.05,.5]].map(q=>pt(box(q[2],q[3],.045),IR,[q[0],1.95+q[1],.955])),...[[.19,.24],[-.19,.24],[.19,-.24],[-.19,-.24]].map(q=>pt(cyl(.025,.025,.03,6),0x8f99a4,[q[0],1.95+q[1],.98],[Math.PI/2,0,0])),
-   crack(-.5,1.62,.6,.02,.3,.4),crack(-.44,1.44,.6,.02,.16,-.5),crack(.62,2.2,.66,.02,.34,-.3),crack(.7,2.0,.66,.02,.14,.6),crack(-.2,2.66,.615,.02,.26,.2),
-   moss(-.62,2.87,-.05,.42,1.25,1.2,0),moss(.52,2.87,.1,.36,1.4,1.1,1),moss(-1.14,2.9,0,.34,1.1,1.1,2),moss(1.1,2.89,-.1,.3,1.1,1.2,0),moss(-.5,1.86,.6,.2,1.3,.5,1),moss(.4,1.36,.52,.2,1.2,.5,2),moss(0,1.36,-.5,.3,1.5,.5,0),
-   /* 풀 포기·어린 나무·작은 꽃 */
-   ...[[-.8,2.98,.3],[-.4,2.98,-.3],[.7,2.97,.25]].flatMap((q,i)=>[0,1,2].map(k=>pt(cone(.035,.24,4),MO[(i+k)%3],[q[0]+(k-1)*.07,q[1]+.1,q[2]+(k%2)*.06],[(k-1)*.3,0,(1-k)*.35]))),
-   pt(cyl(.025,.04,.5,5),0x8d5f36,[-1.2,3.2,-.15],[0,0,.12]),pt(ico(.2,1),0x5f9a52,[-1.23,3.5,-.15],0,[1,.9,1]),pt(ico(.14,1),0x7fae5c,[-1.1,3.42,-.05]),
-   pt(ico(.045),0xf4f1e6,[.3,3.0,.35]),pt(ico(.045),0xf2d35a,[.42,3.0,.2]),pt(ico(.045),0xf4f1e6,[.2,3.0,.15]),
-   /* 등에 박힌 옛 창과 감긴 밧줄 */
-   lkRod([.32,2.5,-.5],[.86,3.72,-1.02],.035,0xa9753f,6),pt(cone(.07,.26,4),0x8f99a4,lkMix([.32,2.5,-.5],[.86,3.72,-1.02],1.08),lkAim([.32,2.5,-.5],[.86,3.72,-1.02]).rot),pt(box(.2,.16,.012),0xb5483c,[.8,3.42,-.96],[0,.5,.3]),
-   pt(new THREE.TorusGeometry(.66,.035,5,14),0xd9c9a0,[0,1.38,0],[Math.PI/2,0,0],[1.02,.92,1]),
-   pt(cone(.15,.62,5),CRY,[1.22,3.1,-.1],[0,0,-.35]),pt(cone(.1,.42,5),CRY,[.98,3.04,.2],[.3,0,-.1]),pt(cone(.08,.3,5),CRY,[1.4,2.95,.15],[.2,0,-.7])];
-  const h=[st(.92,.52,.84,0,.26,.06,2,0,.03),st(1.0,.17,.5,0,.5,.3,1,.16,0,0),st(.6,.2,.34,0,.02,.3,4),pt(box(.62,.2,.03),0x2c2a30,[0,.27,.485]),crack(.3,.2,.485,.02,.2,.5),moss(-.1,.62,-.1,.34,1.3,1.1,1),moss(.3,.6,.1,.2,1.2,1,0),...[0,1,2].map(k=>pt(cone(.03,.2,4),MO[k],[-.25+k*.06,.74,-.05],[(k-1)*.3,0,(1-k)*.3]))];
-  const a=[st(.56,.6,.58,0,-.36,0,3,0,.1,.05),st(.42,.36,.44,0,-.82,.02,1,0,-.2),st(.6,.52,.62,0,-1.22,.05,4,0,.1,-.04),st(.82,.7,.9,0,-1.78,.1,0,0,.05,.03),
-   ...[-1,0,1].map(k=>st(.24,.2,.24,k*.27,-2.02,.5,2+k,0,0,0)),pt(lkRb(.66,.1,.68,.05,.03),IR,[0,-1.0,.04]),pt(cyl(.03,.03,.04,6),0x8f99a4,[.2,-1.0,.385],[Math.PI/2,0,0]),pt(cyl(.03,.03,.04,6),0x8f99a4,[-.2,-1.0,.385],[Math.PI/2,0,0]),moss(.1,-.05,0,.3,1.1,1.1,0),moss(-.1,-1.44,.05,.3,1.2,1.3,2),crack(.12,-1.8,.555,.02,.3,.3)];
-  const l=[st(.6,.5,.62,0,-.24,0,1,0,.08),st(.5,.2,.5,0,-.52,.02,3),st(.76,.34,1.04,0,-.75,.12,0,0,-.04),st(.3,.16,.26,-.2,-.84,.66,2),st(.3,.16,.26,.2,-.84,.66,4),moss(.1,-.56,.3,.22,1.2,1.2,1)];
-  CRG.rg={body:fin(b,40,.6),head:fin(h,40,.55,1),arm:fin(a,40,.55,1),leg:fin(l,40,.5,1)}}
- {if(typeof GHOST!=='undefined'){GHOST.emissive.set(0x0b1232);GHOST.opacity=.93}/* 푸른 빛이 너무 세면 망토 주름·가면이 다 묻힌다 */const CL=0x4b4a8e,CL2=0x2e2a58,CL3=0x6a68b0,PALE=0xdde6ee,BONE=0xc9d3dc,IR=0x5a6070,N=14,
-   zig=(amp,r)=>(j)=>[j%2?r:-r*.4,(j%2?0:amp)+hash(j,3,41)*amp*.5];
-  const cloak=pt(lkLoft([lkRing(N,.1,.8,.74,zig(.34,.07)),lkRing(N,.72,.66,.6),lkRing(N,1.3,.5,.44),lkRing(N,1.72,.52,.4),lkRing(N,2.02,.3,.27),lkRing(N,2.2,.16,.16)]),CL);lkShade(cloak,.62,1.08);
-  const cape=pt(lkLoft([lkRing(N,1.5,.72,.56,zig(.2,.05)),lkRing(N,1.86,.6,.46),lkRing(N,2.08,.36,.31),lkRing(N,2.22,.2,.2)]),CL2);
-  const b=[cloak,cape,pt(new THREE.TorusGeometry(.5,.03,5,14),0xb9aa84,[0,1.3,0],[Math.PI/2,0,0],[1,.9,1]),pt(box(.03,.4,.03),0xb9aa84,[.2,1.1,.45],[.12,0,.1]),pt(ico(.045),0xb9aa84,[.21,.9,.47]),
-   /* 허리에 찬 녹슨 열쇠 꾸러미와 찢어진 띠 */
-   pt(new THREE.TorusGeometry(.07,.012,4,8),IR,[-.24,1.16,.44],[0,.5,0]),pt(box(.02,.16,.012),IR,[-.26,1.03,.45],[0,0,.2]),pt(box(.02,.13,.012),IR,[-.21,1.04,.46],[0,0,-.25]),
-   ...[0,1,2,3,4].map(k=>{const a=k*1.3+.4;return pt(box(.1,.5+hash(k,1,42)*.3,.012),k%2?CL3:CL2,[Math.cos(a)*.7,.34,Math.sin(a)*.66],[Math.sin(a)*.2,-a+Math.PI/2,(hash(k,2,42)-.5)*.4])}),
-   pt(box(.16,.2,.012),CL3,[-.3,1.62,.3],[.3,-.3,.2]),pt(box(.012,.02,.2),PALE,[-.3,1.62,.3],[.3,-.3,.2],[1,1,.1])];
-  const fo=k=>(j,a)=>[Math.sin(a)>.3?-k*Math.sin(a):0,0],hood=pt(lkLoft([lkRing(12,-.36,.3,.28,fo(.05)),lkRing(12,-.12,.47,.44,fo(.15)),lkRing(12,.2,.45,.46,fo(.15)),lkRing(12,.44,.26,.3),lkRing(12,.56,.04,.06)]),CL2,[0,0,-.04]);
-  const h=[hood,pt(new THREE.TorusGeometry(.3,.075,6,14),CL,[0,-.02,.22],0,[1,1.18,1]),pt(cone(.16,.5,5),CL2,[0,.5,-.3],[-1.0,0,0]),
-   pt(ico(.27,1),PALE,[0,-.05,.2],0,[.92,1.14,.62]),pt(cyl(.085,.085,.03,8),0x16122a,[.1,-.02,.375],[Math.PI/2,0,0]),pt(cyl(.085,.085,.03,8),0x16122a,[-.1,-.02,.375],[Math.PI/2,0,0]),pt(box(.02,.07,.02),0x16122a,[0,-.13,.37]),
-   ...[-2,-1,0,1,2].map(k=>pt(box(.012,.07,.012),0x16122a,[k*.04,-.24,.335])),pt(box(.2,.012,.012),0x16122a,[0,-.21,.34]),pt(box(.012,.14,.012),0x8a94a0,[.13,.14,.35],[0,0,.5]),pt(box(.012,.08,.012),0x8a94a0,[.17,.08,.34],[0,0,-.4])];
-  const sl=pt(lkLoft([lkRing(8,-.86,.24,.22,zig(.18,.03)),lkRing(8,-.5,.2,.19),lkRing(8,0,.16,.16),lkRing(8,.1,.05,.05)]),CL);
-  const a=[sl,pt(box(.1,.14,.05),BONE,[0,-.93,0]),...[-1,0,1].map(k=>pt(cone(.018,.2,4),BONE,[k*.035,-1.08,.01],[Math.PI,0,-k*.2])),pt(cone(.018,.14,4),BONE,[.07,-.96,.03],[Math.PI,0,-.9]),
-   pt(new THREE.TorusGeometry(.07,.022,5,10),IR,[0,-.86,0],[Math.PI/2,0,0]),pt(new THREE.TorusGeometry(.04,.012,4,8),IR,[.08,-.93,0],[0,0,.3]),pt(new THREE.TorusGeometry(.04,.012,4,8),IR,[.1,-1.0,0],[0,Math.PI/2,.2]),pt(new THREE.TorusGeometry(.04,.012,4,8),IR,[.1,-1.07,0],[0,0,-.2])];
-  CRG.wr={body:fin(b,58),head:fin(h,58),arm:fin(a,58)}}}
-if(LK_MOOD&&typeof buildCreatures==='function'){const _bc=buildCreatures;buildCreatures=function(){_bc();try{lkCreatures()}catch(e){console.error('look: 괴물 모델 실패',e)}}}
-
 /* ---------- 분위기 (LK_MOOD) ---------- */
 /* 매끈한 음영: 같은 자리의 꼭짓점끼리 노멀을 평균 (각도 deg 이상 꺾인 모서리는 그대로 또렷하게) */
 function lkSmooth(g,deg){const P=g.attributes.position,n=P.count;if(!n||n%3)return;const fn=new Float32Array(n*3),a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();

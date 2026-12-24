@@ -13,7 +13,6 @@
 const I89={};
 
 /* ---------- ① 없앤 섬의 흔적 ---------- */
-if(typeof SI73!=='undefined')SI73.length=0;   /* 조약돌섬·안개섬 특수 보급섬(경계병·상자·꾸밈) 없음 */
 if(typeof PLACES!=='undefined')for(let i=PLACES.length-1;i>=0;i--)if(/^(si3|si5|sx\d+)$/.test(PLACES[i].k))PLACES.splice(i,1);
 
 /* ---------- ② 겨울 특수 보급지 ---------- */

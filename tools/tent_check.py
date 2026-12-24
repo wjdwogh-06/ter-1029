@@ -3,7 +3,7 @@ async def steps(pg):
     ev=pg.evaluate
     await ev("()=>{S.time=.42;WX.t=1e9;give('kit_tent',1);give('kit_stash',1)}")
     # refuse on a tree / rock
-    print('refuse',await ev("""()=>{const out={};for(const t of [0,3]){let o=null;objs.forEach(q=>{if(!o&&q.t===t&&dist(q.x,q.z,VIL.px,VIL.pz)<160&&walk(q.x,q.z+4,.42,P)===null)o=q});P.x=o.x;P.z=o.z+4.2;P.rot=Math.PI;setBuild('ptent');const g=ghostPos();out[t]=g.why}setBuild(null);return JSON.stringify(out)}"""))
+    print('refuse',await ev("""()=>{const out={};for(const t of [0,3]){let o=null;objs.forEach(q=>{if(!o&&q.t===t&&walk(q.x,q.z+4,.42,P)===null)o=q});P.x=o.x;P.z=o.z+4.2;P.rot=Math.PI;setBuild('ptent');const g=ghostPos();out[t]=g.why}setBuild(null);return JSON.stringify(out)}"""))
     # random placement audit: every accepted spot must be clear of objects and flat
     print('audit',await ev("""()=>{let ok=0,bad=0,n=0;setBuild('ptent');for(let k=0;k<4000;k++){const x=150+Math.random()*700,z=150+Math.random()*700;if(hAt(x,z)<1)continue;P.x=x;P.z=z;P.rot=Math.random()*6.28;const g=ghostPos();n++;if(!g.ok)continue;ok++;let hit=0;objs.forEach(o=>{if(o.re<=0&&dist(o.x,o.z,g.x,g.z)<1.3+(o.t<3?1:o.t===3?1:.4))hit=1});const hs=[[-1.25,-1.3],[1.25,-1.3],[-1.25,1.3],[1.25,1.3],[0,0]].map(q=>hAt(g.x+q[0],g.z+q[1]));if(hit||Math.max(...hs)-Math.min(...hs)>.3)bad++}setBuild(null);return JSON.stringify({tried:n,accepted:ok,bad})}"""))
     await ev("()=>{P.x=VIL.px-40;P.z=VIL.pz+10;P.rot=0;openPanel('bag')}");await pg.wait_for_timeout(500)

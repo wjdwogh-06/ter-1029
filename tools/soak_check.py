@@ -1,4 +1,4 @@
-# 막 놀아 보기: 걷기·큰 버튼·가방·설치·밤 습격·낚시·여러 곳 순간이동을 섞어서 80초. 오류, 위치 NaN, 구조물 속에 끼임을 세어요
+# 막 놀아 보기: 걷기·큰 버튼·가방·설치·낚시·여러 곳 순간이동을 섞어서 80초. 오류, 위치 NaN, 구조물 속에 끼임을 세어요
 import random
 async def steps(pg):
     ev=pg.evaluate;random.seed(7)
@@ -19,5 +19,5 @@ async def steps(pg):
         else: await pg.wait_for_timeout(150)
         await ev("()=>_chk()")
     await ev("()=>{if(panel)closePanel();setBuild(null)}")
-    print('soak',await ev("()=>JSON.stringify({bad:_bad.slice(0,12),nBad:_bad.length,hp:Math.round(S.hp),pos:[P.x|0,P.z|0],dead:P.dead,enemies:enemies.length})"))
+    print('soak',await ev("()=>JSON.stringify({bad:_bad.slice(0,12),nBad:_bad.length,hp:Math.round(S.hp),pos:[P.x|0,P.z|0],dead:P.dead})"))
     await pg.screenshot(path=os.path.join(OUT,'soak_end.jpg'),type='jpeg',quality=85)

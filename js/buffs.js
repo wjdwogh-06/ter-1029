@@ -55,8 +55,6 @@ function bufDrink(id){const it=ITEMS[id];if(!take(id,1))return;bufAdd(it.buff);c
   if(crit&&!w.melee){w.dmg=dm0*2;BUF.critNow=true}
   try{_a.apply(this,arguments)}finally{w.spread=sp0;w.dmg=dm0;BUF.critNow=false}
   if(crit&&w.melee&&P.hitW===w)P.hitW=Object.assign({},w,{dmg:w.dmg*2,crit:1})}}
-{const _up=updPlayer;updPlayer=function(dt){BUF.critNow=!!(P.hitT>0&&P.hitT-dt<=0&&P.hitW&&P.hitW.crit);try{return _up.apply(this,arguments)}finally{BUF.critNow=false}}}
-{const _he=hurtEnemy;hurtEnemy=function(e,d){if(BUF.critNow&&e&&!e.dead){ftext(e.x,groundY(e.x,e.z)+3.5,e.z,'치명타!','#ffd34a');sfx(980,.06,'square',.04)}return _he.apply(this,arguments)}}
 /* 나무꾼 모자: 나무가 다 베어질 때 나오는 나무 두 배 */
 {const _i=interact;interact=function(){const t=target;BUF.lumber=!!(hatFx().wood&&t&&t.k==='o'&&t.o&&isTree(OBJT[t.o.t]));try{return _i.apply(this,arguments)}finally{BUF.lumber=false}}}
 {const _g=give;give=function(id,n){if(BUF.lumber&&id==='wood'&&n>0){n*=hatFx().wood||1;if(P)ftext(P.x,groundY(P.x,P.z)+3.4,P.z,'🪓 나무꾼 모자 ×2','#ffe08a')}return _g.call(this,id,n)}}

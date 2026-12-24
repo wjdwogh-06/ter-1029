@@ -40,7 +40,7 @@ if(typeof SIDE97!=='undefined')for(const k in BUILDS)if(BUILDS[k].gate)SIDE97.ga
 {const _b=blocked;blocked=function(x,z,r,wm=0,pl=0){const v=_b(x,z,r,wm,pl);if(v||!pl)return v;
   for(const s of structs){if(s.open||Math.abs(s.x-x)>6||Math.abs(s.z-z)>6||!isGate99(s))continue;if(inStruct(s,x,z,r)&&!inStruct(s,P.x,P.z,Math.max(.05,r-.12)))return s}return null}}
 function gate99Toggle(s){if(!s.own){toast('🔒 주인만 열고 닫을 수 있어요');sfx(240,.06,'square',.03);return}
-  if(s.open){const who=[P,...enemies].find(e=>e&&!(e.hp<=0)&&!e.dead&&gate99In(s,e.x,e.z,.4));if(who){toast('문 사이에 누가 있어요');sfx(240,.06,'square',.03);return}}
+  if(s.open){const who=[P].find(e=>e&&!(e.hp<=0)&&!e.dead&&gate99In(s,e.x,e.z,.4));if(who){toast('문 사이에 누가 있어요');sfx(240,.06,'square',.03);return}}
   s.open=s.open?0:1;const R=st99();if(R){const k=k99(s);if(s.open)R.g[k]=1;else delete R.g[k]}
   P.rot=Math.atan2(s.x-P.x,s.z-P.z);P.a.play('Interact',{once:1,lock:.3,force:1,speed:1.6});sfx(s.open?330:250,.12,'triangle',.05,s.open?.6:.4);hudDirty=true;if(typeof save==='function')save()}
 {const _sl=sLabel;sLabel=function(s){if(isGate99(s)&&!s.in){if(typeof R97!=='undefined'&&!R97.raw&&typeof side97Ok==='function'&&!side97Ok(s,P.x,P.z))return null;

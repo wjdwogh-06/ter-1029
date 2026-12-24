@@ -34,7 +34,6 @@ function drawMap(c,span,size){if(!INT.on)return drawMap0(c,span,size);const x=P.
 function drawMap0(c,span,size){c.fillStyle='#285a86';c.fillRect(0,0,size,size);const k=size/span;c.save();if(span<WS)c.translate(size/2-P.x*k,size/2-P.z*k);c.scale(k,k);c.imageSmoothingEnabled=true;c.drawImage(MAPC,0,0);const big=span>=WS;
  const dot=(x,z,col,r,sq)=>{c.fillStyle=col;c.strokeStyle='#fff';c.lineWidth=1.6/k;c.beginPath();if(sq)c.rect(x-r/k,z-r/k,2*r/k,2*r/k);else c.arc(x,z,r/k,0,7);c.fill();c.stroke()};
  dot(VIL.x,VIL.z,'#6CB8FF',5,1);dot(OUT.x,OUT.z,'#6CB8FF',4.5,1);dot(S.home.x,S.home.z,'#FFB547',5);POI.camps.forEach((p,i)=>dot(p.x,p.z,S.campDay[i]?'#888':'#d9534f',span<WS?5:7,1));POI.springs.forEach(p=>dot(p.x,p.z,'#3fd9e0',span<WS?5:6));if(span>=WS)POI.wrecks.forEach(p=>dot(p.x,p.z,'#9aa3ad',4));POI.lh.forEach((p,i)=>{if(LH_GONE.includes(i))return;dot(p.x,p.z,S.lh[i]?'#ffe27a':'#8a8f99',span<WS?5:6)});if(typeof CAVE!=='undefined'&&CAVE.s)dot(CAVE.s.x,CAVE.s.z,'#6b4a32',span<WS?5:6.5,1);PORTS.forEach(p=>dot(p.x,p.z,'#4fc3ff',p.town?7.5:5.5,1));SUPS.forEach(s=>dot(s.x,s.z,'#ffb547',big?3.6:4.5,1));if(typeof PLACES!=='undefined')PLACES.forEach(q=>dot(q.x,q.z,q.c,big?4.6:5.5,1));POI.bunk.forEach((p,i)=>dot(p.x,p.z,'#3a4048',span<WS?5:5.5,1));if(S.bag)dot(S.bag.x,S.bag.z,'#B79CFF',6);
- for(const e of enemies)if(!e.dead&&(e.raid||dist(e.x,e.z,P.x,P.z)<60))dot(e.x,e.z,'#FF6B5E',big?2.4:3.4);
  if(typeof NET!=='undefined'&&NET.on)NET.players.forEach(p=>{if(p.hp>0)dot(p.x,p.z,'#7BD88F',big?3:3.6)});
  if(big){c.textAlign='center';c.lineWidth=3/k;c.strokeStyle=UIC.brn;c.fillStyle='#fff';for(const I of ISL){if(I.ty===2||I.ty===4)continue;c.font=`800 ${(I.ty?11:14)/k}px ${UIF}`;const ly=I.z-(I.ty===1?I.r*.62:8);c.strokeText(I.n,I.x,ly);c.fillText(I.n,I.x,ly)}}
  if(DEV.on)DEV.marks.forEach(m=>{dot(m.x,m.z,MTYPE[m.t][2],big?5:6);if(big){c.font=`800 ${12/k}px ${UIF}`;c.textAlign='left';c.lineWidth=3/k;c.strokeStyle=UIC.brn;const t=MTYPE[m.t][1]+m.n;c.strokeText(t,m.x+8/k,m.z+4/k);c.fillStyle=MTYPE[m.t][2];c.fillText(t,m.x+8/k,m.z+4/k)}});
@@ -67,7 +66,6 @@ const invIcon=id=>`<img src="${ICON[id]}">`;
 function drawQuick(){$('quick').innerHTML=S.quick.map((id,i)=>`<div class="slot ${i===S.sel?'sel':''}" data-q="${i}">${id&&invN(id)?invIcon(id)+(ITEMS[id].one?'':`<b>${invN(id)}</b>`):''}<span class="key">${i+1}</span></div>`).join('')}
 function hud(){$('bHp').style.width=clamp(S.hp,0,100)+'%';$('bHu').style.width=S.hunger+'%';$('bWa').style.width=S.warm+'%';$('tHp').textContent=Math.ceil(clamp(S.hp,0,100));$('tHu').textContent=Math.ceil(S.hunger);$('tWa').textContent=Math.ceil(S.warm);$('dayTx').textContent=`· ${S.day}일째`;
  const hh=S.time*24,h=hh|0,mi=((hh-h)*60)|0;$('clkTx').textContent=`${dark()>.5?'🌙':'☀'} ${h<12?'오전':'오후'} ${(h%12)||12}:${String(mi).padStart(2,'0')}`;
- if(raid.on)$('raidTx').textContent=`⚔ 습격 중! 남은 적 ${enemies.filter(e=>e.raid&&!e.dead).length}`;else{const s=raidEta()|0;$('raidTx').textContent=`⚔ 습격까지 ${(s/60)|0}:${String(s%60).padStart(2,'0')}`}
  const q=QUESTS[S.q];$('quest').innerHTML=q?`<small>목표 ${S.q+1}/${QUESTS.length} · 보상 ${q.r} 동전</small><div>${q.t}</div>`:'<small>모든 목표 달성</small><div>섬을 지배해 보세요!</div>';
  const id=curId(),w=WEAP[id];$('pills').innerHTML=`<div class="pn pill">${invIcon('coin')}${S.coins}</div>`+(w.ammo?`<div class="pn pill">${invIcon(w.ammo)}${invN(w.ammo)}</div>`:'')+(WTR.st==='swim'?'<div class="pn pill" style="color:#8fd3ff">🏊 깊은 물</div>':WTR.st==='wade'?'<div class="pn pill" style="color:#8fd3ff">🌊 얕은 물</div>':WTR.st==='spring'?'<div class="pn pill" style="color:#7fe6e0">♨ 온천</div>':'')+(WX.b>.3?'<div class="pn pill" style="color:#cfe3ff">🌧 비바람</div>':'')+(typeof NET!=='undefined'&&NET.on?`<div class="pn pill" style="color:#7BD88F">👥 ${NET.n}${dist(P.x,P.z,VIL.x,VIL.z)<NET.safe?' · 안전지대':''}</div>`:'');
  $('atkIc').style.display=id==='fist'?'none':'';if(id!=='fist')$('atkIc').src=ICON[id];const sw=WTR.st==='swim',wd=w.rod&&WTR.st==='wade';$('bAtk').style.opacity=sw||wd?.45:1;$('atkN').textContent=sw?'헤엄 중':wd?'물 밖에서':w.rod?(!fishing?'던지기':fishing.st==='bite'?'챔질!':fishing.st==='reel'?'꾹 눌러 감기':fishing.st==='wait'?'기다리는 중':''):id==='fist'?'주먹':w.ammo?invN(w.ammo):'';$('bAtk').classList.toggle('bite',!!fishing&&fishing.st==='bite');
@@ -161,7 +159,7 @@ $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  else if(a==='dev'){DEV.on=!DEV.on;buildUI();devSave();syncMarks();unstuck();toast(DEV.on?'🛠 관리자 모드 켜짐: 왼쪽 패널이나 지도에서 위치를 표시해요':'관리자 모드 꺼짐');closePanel();return}
  else if(a==='dgive'){const n=ITEMS[k].one?1:DEV.qty;give(k,n);sfx(880,.05);toast(`${ITEMS[k].n} +${n}`);$('devGrid').innerHTML=devGrid();drawQuick();return}
  else if(a==='dqty'){DEV.qty=+k}
- else if(a==='dtool'){if(k==='coin')S.coins+=5000;else if(k==='day')S.time=.4;else if(k==='night')S.time=.92;else if(k==='rain')WX.t=0;else if(k==='clear')enemies.slice().forEach(dropEnemy);else{const L=k==='mob'?['m86_toad','m86_guard']:['m86_ptar','m86_caper','m86_peac'];L.forEach((m,i)=>{const a=P.rot+(-.6+i*.4),e=spawnEnemy(m,P.x+Math.sin(a)*11,P.z+Math.cos(a)*11,{wild:1});e.agg=k==='raid'?1:0});closePanel();toast('소환했어요. 관리자 모드에서는 적이 먼저 덤비지 않아요');return}sfx(600,.05)}
+ else if(a==='dtool'){if(k==='coin')S.coins+=5000;else if(k==='day')S.time=.4;else if(k==='night')S.time=.92;else if(k==='rain')WX.t=0;sfx(600,.05)}
  else if(a==='mmode'){DEV.mapMark=k==='1'}else if(a==='mtype'){DEV.type=(DEV.type+1)%MTYPE.length}else if(a==='mlist'){panel='dev'}
  else if(a==='mgo'){const m=DEV.marks[+b.dataset.i];devTp(m.x,m.z);return}else if(a==='mdel'){DEV.marks.splice(+b.dataset.i,1);devSave();syncMarks()}else if(a==='mcopy'){const t=$('devOut');t.focus();t.select();try{navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy'))}catch(_){try{document.execCommand('copy')}catch(__){}}toast('복사했어요. 채팅에 붙여넣어 주세요');return}
  else if(a==='mclear'){if(!devArm){devArm=true}else{devArm=false;DEV.marks=[];devSave();syncMarks()}}
@@ -188,7 +186,7 @@ const ACT={id:null,md:'fire',x:0,y:0,t:0,mv:0,g:null,go:0,pend:0,rel:0,e:null};
 function joyC(){const r=$('joy').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,r.width/2]}
 function joyMove(e){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),M=44*UIS;if(l>M){dx*=M/l;dy*=M/l}inp.mx=l<8?0:dx/M;inp.mz=l<8?0:dy/M;$('joy').firstChild.style.transform=`translate(${dx/UIS}px,${dy/UIS}px)`}
 function actApply(){const e=ACT.e;if(!e)return;const w=WEAP[curId()]||{};let md=actMode();
- if(md==='fire'&&!w.ammo&&!w.nade&&ACT.g&&!(nearestEnemy(P.x,P.z,w.melee||curId()==='fist'?3.4:12))){const[gx,gz]=ACT.g;   /* 34차 */
+ if(md==='fire'&&!w.ammo&&!w.nade&&ACT.g){const[gx,gz]=ACT.g;   /* 34차 */
   if(w.rod&&!fishing&&waterDepth(gx,gz)>.05&&spotAt(gx,gz)){worldTap(gx,gz);ACT.md='tap';return}   /* 낚싯대로 물고기 떼를 누르면 그 자리에 던지기(사거리 밖이면 안내만, 걸어가지 않아요) */
   const ft=tapThing(gx,gz);if(ft&&!sameT(ft,target)){farHint(ft);ACT.md='tap';return}}   /* 멀리 있는 자판기·상인 등을 누르면 걸어가지 않고 '더 가까이 가요' */
  if(md==='act'&&(w.ammo||w.nade)){const g=ACT.g,t=target;if(!(g&&t&&dist(g[0],g[1],t.x,t.z)<=2.8))md='fire'}   /* 총·수류탄을 들었으면 대상을 직접 누를 때만 상호작용, 아니면 누른 곳으로 쏘기·던지기 */
@@ -214,7 +212,7 @@ const _ray=new THREE.Raycaster();function groundAt(cx,cy){_ray.setFromCamera({x:
  for(let t=4;t<140;t+=.4){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(x<0||z<0||x>WS||z>WS)continue;if(y<=Math.max(0,groundY(x,z))){let a=t-.4,b=t;for(let i=0;i<7;i++){const m=(a+b)/2,mx=o.x+d.x*m,mz=o.z+d.z*m;if(o.y+d.y*m<=Math.max(0,groundY(mx,mz)))b=m;else a=m}return[o.x+d.x*b,o.z+d.z*b]}}return null}   /* 33차: 마지막 칸은 반씩 나눠 정확하게(누른 곳 설치) */
 /* 버튼 하나(기획자 요청: 가방 + 상호작용 버튼만): 설치 모드면 설치, 가까운 대상(베기·열기·거래·들어가기…)이 있으면 상호작용,
    아니면(또는 적이 가까우면) 손에 든 것 쓰기(공격·던지기·감기). 누른 채 끌면 그쪽으로 조준 */
-function actMode(){if(bmode)return'build';const id=curId(),w=WEAP[id]||{};if(fishing)return'fire';if(!w.rod&&nearestEnemy(P.x,P.z,w.melee||id==='fist'?3.4:Math.min(w.range||3.4,12)))return'fire';return target&&target.lab?'act':'fire'}
+function actMode(){if(bmode)return'build';const id=curId(),w=WEAP[id]||{};if(fishing)return'fire';return target&&target.lab?'act':'fire'}
 {const b=$('bAtk');let id=null,ox=0,oy=0,md='fire';b.addEventListener('pointerdown',e=>{e.preventDefault();if(panel&&!sidePanel())return;id=e.pointerId;ox=e.clientX;oy=e.clientY;md=actMode();if(md==='fire'){inp.fire=true;inp.aiming=false}else{inp.act=true;inp.actEdge=true}try{b.setPointerCapture(id)}catch(_){}});
  b.addEventListener('pointermove',e=>{if(e.pointerId!==id||md!=='fire')return;const dx=e.clientX-ox,dy=e.clientY-oy,l=Math.hypot(dx,dy);if(l>14*UIS+6){inp.aiming=true;inp.ax=dx/l;inp.az=dy/l}});const up=e=>{if(e.pointerId!==id)return;id=null;inp.fire=false;inp.aiming=false;inp.act=false};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)}
 {const b=$('bAct');b.addEventListener('pointerdown',e=>{e.preventDefault();inp.act=true;inp.actEdge=true});['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,()=>inp.act=false))}
@@ -234,13 +232,12 @@ function readKeys(){if(joy.id!==null)return;const x=(keys.KeyD||keys.ArrowRight?
 function scr(x,y,z){_v.set(x,y,z).project(cam);return[(_v.x*.5+.5)*innerWidth,(-_v.y*.5+.5)*innerHeight,_v.z<1]}
 function drawFx(dt){const c=fctx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,innerWidth,innerHeight);if(mode!=='play')return;const k=Math.max(.8,UIS*1.25);c.textAlign='center';
  const bar=(x,y,z,f,col,w=38)=>{const s=scr(x,y,z);if(!s[2])return;c.fillStyle='rgba(59,42,32,.75)';c.fillRect(s[0]-w*k/2-1,s[1]-1,w*k+2,6*k+2);c.fillStyle=col;c.fillRect(s[0]-w*k/2,s[1],w*k*clamp(f,0,1),6*k)};
- for(const e of enemies)if(!e.dead&&e.hpT>0&&!e.nobar&&e.a.root.visible!==false)bar(e.x,groundY(e.x,e.z)+(e.by||(e.big?3.9:3.2)),e.z,e.hp/e.max,'#FF6B5E',e.big?60:38);
  for(const s of structs){if(s.own&&s.hpT>0)bar(s.x,groundY(s.x,s.z)+2.6,s.z,s.hp/s.max,'#7BD88F',44);if((s.t==='mg'||sdef(s).tur)&&dist(s.x,s.z,P.x,P.z)<9){const p=scr(s.x,groundY(s.x,s.z)+2.9,s.z);const t=s.t==='turret'?(s.stun>0?`💫 기절 ${Math.ceil(s.stun)}초`:s.pw?`⚡ 작동 중 · ${Math.round(s.hp)}/${s.max||120}`:'⚡ 전기 필요'):s.ammo>0?`탄약 ${s.ammo}`:'탄약 없음';if(s.ammo>0)uiPill(c,t,p[0],p[1],12*k,UIC.pn,UIC.tx,UIC.pn3);else uiPill(c,t,p[0],p[1],12*k,UIC.red,'#fff')}}
  if(merchant&&dist(merchant.x,merchant.z,P.x,P.z)<14){const p=scr(merchant.x,groundY(merchant.x,merchant.z)+3.4,merchant.z);uiPill(c,'보급상',p[0],p[1],12.5*k,UIC.grn,'#fff')}
  if(target&&!bmode&&target.lab){const p=scr(target.x,groundY(target.x,target.z)+(target.k==='o'&&target.o.t<3?3.6:target.k==='s'&&target.s.t==='int_exit'?1.2:target.k==='pl'?1.1:2.6),target.z),t=target.lab;uiPill(c,t,p[0],p[1]-6*k,13.5*k,UIC.pn,UIC.tx,UIC.pn3)}
  drawNoBuild(c,k);drawFishUI(c,k);CHAT.draw(c,k,dt);
  c.font=`900 ${15*k}px ${UIF}`;c.lineWidth=3.5;for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;if(f.t>1.1){floats.splice(i,1);continue}const s=scr(f.x,f.y+f.t*1.2,f.z);c.globalAlpha=1-f.t/1.1;c.strokeStyle=UIC.ink;c.strokeText(f.s,s[0],s[1]);c.fillStyle=f.col;c.fillText(f.s,s[0],s[1])}c.globalAlpha=1;
- if(raid.on){let b=null,bd=1e9;for(const e of enemies)if(e.raid&&!e.dead){const d=dist(e.x,e.z,P.x,P.z);if(d<bd){bd=d;b=e}}if(b&&bd>16){const a=Math.atan2(b.z-P.z,b.x-P.x),r=Math.min(innerWidth,innerHeight)*.36,x=innerWidth/2+Math.cos(a)*r,y=innerHeight*.46+Math.sin(a)*r;c.fillStyle='#FF6B5E';c.beginPath();c.moveTo(x+Math.cos(a)*18*k,y+Math.sin(a)*18*k);c.lineTo(x+Math.cos(a+2.5)*12*k,y+Math.sin(a+2.5)*12*k);c.lineTo(x+Math.cos(a-2.5)*12*k,y+Math.sin(a-2.5)*12*k);c.fill()}}}
+}
 /* ---- save / flow ---- */
 function save(){if(mode!=='play'||!S)return;try{S.built=structs.filter(s=>s.own).map(s=>({t:s.t,x:s.x,z:s.z,r:s.r,in:s.in||undefined,hk:s.in?s.hk:undefined,yo:s.yo||undefined,kit:s.kit||undefined,upc:s.upc||undefined,upTo:s.upTo||undefined,at:s.at||undefined,hp:Math.round(s.hp),ammo:s.ammo||0,fuel:Math.round(s.fuel||0),fe:s.fe||undefined,el:s.el||undefined,oil:s.oil||undefined}));S.dep={};depSet.forEach(k=>{const o=objs.get(k);if(o.re>0)S.dep[k]=Math.round(o.re)});localStorage.setItem(SAVE,JSON.stringify({S,opt}))}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE));if(d&&d.S&&d.S.seed){S=d.S;if(!S.cx){S.coins=Math.round((S.coins||0)*10);S.cx=1}   /* 동전 10배 단위(6차) */if(d.opt)opt=d.opt;return true}}catch(e){}return false}
@@ -265,10 +262,10 @@ $('tNew').onclick=()=>{if(!hasSave){startPlay();save();hasSave=true;toast('초�
 $('tHelp').onclick=()=>{$('title').style.zIndex=4;$('ui').classList.remove('hide');['st','quest','clock','mmw','pills','bAtk','bAct','bRoll','bBuild','bBag','quick','bMenu','bZoom'].forEach(i=>$(i).classList.add('hide'));openPanel('help');const c=closePanel;$('pclose').onclick=$('shade').onclick=()=>{c();$('ui').classList.add('hide');['st','quest','clock','mmw','pills','bAtk','bAct','bRoll','bBuild','bBag','quick','bMenu','bZoom'].forEach(i=>$(i).classList.remove('hide'));$('pclose').onclick=$('shade').onclick=closePanel}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',save);addEventListener('resize',()=>{if(R)resize();if(panel==='fmap')drawFmap()});
 function tick(dt){if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}if(hurtT>0){hurtT-=dt;if(hurtT<=0)$('hurt').style.opacity=0}
- if(mode==='title'){S.time=.80;const a=gt*.05-1.2;camT.set(VIL.px,1.3,VIL.pz);updEnv(dt,VIL.px,VIL.pz);cam.position.set(VIL.px+Math.cos(a)*36*CAMK,19*CAMK,VIL.pz+8+Math.sin(a)*36*CAMK);cam.lookAt(VIL.px,2,VIL.pz);cullRegions(VIL.px,VIL.pz);P.a.mixer.update(dt);merchant.a.mixer.update(dt);for(const e of enemies)e.a.root.visible=false;R.render(scene,cam);return}
+ if(mode==='title'){S.time=.80;const a=gt*.05-1.2;camT.set(VIL.px,1.3,VIL.pz);updEnv(dt,VIL.px,VIL.pz);cam.position.set(VIL.px+Math.cos(a)*36*CAMK,19*CAMK,VIL.pz+8+Math.sin(a)*36*CAMK);cam.lookAt(VIL.px,2,VIL.pz);cullRegions(VIL.px,VIL.pz);P.a.mixer.update(dt);merchant.a.mixer.update(dt);R.render(scene,cam);return}
  if(mode!=='play')return;
  const live=!panel||sidePanel();   /* 31차(기획자: '뭔가 하면서 다른 것도 가능하게'): 가방이 열려 있어도 쏘기·상호작용·낚시·톡 누르기 모두 돼요 */
- if(live){readKeys();if(!panel||sidePanel())holdAim();if(!busy){updStats(dt);for(const e of enemies.slice())updEnemy(e,dt);updWorld(dt);updRaid(dt);updSpawns(dt)}updPlayer(dt);intUpd();target=panel&&!sidePanel()?null:findTarget();const q=QUESTS[S.q];if(q&&q.c(S)){S.coins+=q.r;S.q++;toast(`✅ 목표 달성! +${q.r} 동전`);jingle([659,784,1047]);hudDirty=true}}
+ if(live){readKeys();if(!panel||sidePanel())holdAim();if(!busy){updStats(dt);updWorld(dt)}updPlayer(dt);intUpd();target=panel&&!sidePanel()?null:findTarget();const q=QUESTS[S.q];if(q&&q.c(S)){S.coins+=q.r;S.q++;toast(`✅ 목표 달성! +${q.r} 동전`);jingle([659,784,1047]);hudDirty=true}}
  merchant.a.mixer.update(dt);if(typeof NET!=='undefined')NET.upd(dt);updFx(dt);updFishFx(dt);if(live&&!busy)updWeather(dt);updEnv(dt,P.x,P.z);updPorts(P.x,P.z);updDress(dt,P.x,P.z);updCamera(dt,P.x,P.yv===undefined||INT.on||P.dead?groundY(P.x,P.z):WTR.st==='swim'?groundY(P.x,P.z)+Math.max(0,P.yv+.45):P.yv,P.z);bagView(dt);cullRegions(camT.x,camT.z);
  updNoBuild();if(ghost){const g=ghostPos();ghost.userData.g=g;ghost.position.set(g.x,BUILDS[bmode]&&BUILDS[bmode].flat?0:groundY(g.x,g.z),g.z);ghost.rotation.y=g.r;ghost.material.color.set(g.ok?0x66dd77:0xe05a4f)}
  if(P.auto&&P.auto.k==='move'){ring.visible=true;ring.position.set(P.auto.x,groundY(P.auto.x,P.auto.z)+.12,P.auto.z);ring.scale.setScalar(.5)}else{ring.visible=!!target&&!bmode}if(ring.visible&&!(P.auto&&P.auto.k==='move')){ring.position.set(target.x,groundY(target.x,target.z)+.12,target.z);ring.scale.setScalar(target.rr*(1+Math.sin(gt*6)*.05))}
@@ -276,7 +273,7 @@ function tick(dt){if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remo
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;try{tick(dt)}catch(e){console.error(e);if(!loop.err){loop.err=1;toast('오류: '+e.message)}}requestAnimationFrame(loop)}
 async function boot(){const L=t=>$('loadTx').textContent=t;try{initRenderer();initLights();devLoad();hasSave=loadSave();readPreferences();if(!hasSave)S=freshState(WORLD_SEED);S.seed=WORLD_SEED;
  L('섬 모델을 불러오는 중…');await loadPack();if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));   /* 110차: 뒤 파일이 다 읽힌 다음에 만들어요(느린 전화에서 일부 모양이 옛것으로 남던 까닭) */
- buildProc();buildCreatures();buildWaterGeo();buildDressGeo();L('캐릭터를 불러오는 중…');await loadChars();L('바다와 섬을 만드는 중…');await new Promise(r=>setTimeout(r,30));
+ buildProc();buildWaterGeo();buildDressGeo();L('캐릭터를 불러오는 중…');await loadChars();L('바다와 섬을 만드는 중…');await new Promise(r=>setTimeout(r,30));
  buildHeights(S.seed);if(S.px==null){S.px=VIL.x;S.pz=VIL.z}if(!S.home)S.home={x:VIL.x,z:VIL.z};L('땅을 다듬는 중…');await new Promise(r=>setTimeout(r,30));buildTerrain();genObjects(S.seed);villageAndPOI();buildPorts();buildBridges();pruneObjects();fishSpotsInit();if(typeof plantsInit==='function')plantsInit();buildNoBuild();for(const k in S.dep){const o=objs.get(+k);if(o){o.re=S.dep[k];depSet.add(+k)}}buildRegions();
  for(const s of structs){const d=sdef(s);if(s.li&&S.looted[s.li]&&S.day-S.looted[s.li]<(d.cd||3)&&(d.loot===1||d.loot===4))s.m.children[0].geometry=GEO[d.og||'crate_open']}
  if(!window.MP){const rm=dropRemoved();if(rm.length){const m=`정리된 것: ${rm.join('·')} — 게임에서 빠졌어요${rm.refund?' (지어 둔 것은 재료를 돌려받았어요)':''}`,sh=()=>{if(mode==='play')setTimeout(()=>toast(m),1500);else setTimeout(sh,400)};sh()}   /* 24차: 없앤 것 정리(core.js dropRemoved), 알림은 게임을 시작한 뒤에 */let rf=0;S.built=(S.built||[]).filter(b=>{const d=BUILDS[b.t];if(d&&d.indoor&&!b.in){rf++;for(const k in d.c)give(k,d.c[k]);return false}return true});   /* 밖에 있던 작업대는 재료로 돌려줘요(14차) */
@@ -615,7 +612,6 @@ const BAGT={t:'inv',d:'fish'};
 bagView=function(){if(cam.view&&cam.view.enabled)cam.clearViewOffset();BV.x=BV.y=0};
 {const _o=openPanel;openPanel=function(k){if(k==='bag'&&panel!=='bag')BAGT.t='inv';_o(k)}}
 const DEXT=[['fish','🐟 물고기'],['plant','🌱 식물']];
-const HUNT_IC={bandit:'🗡',gunner:'🎯',rgolem:'🪨',wgolem:'🌳',wraith:'👻',plant:'🌿',brute:'💀'};
 const dexCard=(img,on,name,sub,col,tag)=>`<div style="text-align:center;font-size:11.5px;line-height:1.3;font-weight:700"><div class="slot" style="width:58px;height:58px;margin:0 auto 3px;${col?'border-color:'+col:''}">${img}</div>${tag||''}<div>${on?name:'???'}</div><div style="color:var(--mut);font-weight:600;font-size:10.5px">${sub||''}</div></div>`;
 const dexGrid=h=>`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px 4px">${h}</div>`;
 function fishPointGuide(){
@@ -660,7 +656,6 @@ $('pbody').addEventListener('click',e=>{const t=e.target.closest('[data-a="dext"
 /* 재료처럼 바로 쓸 수 없는 것을 누르면 이름·설명을 알림으로(아래 정보 글을 없앴으니까) */
 {const _bt=bagTap;bagTap=function(k){const it=ITEMS[k];_bt(k);if(it&&invN(k)&&!['kit','food','heal','fish','gun','tool','throw'].includes(it.ty))toast(`${it.n}${it.one?'':' ×'+invN(k)}${it.d?' — '+it.d:''}`)}}
 /* 요리 도감·사냥 도감 기록 */
-{const _k=killEnemy;killEnemy=function(e){const was=e.dead;_k(e);if(!was&&e.dead&&e.kind){if(!S.hdex)S.hdex={};S.hdex[e.kind]=(S.hdex[e.kind]||0)+1}}}
 /* ===== 39차(기획자 11-19 22:57): 텐트 '내 구역' 표시 =====
    규칙·크기는 core.js ZONE·zoneRect·zoneIn·zoneOverlap, 설치·철거 막기는 actors.js zoneWhy·canDemo, 서버도 같은 규칙(server.js b·rb).
    ① 텐트·집마다 구역 네 모서리에 '못 박은 말뚝' + 모서리 꺾쇠(바닥 줄 두 개)가 늘 보여요(내 것 초록, 남의 텐트 주황, 남의 집 빨강).
@@ -724,7 +719,6 @@ function rjUp(e){if(e.pointerId!==RJ.id)return;const up=e.type==='pointerup',md=
  if(!tap)return;   /* 끌다가 가운데로 돌아와 뗐으면 취소 */
  if(md==='build'){if(bmode)placeBuild();return}
  if(target&&target.lab){inp.act=true;inp.actEdge=true;RJ.rel=1;return}   /* 가운데 톡 = 상호작용 */
- if((md==='tap'&&curId()==='fist'||md==='melee')&&nearestEnemy(P.x,P.z,4)){RJ.q={hit:1,t:performance.now()+500};return}   /* 대상이 없고 적이 가까우면 한 번 치기 */
  if(md==='aim')rjHint(w.nade?'끌어서 던질 곳을 정하고 떼면 던져요':'끌어서 조준하고 떼면 쏴요');else if(md==='melee')rjHint('끝까지 당기고 있으면 계속 휘둘러요')}
 function rjCancel(){if(RJ.id!==null&&(RJ.md==='rod'||RJ.mf)){inp.fire=false;inp.aiming=false}RJ.id=null;RJ.aim=RJ.full=RJ.mf=0;RJ.q=null;rjKnob(0,0);rjEl().classList.remove('on','full')}
 {const _o=openPanel;openPanel=function(k){if(k!=='bag')rjCancel();return _o(k)}}
@@ -742,8 +736,7 @@ function rjIcon(){const j=rjEl(),md=RJ.id!==null?RJ.md:rjMode(),id=curId(),w=WEA
 function rjObj(ax,az){const cx=(P.x/CELL)|0,cz=(P.z/CELL)|0;let best=null,bd=1e9;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const key=(cz+j)*CN+cx+i,o=objs.get(key);if(!o||o.re>0)continue;const T=OBJT[o.t];if(T.berry)continue;
  const dx=o.x-P.x,dz=o.z-P.z,d=Math.hypot(dx,dz),gap=d-T.r;if(gap>TREACH+.5||(dx*ax+dz*az)/(d||1)<.35)continue;if(gap<bd){bd=gap;best={k:'o',o,key,x:o.x,z:o.z,lab:T.lab,rr:T.r+.7}}}return best}
 {const _a=attack;attack=function(){const id=curId(),w=WEAP[id]||{};
- if(RJ.mf&&w.melee&&id!=='fist'&&P.cd<=0){const ax=P.adx,az=P.adz;let en=0;for(const e of enemies){if(e.dead)continue;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d<w.range+(e.hr!=null?e.hr:e.big?.5:0)+.4&&(dx*ax+dz*az)/(d||1)>.3){en=1;break}}
-  if(!en){const o=rjObj(ax,az);if(o){const t0=target;target=o;try{interact()}finally{target=t0}return}}}
+ if(RJ.mf&&w.melee&&id!=='fist'&&P.cd<=0){const o=rjObj(P.adx,P.adz);if(o){const t0=target;target=o;try{interact()}finally{target=t0}return}}
  return _a()}}
 /* 땅 위 조준 표시 — 42차(기획자: '조준할 때 사거리 표시 없애 버려'): 사거리 띠·근접 부채는 없앴어요. 수류탄만 떨어질 자리에 작은 고리(끈 길이로 거리를 정하니까).
    대신 조준하는 동안 캐릭터가 그쪽을 보고(아래 updPlayer 감싸기), 화면이 그쪽으로 부드럽게 밀려요(RJCAM). */
@@ -834,4 +827,4 @@ function crvIsleClean(){let v='';try{v=localStorage.getItem('frontisle_blocks_is
  try{localStorage.setItem('frontisle_blocks_isl','59')}catch(e){}if(n){CRV.undo.push(st);crvRebuild();creSave();toast('🧱 새 섬들을 그릴 때 쓴 블록 '+n+'개를 지웠어요 (크리에이티브 ↩로 되돌릴 수 있어요)')}return n}
 {const _ci=creInit;creInit=function(){const was=CRV.inited;_ci();if(!was)crvIsleClean()}}
 boot();
-window.__g={PORTS,DEV,ISL,POI,VIL,OUT,hAt,devTp,addMark,get S(){return S},P,inp,get enemies(){return enemies},get structs(){return structs},get target(){return target},walk,give,spawnEnemy,get raid(){return raid},get mode(){return mode},objs};
+window.__g={PORTS,DEV,ISL,POI,VIL,OUT,hAt,devTp,addMark,get S(){return S},P,inp,get structs(){return structs},get target(){return target},walk,give,get mode(){return mode},objs};

@@ -24,7 +24,6 @@ for(const k in CR_GONE)delete ITEMS[k];Object.assign(REMOVED.n,CR_GONE);
 /* 70차(기획자): 지뢰 아예 없앰 — 짓기 목록에서 숨기고(정의는 멀티·옛 저장 읽기용으로만 남김) 지어 둔 지뢰는 재료로 돌려줘요 */
 if(BUILDS.mine){BUILDS.mine.hide=1;REMOVED.n.mine='지뢰';REMOVED.c.mine=Object.assign({},BUILDS.mine.c)}
 for(let i=LOOT.length-1;i>=0;i--)if(!ITEMS[LOOT[i][0]])LOOT.splice(i,1);
-for(const k in ENEMY)if(ENEMY[k].loot)ENEMY[k].loot=ENEMY[k].loot.filter(l=>l[0]==='coin'||ITEMS[l[0]]);
 for(const k in BUILDS){const c=BUILDS[k].c;if(!c)continue;let w=0;for(const m in c)if(!ITEMS[m]){w+=c[m];delete c[m]}if(w&&!Object.keys(c).length)c.wood=Math.max(2,Math.round(w*.6))}
 for(const k in REMOVED.c){const c=REMOVED.c[k];for(const m in c)if(!ITEMS[m])delete c[m]}
 {const _lg=lootGen;lootGen=function(s){const g=_lg.apply(this,arguments);for(const k in g)if(k!=='coin'&&!ITEMS[k])delete g[k];return g}}

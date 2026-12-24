@@ -411,7 +411,7 @@ intOut=function(){mineExitButton.hidden=true;beforeMineOut()};
 function caveEnter(s){if(P.dead||busy||INT.on)return;const df=sdef(s);
  fadeDo('동굴 안으로…',()=>{intRoom('cave');setBuild(null);if(fishing)endFish();INT.ret={x:s.x+Math.sin(s.r||0)*(df.bz+1.1),z:s.z+Math.cos(s.r||0)*(df.bz+1.1)};INT.s=s;INT.on=true;INT.dock.hw=INT.full;INT.g.visible=true;intShow(true);
   INT.it=[addStruct({t:'int_exit',x:INT.x+MINE.ox,z:INT.z+MINE.oz+127,yo:INT.y-hAt(INT.x+MINE.ox,INT.z+MINE.oz+127),hp:1e9})];
-  P.x=INT.x+MINE.ox;P.z=INT.z+MINE.oz+124;camT.set(P.x,INT.y,P.z);P.rot=Math.PI;P.auto=null;enemies.forEach(e=>{if(!e.raid)e.agg=0});sfx(170,.2,'sine',.05,.6);sfx(120,.3,'sine',.03,.5)})}
+  P.x=INT.x+MINE.ox;P.z=INT.z+MINE.oz+124;camT.set(P.x,INT.y,P.z);P.rot=Math.PI;P.auto=null;sfx(170,.2,'sine',.05,.6);sfx(120,.3,'sine',.03,.5)})}
 {const _sl=sLabel;sLabel=function(s){if(s.t==='cave')return INT.on?null:'동굴 들어가기';return _sl(s)}}
 {const _it=interact;interact=function(){const t=target;if(t&&t.k==='s'&&t.s.t==='cave'){if(inp.actEdge)caveEnter(t.s);return}_it()}}
 {const _gp=ghostPos;ghostPos=function(){const pr=_gp();if(INT.on&&INT.kind==='cave'){pr.ok=false;pr.why='동굴 안에는 아무것도 놓을 수 없어요'}return pr}}

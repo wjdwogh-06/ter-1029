@@ -39,7 +39,7 @@ const gunGear=k=>typeof gearFx==='function'?gearFx(k):0;   /* 신발·모자 효
 /* ---------- 이동 속도: 권총 빼고 조준·쏘는 동안 50% (경량화 신발이면 안 느려짐) ----------
    actors.js는 쏘는 장면마다 0.62를 곱해 두니, 원하는 배율 ÷ 이미 곱한 배율만큼 고쳐요 */
 function gunMoveK(){if(INT.on||bmode||mode!=='play')return 1;const w=WEAP[curId()]||{},swim=typeof WTR!=='undefined'&&WTR.st==='swim';
- const applied=(inp.fire||P.tapT>0)&&!swim&&!w.rod&&!w.melee?.62:1;let want=applied;
+ const applied=inp.fire&&!swim&&!w.rod&&!w.melee?.62:1;let want=applied;
  if(w.ammo&&!w.nade){const aiming=(RJ.id!==null&&RJ.md==='aim'&&RJ.aim)||performance.now()-GUN.shotT<400||GUN.bl>0;want=aiming&&w.slow?w.slow:1}
  if(gunGear('noAimSlow'))want=1;
  return want/applied}

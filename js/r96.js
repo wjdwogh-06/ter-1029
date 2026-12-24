@@ -135,7 +135,6 @@ function att96Laser(){const id=curId(),on=mode==='play'&&!INT.on&&!P.dead&&att96
   const d=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xff5a4a,transparent:true,opacity:.9,depthWrite:false,fog:false}));LZ96.add(d);LZ96.userData.dot=d;LZ96.renderOrder=6;scene.add(LZ96)}
  LZ96.visible=on;if(!on)return;const w=WEAP[id]||{},a=P.rot,dx=Math.sin(a),dz=Math.cos(a),y=groundY(P.x,P.z)+1.15,ox=P.x+dx*.55,oz=P.z+dz*.55;let L=(w.range||16)*(att96Has(id,'att_scope')?1.2:1);
  try{if(typeof r95Block==='function'){const B=r95Block(ox,oz,dx,dz,L);if(B&&B.t>0)L=Math.min(L,B.t)}}catch(e){}
- for(const e of enemies){if(e.dead)continue;const ex=e.x-ox,ez=e.z-oz,t=ex*dx+ez*dz;if(t<0||t>L)continue;if(Math.abs(ex*dz-ez*dx)<(e.hw||.6))L=t}
  LZ96.position.set(ox,y,oz);LZ96.rotation.set(0,a,0);LZ96.scale.set(1,1,L);const d=LZ96.userData.dot;d.position.set(0,0,1);d.scale.set(1,1,1/L);LZ96.material.opacity=.55+.3*Math.sin(performance.now()/90)}
 {const _rp=renderPanel;renderPanel=function(){
   if(panel==='att96'){const t=$('ptabs');if(t)t.innerHTML='<div class="tab" data-t96="bench">🛠 제작</div><div class="tab on">🔧 부착물</div>';const b=$('pbody');b.innerHTML=att96Html();
