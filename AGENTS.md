@@ -93,7 +93,7 @@ NODE_PATH=<acorn 있는 곳> node tools/unused.js [--write]   # 아무도 안 �
 | 화면·창·조이스틱·가방 | `ui.js`, `gear.js`(장비 탭), `screen.js`, `chat.js`, `r92.js`(창 크기) |
 | 낚시 | `water.js`, `bait.js`, `r94.js` |
 | 물건 모양 | `buffs.js`(음료·모자), `shoes.js`, `props.js`(관리자 배치용) |
-| 관리자 배치 도구 | `layout.js` → [배치 복사] 글은 `tools/layout_paste.py`로 `assets/world-layout.json`에 |
+| 관리자 배치 도구(켤 때만 받음) | `layout.js`·`props.js` → [배치 복사] 글은 `tools/layout_paste.py`로 `assets/world-layout.json`에 |
 | 같이 하기 | `r106.js`(room), `r107.js`(db 기지·약탈) · 예전 서버용 `net.js`, `server/` |
 
 부팅(`ui.js boot()`): `loadPack` → **모든 스크립트가 읽힐 때까지 기다림** → `buildProc`(모델) → `buildDressGeo` → `buildHeights` → `buildTerrain` → `genObjects` → `buildPorts`·보급지 → `pruneObjects` → `buildRegions` → 캐릭터.
@@ -117,7 +117,7 @@ NODE_PATH=<acorn 있는 곳> node tools/unused.js [--write]   # 아무도 안 �
 - `pt(모양,색,자리,돌림,크기)` 조각을 `mg([...])`로 합쳐요. 둥근 상자 `lkRb`, 막대 `lkBeam`·`lkRod`, 음영 `lkSmooth`·`lkAO`·`lkShade`, 부품 있는 구조물 `lkModel`. 결과는 `GEO.이름`.
 - 롱빈터에서 가져오는 것: 멀리서 읽히는 실루엣, 물건마다 진한 색 2~3가지 + 흰/크림 테두리, 매끈한 면, 나무 팔레트·드럼통·컨테이너·철조망 같은 항구 소품, 낮은 따뜻한 빛과 보랏빛 그늘, 흰 점선 물가, 빈 잔디와 뭉친 숲. 캐릭터는 화면 높이의 약 11%.
 - 하지 않는 것: 미래 느낌(청록 빛·번들거리는 플라스틱), 네모를 그대로 쌓은 모양, 잔부품 범벅, 롱빈터 고유 캐릭터·건물을 그대로 베끼기.
-- 휴대폰 목표: 숲에서 삼각형 약 22만. 넓게 까는 것은 합치거나 `InstancedMesh`(r128에서는 `MAT`을 쓰면 instanceColor가 꼭 있어야 해요).
+- **가볍게**(기획자 12-24 21:30 '렉·로딩'): 세로 화면 삼각형 약 22만·부르기 150 아래, 받는 양 되도록 적게. 안 쓰는 모양은 만들지 말고 지워요. 아이콘은 처음 쓸 때 그려요(`lkLazy`), 관리자 도구(`props.js`·`layout.js`)는 켤 때만 받아요(`devTools`), 화질은 `r80.js` `AQ80`이 폰에 맞춰 스스로 낮춰요. 캐릭터 모양을 고치면 `gt.py tools/portraits.py`(고르는 그림), 모델·동작을 새로 쓰면 git에서 옛 `assets/`를 꺼내 `tools/slim_assets.py`. 넓게 까는 것은 합치거나 `InstancedMesh`(r128에서는 `MAT`을 쓰면 instanceColor가 꼭 있어야 해요).
 - 새 캐릭터: `DGV`에 비율 + 모양 함수 → `HAT_FIT`·`SHOE_FIT`·`carryFit`·`PAW80.t`에 한 줄씩 → `CHARS=이름 python3 tools/gt.py tools/gun_clip_check.py`가 ALL True. 다른 사람용은 `_lo`(조각 1/3).
 
 ## 6. 지금 규칙

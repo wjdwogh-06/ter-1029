@@ -120,7 +120,7 @@ async def body(c,R,errs):
     wrong=await Bp.evaluate("()=>({int:INT.on,panel,t:__toasts.slice(-1)[0]})")
     home0=await Bp.evaluate("()=>JSON.stringify(S.home)")
     await Bp.evaluate("()=>{PW91.buf='123456'}");await Bp.click('[data-a=pw91ok]');await Bp.wait_for_timeout(2600)
-    inside=await Bp.evaluate("""()=>{const H=[...R107.rend.get('uA').values()].find(s=>s.t==='phouse'),st2=[...R107.rend.get('uA').values()].find(s=>s.t==='stash'&&s.in);setBuild('stash');const g=ghostPos();setBuild(null);
+    inside=await Bp.evaluate("""()=>{const H=[...R107.rend.get('uA').values()].find(s=>s.t==='phouse'),st2=[...R107.rend.get('uA').values()].find(s=>s.t==='stash'&&s.in);S.inv.kit_stash=1;P.rot=Math.PI;setBuild('stash');const g=ghostPos();setBuild(null);
       return{int:INT.on,isH:INT.s===H,vis:!!(st2&&st2.m&&st2.m.visible),lab:st2?sLabel(st2):null,place:g.ok,why:g.why||'',home:JSON.stringify(S.home)}}""")
     if SHOTS:await Bp.screenshot(path=os.path.join(OUT,'p107_inside.jpg'),type='jpeg',quality=85)
     R['pw']={'kp':k1,'wrong':wrong,'inside':inside}

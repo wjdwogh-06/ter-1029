@@ -1614,3 +1614,4 @@ python3 tools/artifact_diff.py /tmp/live.json   # 게임 링크에 올릴 파일
 - '언제·어디'는 시계와 hash로 모두 같게, '누가 먼저'는 r107 acts에 '@w' 줄로. 서버가 없어서 동시에 열면 둘 다 가져가요.
 - 털기는 자고 일어났을 때 다 잃으면 그만두니까 절반까지·4시간 보호·새내기 1시간 보호.
 - 없앤 파일: winter isle89 sp82 lodge79 cave mine74 cave79 cave90 boat81 farm plants deco deco82 frames craft r81 r100 r101 r104 tidy. 저장은 새로 시작(v5), 같이 하기 문서는 v:2.
+- 로딩·렉(기획자 21:30): 검사 컴퓨터에서 시작 화면까지 14.7초 → 약 6초. 까닭은 안 쓰는 모델 350여 개 만들기, 아이콘 두 번 그리기, 관리자 도구 항상 돌기, 안 쓰는 캐릭터 파일. 받는 모델 파일 5.2MB → 1.2MB. 그림자는 두 장면에 한 번, 화면 흐림(backdrop-filter)은 폰이 버거우면 가장 먼저 꺼요.
