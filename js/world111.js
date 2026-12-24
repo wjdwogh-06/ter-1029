@@ -54,12 +54,12 @@ function drop111Geo(){if(GEO.w111_plane)return;const W=0xece6d6,O=0xd9632f,D=0x3
   for(const s of[-1,1])p.push(pt(cyl(.42,.36,1.9,12),D,[s*3.1,.85,1.9],[Math.PI/2,0,0]),pt(box(.16,2.4,.06),0x5a616a,[s*3.1,.85,2.95]));let g=mg(p);lkSmooth(g,40);GEO.w111_plane=g;
   const q=[];for(let i=0;i<10;i++){const s=new THREE.SphereGeometry(2.3,4,6,i*Math.PI/5,Math.PI/5,0,Math.PI*.46);q.push(pt(s,i%2?0xf4efe2:0xd9632f,[0,3.4,0],0,[1,.8,1]))}
   for(let i=0;i<6;i++){const a=i*Math.PI/3;q.push(lkRod([Math.cos(a)*2.2,3.75,Math.sin(a)*2.2],[Math.cos(a)*.4,.9,Math.sin(a)*.4],.02,0xe8e2d2,4))}g=mg(q);GEO.w111_chute=g}
-const PL111={k:'drop',n:'보급 낙하',x:-99,z:-99,c:'#ff7a1e'};
+const PL111={k:'drop',n:'보급 낙하',x:-99,z:-99,c:'#ff3b30'};
 function drop111Tick(){const now=Date.now(),ep=Math.floor(now/W111.dropT),t=now-ep*W111.dropT;let D=W111.drop;
  if(!D||D.ep!==ep){if(D){if(D.s&&structs.includes(D.s)){w111Show(D.s,true);removeStruct(D.s)}for(const m of[D.plane,D.box])if(m)scene.remove(m)}const q=drop111At(ep);W111.drop=D={ep,q};}
  const q=D.q;if(!q)return;const id='ad:'+ep,gone=w111Got('c',id)&&!(D.s&&w111State(D.s)==='mine');
  if(gone){PL111.x=-99;if(!D.over){D.over=1;if(D.s&&t>DROP111.fall+5000)toast('🪂 보급 낙하 상자를 누가 가져갔어요')}}else{PL111.x=q.x;PL111.z=q.z}
- if(t<DROP111.fall)w111Say('drop',ep,`🪂 보급 낙하! ${w111Dir(q.x,q.z)} · 지도의 주황 표시`);
+ if(t<DROP111.fall)w111Say('drop',ep,`🪂 보급 낙하! ${w111Dir(q.x,q.z)} · 지도의 빨간 표시`);
  drop111Geo();
  if(t<DROP111.fall+20e3){const k=(t-DROP111.fly)/1000,sx=Math.sin(q.a),sz=Math.cos(q.a),X=q.x+sx*k*22,Z=q.z+sz*k*22,on=dist(X,Z,P.x,P.z)<230;if(!D.plane){D.plane=mesh(GEO.w111_plane,MATT);D.plane.rotation.y=q.a;scene.add(D.plane)}D.plane.visible=on&&!INT.on;D.plane.position.set(X,24,Z)}
  else if(D.plane){scene.remove(D.plane);D.plane=null}
@@ -75,7 +75,12 @@ function vend111Sites(){const C=[];for(const r of ROADS)for(let i=6;i<r.p.length
   for(const s of[1,-1]){const x=r.p[i][0]+nx*s*5.2,z=r.p[i][1]+nz*s*5.2,h=hAt(x,z);if(h<1.02||Math.abs(hAt(x,z+2)-h)>.15||Math.abs(hAt(x+1.5,z)-h)>.15||riverD(x,z)<12||mesaAt(x,z,5)||pathD(x,z+1.4)<2.6)continue;
    if(PORT_SAFE.some(q=>dist(q[0],q[1],x,z)<q[2]+45)||SUPS.some(q=>dist(q.x,q.z,x,z)<42))continue;C.push([x,z])}}
  const O=[];while(O.length<W111.vends&&C.length){let b=null,bd=-1;for(const q of C){let d=O.length?1e9:hash(q[0]|0,q[1]|0,1115)*100;for(const o of O)d=Math.min(d,dist(o[0],o[1],q[0],q[1]));if(d>bd){bd=d;b=q}}if(O.length&&bd<90)break;O.push(b)}return O}
-function vend111Place(){W111.v=vend111Sites().map(([x,z],i)=>{const s=addStruct({t:'vend',x,z,r:0,pi:100+i,hp:1e9});CLEARS.push([x,z+.8,3.6]);PLACES.push({k:'vend',n:'랜덤 자판기',x,z,c:'#b065e0'});return s})}
+/* 자판기 터: 둥근 돌바닥 + 꼬마전구 줄 + 깃발(멀리서 '저기 뭐가 있다'가 보이게) */
+function vend111Geo(){if(GEO.w111_spot)return;const p=[pt(cyl(2.5,2.6,.12,28),0xd9cfbb,[0,.03,.5]),pt(cyl(2.15,2.15,.05,28),0xe9e1cf,[0,.085,.5]),pt(new THREE.TorusGeometry(2.32,.09,6,28),0xd2503f,[0,.09,.5],[Math.PI/2,0,0],[1,1,.5])],W=0x8a5a34,C=[0xf2c14e,0xe0533f,0x3aa6b0,0xf6efe0];
+ for(const s of[-1,1])p.push(pt(cyl(.075,.1,3.3,8),W,[s*2.15,1.65,-.5]),pt(new THREE.SphereGeometry(.13,8,6),0xf6efe0,[s*2.15,3.35,-.5]));
+ const N=9;let a=null;for(let i=0;i<=N;i++){const t=i/N,q=[lerp(-2.15,2.15,t),3.2-Math.sin(t*Math.PI)*.55,-.5];if(a)p.push(lkRod(a,q,.018,0x4a4038,4));if(i&&i<N)p.push(pt(new THREE.ConeGeometry(.17,.36,3),C[i%4],[q[0],q[1]-.2,q[2]],[Math.PI,Math.PI/6,0],[1,1,.25]));a=q}
+ const g=mg(p);lkSmooth(g,40);GEO.w111_spot=g}
+function vend111Place(){vend111Geo();W111.v=vend111Sites().map(([x,z],i)=>{const s=addStruct({t:'vend',x,z,r:0,pi:100+i,hp:1e9}),pad=mesh(GEO.w111_spot,MATT);pad.position.set(x,hAt(x,z)-.03,z);pad.userData.layoutName='랜덤 자판기 터';scene.add(pad);for(const k of[-1,1])addStruct({t:PLB(.12,.12),x:x+k*2.15,z:z-.5,r:0,hp:1e9});CLEARS.push([x,z+.8,3.6]);PLACES.push({k:'vend',n:'랜덤 자판기',x,z,c:'#b065e0'});return s})}
 {const _bs=buildSupply;buildSupply=function(){const r=_bs.apply(this,arguments);try{vend111Place();PLACES.push(PL111)}catch(e){console.error('들판 자판기',e)}return r}}
 NOB_N.vend='자판기 둘레';{const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(const s of W111.v)NOB.push({k:'vend',x:s.x,z:s.z,r:7})}}
 VEND.per=W111.vendT;VEND.n=W111.vendN;
