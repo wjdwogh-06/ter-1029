@@ -69,7 +69,7 @@ function hitscan(ox,oz,dx,dz,range){return range}   /* 막는 것은 r95.js가 �
 function addDrop(x,z,items){if(!Object.keys(items).length)return;const m=mesh(GEO.sack);m.scale.setScalar(6);m.position.set(x,surfY(x,z)+.1,z);scene.add(m);drops.push({x,z,items,m,t:0})}
 function hurtPlayer(d){if(P.dead||P.inv>0||busy||DEV.on)return;if(fishing)endFish('공격받아서 낚시를 놓쳤어요');S.hp-=d;P.lastHurt=0;hurtFx();ftext(P.x,groundY(P.x,P.z)+3,P.z,'-'+Math.round(d),'#ff7a6e');sfx(120,.18,'sawtooth',.07);buzz(50);if(P.a.lock<=0)P.a.play('Hit_A',{once:1,lock:.2,force:1});if(S.hp<=0)die()}
 function die(){if(P.dead)return;if(INT.on)intOut();P.dead=true;S.hp=0;P.a.play('Death_A',{once:1,lock:9,force:1});setBuild(null);inp.fire=false;
- setTimeout(()=>respawnLoad(()=>{const keep={},bag={};for(const k in S.inv){if(k==='pistol'||k==='axe')keep[k]=S.inv[k];else bag[k]=S.inv[k]}if(keep.pistol)keep.ammoS=Math.min(12,bag.ammoS||0),bag.ammoS=(bag.ammoS||0)-keep.ammoS;
+ setTimeout(()=>respawnLoad(()=>{const keep={},bag={};for(const k in S.inv){if(/^rod/.test(k))keep[k]=S.inv[k];else bag[k]=S.inv[k]}
   if(Object.keys(bag).some(k=>bag[k]>0)){if(S.bag)for(const k in S.bag.inv)bag[k]=(bag[k]||0)+S.bag.inv[k];S.bag={x:P.x,z:P.z,inv:bag};placeBag()}for(const k in keep)if(!keep[k])delete keep[k];S.inv=keep;S.quick=S.quick.map(q=>q&&S.inv[q]?q:null);
   const sp=portSpawn();P.x=sp.x;P.z=sp.z;P.rot=Math.atan2(sp.p.dx,sp.p.dz);unstuck();S.hp=70;S.hunger=Math.max(S.hunger,50);S.warm=80;P.dead=false;P.a.lock=0;P.a.play('Idle',{force:1});toast(sp.p.n+' 앞에서 깨어났어요. 지도에 가방 위치가 표시돼요');return sp.p.n}),1600)}
 /* respawn rule (기획자 결정): every death puts you in front of a random port, on clear land.
@@ -108,7 +108,6 @@ function sGap(x,z,s){const d=sdef(s),dx=x-s.x,dz=z-s.z,c=Math.cos(s.r||0),sn=Mat
 function findNear(ox,oz,fx,fz,reach){let best=null,bs=1e9;const con=(d,o)=>{if(d<bs){bs=d;best=o}};
  if(S.bag&&dist(ox,oz,S.bag.x,S.bag.z)<reach+.4)con(-1,{k:'bag',x:S.bag.x,z:S.bag.z,lab:'가방 줍기',rr:1});
  for(const s of structs){const df=sdef(s),ex=Math.max(df.bx,df.bz);if(dist(ox,oz,s.x,s.z)>reach+2+ex)continue;if(sGap(ox,oz,s)>reach+(s.t==='ferry'?ferThr(s)-TREACH:0))continue;const lab=sLabel(s);if(lab)con(sGap(fx,fz,s),{k:'s',s,x:s.x,z:s.z,lab,rr:s.t==='ferry'?3.4:ex+.4})}
- const cx=(ox/CELL)|0,cz=(oz/CELL)|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const key=(cz+j)*CN+cx+i,o=objs.get(key);if(!o||o.re>0)continue;const T=OBJT[o.t];if(dist(ox,oz,o.x,o.z)>reach+T.r)continue;con(Math.max(0,dist(fx,fz,o.x,o.z)-T.r),{k:'o',o,key,x:o.x,z:o.z,lab:isTree(T)&&!canChop()?'도끼 필요':T.lab,rr:T.r+.7})}
  return best}
 const isTree=T=>T.drop&&T.drop[0]==='wood';
 /* 낚싯대를 들고 있으면 상호작용 없음(기획자 요청 6차): 던지기만 */

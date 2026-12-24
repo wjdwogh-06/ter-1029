@@ -51,4 +51,3 @@ function yardBuild(s){if(!GEO.pl_spcrate&&typeof plGeoParts==='function')plGeoPa
  for(const[x,z]of[[-5.4,-5.9],[5.4,5.9]])addStruct({t:'suplamp',x:X+x,z:Z+z,r:0,hp:1e9});
  main.userData.layoutBlocks=bl;CLEARS.push([X,Z,YARD.R+2]);const posts=[];for(let k=0;k<24;k++)posts.push([X+Math.cos(k*.2618)*YARD.R,Z+Math.sin(k*.2618)*12.6]);
  SPF.push({i:s.i,x:X,z:Z,th:Math.PI,m:1,theme:'컨테이너 야적장',hx:YARD.R,hz:12.6,posts,mesh:main,cols:0,special:1})}
-{const _bb=spBigBuild;spBigBuild=function(s){return s.i===SX94.yard?yardBuild(s):_bb.apply(this,arguments)}}

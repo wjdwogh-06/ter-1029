@@ -132,51 +132,10 @@ function spBuild(s){const i=s.i,T=SPT[SP_THEME[i]%SPT.length],m=i%2?-1:1,th=spGa
  // 검문소 차단기: 문 바로 바깥 오른쪽
  const F=spFence(s,T,th,m);if(T.boom){const [bx,bz]=W(2.6,F.hz+1.65);addStruct({t:'sp_boom',x:bx,z:bz,r:th})}
  SPF.push({i,x:s.x,z:s.z,th,m,theme:T.n,hx:F.hx,hz:F.hz,posts:F.posts.map(p=>[p.x,p.z]),mesh:F.mesh,cols:F.cols.length});void y0}
-buildSupply=function(){SPF.length=0;SUPS.forEach(s=>{try{if(typeof SUP_BIG!=='undefined'&&s.i===SUP_BIG.i)spBigBuild(s);else spBuild(s)}catch(e){console.error('supply: 보급지 '+s.i,e)}})};
+buildSupply=function(){SPF.length=0;SUPS.forEach(s=>{try{if(typeof SUP_BIG!=='undefined'&&s.i===SUP_BIG.i)yardBuild(s);else spBuild(s)}catch(e){console.error('supply: 보급지 '+s.i,e)}})};
 lkSupplyFence=function(){};   /* 예전 뒤 철조망 3+2칸 → 둘레 울타리로 바뀜 */
 /* 설치 금지 원: 울타리 바깥 + 3m */
 {const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(const n of NOB){if(n.k!=='sup')continue;const F=SPF.find(f=>Math.abs(f.x-n.x)<.5&&Math.abs(f.z-n.z)<.5);if(!F)continue;let e=0;for(const [x,z] of F.posts)e=Math.max(e,dist(x,z,n.x,n.z));n.r=Math.max(n.r,e+3)}}}
-/* ---------- 70차(디자인, 기획자 11-23 15:54): 큰 보급 기지 — 남쪽 가까운 보급지 셋(6·7·8)을 하나로 ----------
-   '보급 세 가지 좀 가깝게 붙여져 있는 곳, 그곳을 규모를 하나로 합치자. 좀 크게, 보급 좀 많이 나오고, 좀 더 많이 꾸며 버리자'.
-   · 자리·크기는 core.js SUP_BIG(셋 가운데, 반폭 16 × 10.5m). 문은 둘: 북쪽(길이 들어오는 쪽, 초소 + 차단기)과 남쪽(차단기).
-   · 지역 좌표: lz+ = 북쪽 문 쪽, lx+ = 서쪽(문을 앞으로 놓고 돌림). 가운데 길(|lx|<1.6)은 비워 북문 ↔ 남문이 곧게 이어져요.
-   · 서쪽 = 낙하 지점(큰 팔레트 위 상자·낙하산·바람자루·트럭·감시탑), 동쪽 = 무전 초소 + 연료 저장소(안테나·천막·발전기·탱크·드럼통),
-     남쪽 = 컨테이너 둘, 북문 = 검문소(초소·모래주머니·깃발).
-   · 상자 11개(보물 상자 2 포함, 이름 s6_0~s6_10) — 예전 셋을 합친 9개보다 많고, 상자마다 전리품을 두 번 뽑아 합쳐요(lootGen 감싸기). */
-const SPB={
- cr:[[4.4,-.3,.2,0,1],[9,2,.1,.37],[7.0,5.0,-.3],[11.6,5.4,.4],[5.0,-3.6,.6],[-5.4,3.0,.2],[-9,1.4,-.3,0,1],[-5.6,-3.4,.5],[-10.4,-1.6,-.2],[-2.9,-4.2,.3],[9.6,-8.3,.7]],
- st:[['sp_booth',4.3,7.7,0],['sp_mast',-12.6,4.4,0],['well',-12.4,-5.6,Math.PI/2],['sp_drums',-9.8,-8.0,0],['sp_cont',4.8,-7.9,0],['sp_cont2',-4.7,-7.9,Math.PI],['sp_truck',9.3,-3.4,Math.PI/2],['sp_sock',13.4,7.4,0]],
- de:[['pallet',9,2,.1,4.6],['chute',12.7,1.4,-.4],['jerry',12.3,-.9,.4],['ammostack',6.0,.8,.3],['jerry',-7.2,-8.6,.3],['jerry',-6.5,-8.0,1.1],['tarppile',4.0,-4.8,.3],['tarppile',-2.6,6.2,1.2],
-  ['flag_blue',-5.8,8.9,0,5],['ammostack',6.6,8.6,.5],['ammostack',-7.8,-4.6,-.4],['suptent',-8.6,6.9,0],['radio',-8.6,6.1,.1],['lk_gen',-5.8,8.3,.3],
-  ['lk_drum_0',-10.3,-8.4,0],['lk_drum_1',-9.3,-8.5,.7],['lk_drum_2',-9.8,-7.6,1.4],['lk_pallet',1.2,-8.6,.2,1],['lk_pallet',-1.2,8.7,-.1,1]],
- sb:[[-3.9,7.6,0],[14.2,-1.5,-Math.PI/2]],tw:[[13.3,-8.1],[-13.3,-1.6]],cable:[[-5.8,8.3],[-7.6,7.2]],
- lamp:[[2.5,8.7],[-2.5,8.7],[2.5,-8.7],[-2.5,-8.7],[14.3,2.6],[-14.3,2.2]],smoke:[[3.0,3.8],[-7.2,-1.2]],shade:[4.6,-.2,3.6,3.0,2.3],sign:[3.6,13.1,0]};
-function spBigBuild(s){const B=SUP_BIG,i=s.i,th=spGateDir(s),c=Math.cos(th),sn=Math.sin(th),m=1,T={n:'큰 보급 기지',f:'steel',warn:1,boom:1};
- const W=(lx,lz)=>[s.x+lx*c+lz*sn,s.z-lx*sn+lz*c],R=r=>r+th;s.cr=[];s.theme=T.n;s.big=1;
- CLEARS.push([s.x,s.z,Math.hypot(B.hx,B.hz)+2.5]);
- SPB.cr.forEach((q,k)=>{const [x,z]=W(q[0],q[1]),chest=!!q[4],o=addStruct({t:chest?'chest':'supply',x,z,r:R(q[2]),yo:chest?0:q[3]||0});o.li='s'+i+'_'+k;s.cr.push(o)});
- const add3=(type,lx,lz,rot,scale=1)=>{const [x,z]=W(lx,lz);const m3=mesh(GEO[type],MATT);m3.scale.setScalar(scale);m3.position.set(x,hAt(x,z)-.03,z);m3.rotation.y=R(rot);m3.userData.layoutName=type;scene.add(m3);return m3};
- for(const d of SPB.de)if(GEO[d[0]])add3(...d);
- for(const [t,lx,lz,rot] of SPB.st){const [x,z]=W(lx,lz);addStruct({t,x,z,r:R(rot)})}
- for(const [lx,lz,rot] of SPB.sb){const g=add3('sbagArc',lx,lz,rot),r=g.rotation.y;g.userData.layoutBlock=addStruct({t:'blk',x:g.position.x+Math.sin(r)*.27,z:g.position.z+Math.cos(r)*.27,r})}
- for(const [tx,tz] of SPB.tw){const [x,z]=W(tx,tz),tm=mesh(plTowerGeo(),MATT);tm.position.set(x,hAt(x,z)-.03,z);tm.rotation.y=th;tm.userData.layoutName='감시탑';scene.add(tm);
-  for(const a of[-.8,.8])for(const b of[-.8,.8]){const px=x+a*c+b*sn,pz=z-a*sn+b*c;(tm.userData.layoutBlocks??=[]).push(addStruct({t:'swpost',x:px,z:pz,r:0}))}}
- {const [a,b]=SPB.cable.map(q=>W(q[0],q[1]));const cm=mesh(mg([lkRod([a[0]-s.x,hAt(a[0],a[1])+.04,a[1]-s.z],[b[0]-s.x,hAt(b[0],b[1])+.04,b[1]-s.z],.025,0x2b2b2b,5)]),MATT,false);cm.position.set(s.x,0,s.z);cm.userData.layoutName='무전 케이블';scene.add(cm)}
- {const [x,z]=W(SPB.sign[0],SPB.sign[1]);const sg=mesh(GEO.supsign,MATT);sg.position.set(x,hAt(x,z)-.03,z);sg.rotation.y=0;sg.userData.layoutName='supsign';scene.add(sg)}
- {const [sx,sz,w,d,h]=SPB.shade,[x,z]=W(sx,sz),sh=plShadeGeo(w,d,h),y=hAt(x,z)-.03;plAdd(sh.poles,x,y,z,th);plAdd(sh.net,x,y,z,th,PLM2()).castShadow=true;   /* 가운데 보물 상자 위 위장망 그늘 */
-  for(const a of[-w/2,w/2])for(const b of[-d/2,d/2]){const [px,pz]=W(sx+a,sz+b);addStruct({t:PLB(.08,.08),x:px,z:pz,r:0})}}
- for(const [lx,lz] of SPB.lamp){const [x,z]=W(lx,lz);addStruct({t:'suplamp',x,z,r:R(.4)})}
- for(const [sx,sz] of SPB.smoke){const [fx,fz]=W(sx,sz),flare=mesh(GEO.flarecan,MATT);flare.userData.layoutName='신호탄';flare.position.set(fx,hAt(fx,fz)-.03,fz);scene.add(flare);
-  const G=new THREE.Group();G.position.set(fx,hAt(fx,fz),fz);const sp=[];for(let q=0;q<9;q++){const g=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex(),color:q%3?0xf26a1e:0xffa24a,transparent:true,opacity:.5,depthWrite:false}));g.userData.p=q/9;G.add(g);sp.push(g)}scene.add(G);flare.attach(G);SMOKES.push({s,G,sp,t:0})}
- const F=spFence(s,T,th,m,{hx:B.hx,hz:B.hz,rc:3.2,bg:1.95});
- {const [bx,bz]=W(2.6,F.hz+1.65);addStruct({t:'sp_boom',x:bx,z:bz,r:th})}{const [bx,bz]=W(-2.6,-F.hz-1.65);addStruct({t:'sp_boom',x:bx,z:bz,r:th+Math.PI})}
- SPF.push({i,x:s.x,z:s.z,th,m,theme:T.n,hx:F.hx,hz:F.hz,posts:F.posts.map(p=>[p.x,p.z]),mesh:F.mesh,cols:F.cols.length,big:1})}
-/* 큰 보급 기지 상자는 전리품을 두 번 뽑아 합쳐요 */
-{const _lg=lootGen;lootGen=function(s){const g=_lg.apply(this,arguments);if(typeof SUP_BIG!=='undefined'&&s&&s.li&&s.li.indexOf('s'+SUP_BIG.i+'_')===0){const g2=_lg.apply(this,arguments);for(const k in g2)g[k]=(g[k]||0)+g2[k];for(const k in g)if(ITEMS[k]&&ITEMS[k].one)g[k]=Math.min(g[k],1)}return g}}
-
-/* 71차(디자인, 기획자 11-23): 보급 창고 — S5·S10·S13은 보급 상자가 창고 안에 있어요.
-   창고 = 8.4×6.2m 골함석 창고(앞 가운데 큰 문, 말아 올린 셔터), 안 뒤쪽에 선반 둘. 벽은 보이지 않는 막이(PLB)라 문으로만 드나들어요.
-   들어가면(문턱 포함) 지붕이 사라지고 앞벽·간판이 반투명해져서 안이 다 보여요(spWhUpd, 매 장면 부드럽게). 관리자 [구조물 배치]로 통째로 옮길 수 있어요. */
 const SPWH=[],SPWH_C={wall:0xd9d4c7,rib:0xc5bfb1,nav:0x3b4a6b,roof:0x3f8f9a,roof2:0x4fa3ad,conc:0xb9b5ab,yel:0xf2c230,dk:0x2b2f36,or:0xf28c38,shelf:0x8f9aa6,box:0xc89a5a,bl:0x3f7fd0};
 function spWhGeo(){const C=SPWH_C,HX=4.2,HZ=3.1,EV=3.0,RG=4.0,base=[],roof=[],front=[],B=(w,h,d)=>box(w,h,d);
  base.push(pt(lkRb(8.5,.1,6.3,.04,.02),C.conc,[0,-.01,0]));

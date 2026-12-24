@@ -1,7 +1,7 @@
 'use strict';
 /* ===== core: constants, math, data tables, state ===== */
 const $=id=>document.getElementById(id);
-const WS=1000,DAYLEN=600,SAVE='frontisle_v4',CELL=2.5,CN=WS/CELL,REG=50,RN=WS/REG,WORLD_SEED=20261114;
+const WS=1000,DAYLEN=600,SAVE='frontisle_v5',CELL=2.5,CN=WS/CELL,REG=50,RN=WS/REG,WORLD_SEED=20261114;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a),sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const pick=a=>a[(Math.random()*a.length)|0],dist=(ax,az,bx,bz)=>Math.hypot(ax-bx,az-bz);
 function hash(x,y,s){let h=(x*374761393+y*668265263+s*982451653)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296}
@@ -45,17 +45,9 @@ function spSurf(x,z){const S=SPSUP,R=S.rp,T=S.st,ex=x-S.x,ez=z-S.z;if(ex>S.AX+1|
  if(ex>R.x0-.05&&ex<R.x2+.05&&ez<S.AZ+R.z0+R.w+.05){if(ex>=R.x1&&ez>S.AZ-.6)return Hr;if(ez>S.AZ+R.z0-.05)return S.h+(Hr-S.h)*clamp((ex-R.x0)/(R.x1-R.x0),0,1)}   /* 앞 경사로 + 꼭대기 마루 */
  if(ex>T.x0-.05&&ex<T.x2+.05&&ez>-S.BZ-.6&&ez<-S.BZ+T.w+.05){if(ex<=T.x1)return Hr;if(ez>-S.BZ-.05)return Hb+(Hr-Hb)*(1-clamp((ex-T.x1)/(T.x2-T.x1),0,1))}   /* 뒤 계단 + 꼭대기 마루 */
  return spOut(x,z)<0&&spIn(x,z)>0?Hr:null}   /* 테두리 위 */
-const SUPPLY_SITES=[[103,754],[158,162],[822,266],[684,174],[687,843],[905,682],[486,708],[448,726],[451,703],[236,619],[216,401],[463,263],[402,608],[741,547]],SUPS=[];
-/* 70차(디자인, 기획자 11-23 15:54): 남쪽 가까운 보급지 셋(6·7·8)을 큰 보급지 하나로 — 6번을 셋 가운데로 옮기고 7·8번은 비워요(번호·다른 보급지는 그대로, forEach가 빈 칸을 건너뜀). 모양은 js/supply.js */
-const SUP_BIG={i:6,x:464,z:710,hx:16,hz:10.5,gone:[7,8]};SUPPLY_SITES[6]=[SUP_BIG.x,SUP_BIG.z];for(const k of SUP_BIG.gone)delete SUPPLY_SITES[k];
-/* 77차(규칙, 기획자 11-24 20:09): 새 보급지 5곳 — 14 (619,668)·15 (720,509) 초승달 본섬, 16 (96,885) 바람섬 남쪽, 17·18 동북섬 동쪽 특수 보급지(기획자가 두 점씩 가깝게 찍은 곳의 가운데, 크게).
-   SUP_SPECIAL = 특수 보급지 울타리 반폭(정면 +z), SUP_WIDE = 보급 창고(울타리만큼 큰 창고) 자리 — 둘 다 그만큼 땅을 넓게 다져요(rawH). 모양은 js/supply77.js */
-SUPPLY_SITES.push([619,668],[720,509],[96,885],[922.5,177.5],[898.5,222]);
-/* 89차(디자인, 기획자 11-29): 물개섬·이끼섬을 없애며 그 위 보급지 4(물개섬)·5(이끼섬 보급 창고)도 비우고, 동북섬 동쪽 특수 보급지 17·18도 없애요 —
-   그 자리(둘 사이)로 벽으로 둘러싼 특수 보급지 분지(SPSUP)를 옮겨 겨울 모습으로(js/isle89.js). 번호는 그대로(빈 칸은 findSupply가 건너뜀) */
-for(const k of[4,5,17,18])delete SUPPLY_SITES[k];
-for(const k of[0,1,16])delete SUPPLY_SITES[k];   /* 104차: 바람섬(0)·까마귀섬(1)·바람섬 남쪽(16) 보급지도 섬과 함께 없앰 */
-const SUP_SPECIAL={},SUP_WIDE={10:12.6,13:12.6};
+/* 고정 보급지 넷(번호는 예전 그대로): 6 남쪽 컨테이너 야적장(특수) · 10 서쪽 창고 · 11 북쪽 낙하 지점 · 13 동쪽 창고 */
+const SUPPLY_SITES=[];SUPPLY_SITES[6]=[464,710];SUPPLY_SITES[10]=[216,401];SUPPLY_SITES[11]=[463,263];SUPPLY_SITES[13]=[741,547];const SUPS=[],SUP_BIG={i:6,x:464,z:710};
+const SUP_SPECIAL={},SUP_WIDE={6:18,10:12.6,13:12.6};
 function findSupply(sd){SUPS.length=0;SUPPLY_SITES.forEach((q,i)=>{let x=q[0],z=q[1];if(rawH(x,z,sd,1)<1){let ok=false;for(let r=2;r<40&&!ok;r+=2)for(let a=0;a<24;a++){const X=q[0]+Math.cos(a*.262)*r,Z=q[1]+Math.sin(a*.262)*r;if(rawH(X,Z,sd,1)>1.2){x=X;z=Z;ok=true;break}}if(!ok)return}
   let h=0;for(const[ox,oz]of[[0,0],[3,0],[-3,0],[0,3],[0,-3]])h+=rawH(x+ox,z+oz,sd,1)/5;SUPS.push({i,x,z,h:Math.max(1.05,h)})})}
 const supD=(x,z)=>{let b=1e9;for(const s of SUPS){const ex=x-s.x,ez=z-s.z;if(ex>30||ex<-30||ez>30||ez<-30)continue;const d=Math.hypot(ex,ez);if(d<b)b=d}return b};
@@ -311,7 +303,7 @@ function readPreferences(){
 }
 function storePreferences(){try{localStorage.setItem(PREF_KEY,JSON.stringify(opt))}catch{}}
 
-function freshState(seed){return{seed,px:null,pz:null,hp:100,hunger:100,warm:100,time:.3,day:1,coins:100,cx:1,inv:{rod:1},quick:[null,null,null,null,null,null],sel:0,
+function freshState(seed){return{seed,px:null,pz:null,hp:100,hunger:100,warm:100,time:.3,day:1,coins:300,cx:1,inv:{rod:1,kit_tent:1},quick:[null,null,null,null,null,null],sel:0,
  home:null,q:0,qv:1,st:{wood:0,stone:0,scrap:0,kills:0,raids:0,camps:0,boss:0,c_ammoS:0,c_ammoL:0,b_fire:0,b_ptent:0,b_sandbag:0,b_mg:0,b_tur:0,b_slight:0,bunk:0,fish:0,cook:0},caught:{},best:{},
  built:[],dep:{},looted:{},lh:{},campDay:{},bag:null,raidDone:0,stash:{}}}
 const invN=id=>S.inv[id]||0;
@@ -470,7 +462,6 @@ function zoneClash(t,x,z,r,o,same){const a=zoneMaxRect(x,z,r,t),b=zoneMaxRect(o.
 /* 94차(기획자 11-29 15:29): 물 위 집(낚시집·석유 시추 기지) 개념 없음 → 구역 배율도 지움(81차에 건물은 이미 없앰) */
 delete ZONE_K.fhouse;delete ZONE_K.oilbase;
 /* 94차: 특수 보급지 셋 = 투기장(보급지 6, 본섬 457·704 — 옛 큰 보급 기지 자리) · 설원 창고(보급지 3, 동북섬 683·175) · 겨울 분지(SPSUP). 둘레 땅을 넓게 다져요(서버도 같은 땅) */
-SUP_WIDE[6]=18;SUP_WIDE[3]=15.5;
 /* 94차: 물고기 도감·메뉴에서 보이는 낚시 구역 순서(r94.js가 겨울·공작새 섬·가을 구역을 더해요) */
 const FISH_ZK=['B','A'];
 /* 95차(기획자 11-29 18:39: '총 쏘는 발사 속도나 DPS가 너무 빠름'): 피해는 그대로, 쏘는 간격만 늘려 DPS를 약 절반으로 — 순서는 그대로(기관단총 > 현대 소총 ≈ 점사 > 반자동 소총 > 권총 > 소드오프 ≈ 저격총) */

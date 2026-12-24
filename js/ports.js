@@ -53,7 +53,7 @@ function vendFits(x,z,p,skip){const ux0=x-DECO.vend.bx,ux1=x+VEND_GAP+DECO.recyc
  for(const b of PBOATS)if(Math.abs(b.m.position.x-(ux0+ux1)/2)<6&&Math.abs(b.m.position.z-z)<6)return false;
  if(p&&!p.town){const w=(p.v&&p.v.w)||2.8;for(const [cx,cz] of [[ux0,uz0],[ux1,uz0],[ux0,uz1],[ux1,uz1],[(ux0+ux1)/2,z]]){const ex=cx-p.x,ez=cz-p.z,lx=ex*p.dz-ez*p.dx,lz=ex*p.dx+ez*p.dz;if(Math.abs(lx)<w/2+1.4&&lz>-16)return false}}   /* 부두에서 안쪽으로 가는 길 */
  return true}
-function placeVend(p,W){const put2=(x,z)=>{addStruct({t:'vend',x,z,r:0,pi:p.i,hp:1e9});addStruct({t:'recycle',x:x+VEND_GAP,z,r:0,pi:p.i,hp:1e9});return true};
+function placeVend(p,W){const put2=(x,z)=>{addStruct({t:'recycle',x:x+VEND_GAP/2,z,r:0,pi:p.i,hp:1e9});return true};
  if(p.town){const m=structs.find(q=>q.t==='market'&&dist(q.x,q.z,p.x,p.z)<30);if(m){const d=sdef(m),zf=m.z+d.bz-.55;
    for(const x of [m.x-d.bx-.35-VEND_GAP-DECO.recycle.bx,m.x+d.bx+.35+DECO.vend.bx])if(vendFits(x,zf,p,m))return put2(x,zf)}}
  else{const w=(p.v&&p.v.w)||2.8,C=[];for(const sd of [1,-1])for(let lz=-3;lz>=-12;lz-=1)for(let k=0;k<5;k++){const lx=sd*(w/2+3.3+k*.9);C.push([lx,lz,Math.abs(lz)*1.0+k*.9+(sd<0?.5:0)])}
@@ -64,7 +64,7 @@ function buildPorts(){buildPortGeo();let sv=0;
  for(const p of PORTS){const G=p.g=new THREE.Group();scene.add(G);const sx=p.town?1:p.sx,W=(lx,lz)=>{lx*=sx;return[p.x+p.dz*lx+p.dx*lz,p.z-p.dx*lx+p.dz*lz]};
   const rect=(lx,lz,len,w,lr=0,quay=0)=>{const [x,z]=W(lx,lz),m=mesh(quay?quayGeo(len,w):pierGeo(len,w),MATT);m.position.set(x,0,z);m.rotation.y=p.r+lr;G.add(m);addDock(x,z,p.r+lr,w/2+.08,len/2+.08,quay?.8:.76)};
   const put=(g,lx,lz,rot=0,s=1,y=null)=>{const [x,z]=W(lx,lz),m=mesh(GEO[g],MATT);{const q=GEO[g];if(!q.boundingBox)q.computeBoundingBox();const b=q.boundingBox;(p.pp=p.pp||[]).push([x,z,Math.max(-b.min.x,b.max.x,-b.min.z,b.max.z)*s])}m.scale.setScalar(s);m.position.set(x,y===null?groundY(x,z)-.02:y,z);m.rotation.y=p.r+rot*sx;G.add(m);return m};
-  const boat=(g,lx,lz,rot,y)=>{const m=put(g,lx,lz,rot,1,y);m.castShadow=false;PBOATS.push({m,y,ph:hash(lx*10|0,lz*10|0,p.i)*6,p});if(g==='fboat'){const [x,z]=W(lx,lz);addStruct({t:'ferry',x,z,r:0,pi:p.i,hp:1e9})}};   /* 통통배 = 항구 사이 배편(11차) */
+  const boat=(g,lx,lz,rot,y)=>{const m=put(g,lx,lz,rot,1,y);m.castShadow=false;PBOATS.push({m,y,ph:hash(lx*10|0,lz*10|0,p.i)*6,p});};   /* 통통배 = 항구 사이 배편(11차) */
   const lamp=(lx,lz,rot=0)=>{const m=put('plamp',lx,lz,rot),s=glow(0xffc46a,3.4,.65),a=p.r+rot*sx;s.position.set(m.position.x+Math.sin(a)*.5,m.position.y+2.75,m.position.z+Math.cos(a)*.5);s.visible=false;G.add(s);PLAMPS.push(s)};
   const S_=(t,lx,lz,rot=0,o)=>{const [x,z]=W(lx,lz);return addStruct(Object.assign({t,x,z,r:rot},o))};   /* buildings always face the camera (+z): the view cannot be turned */
   const BY={rowboat:.3,fboat:.5,sailboat:.48};
@@ -105,6 +105,6 @@ function fbFits(x,z,p){const x0=x-1.31,x1=x+1.31,z0=z-1.65,z1=z+.45,C=.9;let lo=
 function placeFishBuyer(p){if(!GEO.fbuy_stall)GEO.fbuy_stall=typeof plStallGeo==='function'?plStallGeo():mg([pt(box(2.5,.9,.78),0xb9773f,[0,.45,0]),pt(box(2.62,.08,.9),0xf0d9a8,[0,.94,0])]);
  const v=structs.find(q=>q.t==='vend'&&q.pi===p.i),rc=structs.find(q=>q.t==='recycle'&&q.pi===p.i),C=[];
  if(rc)C.push([rc.x+DECO.recycle.bx+1.25+1.31,rc.z+DECO.recycle.bz-.45]);if(v)C.push([v.x-DECO.vend.bx-1.25-1.31,v.z+DECO.vend.bz-.45]);
- const o=v||p;for(let r=3;r<=14;r+=1)for(let k=0;k<16;k++){const a=k/16*Math.PI*2;C.push([o.x+Math.cos(a)*r,o.z+Math.sin(a)*r])}
+ const o=v||rc||p;for(let r=3;r<=14;r+=1)for(let k=0;k<16;k++){const a=k/16*Math.PI*2;C.push([o.x+Math.cos(a)*r,o.z+Math.sin(a)*r])}
  for(const [x,z] of C)if(fbFits(x,z,p)){addStruct({t:'fbuy',x,z,r:0,pi:p.i,hp:1e9});addStruct({t:'fbuy_npc',x,z:z-1.25,r:0,pi:p.i,hp:1e9});return true}
  console.warn('생선 상인 자리를 못 찾음',p.n);return false}

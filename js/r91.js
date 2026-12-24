@@ -27,8 +27,8 @@ function tur91Tick(dt){for(const s of structs){if(!isTur91(s))continue;if(s.max!
   if(s.stun>0){s.stun-=dt;s.ammo=0;if(s.head){s.head.rotation.x=lerp(s.head.rotation.x,.55,Math.min(1,dt*4))}
    if(s.stun<=0){s.stun=0;s.hp=TUR91.hp;if(dist(s.x,s.z,P.x,P.z)<40)toast('🛡 포탑이 다시 일어났어요');sfx(700,.08,'square',.03)}continue}
   s.ammo=s.pw?999:0}}
-{const _sl=sLabel;sLabel=function(s){if(isTur91(s)){if(s.stun>0)return'💫 기절 '+Math.ceil(s.stun)+'초';if(s.own&&s.hp<s.max-1&&invN('wood')>0)return'수리';return s.pw?null:'⚡ 전기 필요'}return _sl.apply(this,arguments)}}
-{const _ia=interact;interact=function(){const t=target;if(t&&t.k==='s'&&isTur91(t.s)&&!(t.s.own&&t.s.hp<t.s.max-1&&invN('wood')>0&&!(t.s.stun>0))){if(inp.actEdge)toast(t.s.stun>0?`💫 기절했어요 · ${Math.ceil(t.s.stun)}초 뒤 다시 지켜요`:t.s.pw?`🛡 작동 중 · 사거리 ${TUR91.range}m · 전기 ${TUR91.elec}`:`⚡ 전기 ${TUR91.elec}이 필요해요(전기 배선한 집 구역 + 기름 든 발전기)`);return}return _ia.apply(this,arguments)}}
+{const _sl=sLabel;sLabel=function(s){if(isTur91(s)){if(s.stun>0)return'💫 기절 '+Math.ceil(s.stun)+'초';return s.pw?null:'⚡ 전기 필요'}return _sl.apply(this,arguments)}}
+{const _ia=interact;interact=function(){const t=target;if(t&&t.k==='s'&&isTur91(t.s)){if(inp.actEdge)toast(t.s.stun>0?`💫 기절했어요 · ${Math.ceil(t.s.stun)}초 뒤 다시 지켜요`:t.s.pw?`🛡 작동 중 · 사거리 ${TUR91.range}m · 전기 ${TUR91.elec}`:`⚡ 전기 ${TUR91.elec}이 필요해요(전기 배선한 집 구역 + 기름 든 발전기)`);return}return _ia.apply(this,arguments)}}
 /* 놓을 때 사거리 원 */
 let tur91Ring=null;
 function tur91RingUpd(){const on=bmode==='turret'&&ghost;if(!on){if(tur91Ring)tur91Ring.visible=false;return}
@@ -45,7 +45,7 @@ const pw91House=s=>s&&isHouseT(s.t);
 function pw91Get(s){const hk=homeKey(s);S.hpw=S.hpw||{};if(s.pw91)return{pw:s.pw91,v:s.pwv91||1};   /* 멀티: 남의 집은 서버가 넣어 줄 자리 */
  if(!S.hpw[hk]&&s.own)S.hpw[hk]={pw:String(Math.floor(Math.random()*1e6)).padStart(6,'0'),v:1};return S.hpw[hk]||null}
 function pw91Ok(s){if(!s||s.own||DEV.on)return true;if(!pw91House(s))return false;const g=pw91Get(s);if(!g)return false;S.pwOk=S.pwOk||{};return S.pwOk[homeKey(s)]===g.v}
-{const _ie=intEnter;intEnter=function(s){if(s&&isZoneT(s.t)&&!pw91Ok(s)){if(!pw91House(s)){toast('⛺ 텐트는 주인만 들어갈 수 있어요');return}PW91.mode='in';PW91.s=s;PW91.buf='';openPanel('pw91');return}
+{const _ie=intEnter;intEnter=function(s){if(s&&isZoneT(s.t)&&!pw91Ok(s)&&!(typeof door111Open==='function'&&door111Open(s))){if(!pw91House(s)){toast('⛺ 텐트를 총으로 찢어야 들어갈 수 있어요');return}PW91.mode='in';PW91.s=s;PW91.buf='';openPanel('pw91');return}
  if(s&&!s.own&&isZoneT(s.t)){const h0=S.home;let n=0;const k=setInterval(()=>{if(INT.on&&INT.s===s){S.home=h0;clearInterval(k)}else if(++n>40)clearInterval(k)},100)}   /* 남의 집에 들어가도 내 기지는 그대로 */
  return _ie.apply(this,arguments)}}
 {const _sl=sLabel;sLabel=function(s){const df=sdef(s);if(df&&df.home&&!s.own&&!INT.on)return pw91House(s)?(pw91Ok(s)?'들어가기':'🔒 들어가기'):null;return _sl.apply(this,arguments)}}

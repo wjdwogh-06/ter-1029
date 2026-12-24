@@ -7,69 +7,6 @@
    ④ 항구마다 일반 자판기(pvend) — 모양만 먼저(기획자: '그냥 모양만이고 내가 나중에 지정할게, 물건을 살 수 있게').
       파는 물건은 PV79.items에 넣으면 창에 저절로 나와요: [아이템 id, 묶음 개수(없으면 1), 가격(없으면 원래 가격 p × 묶음)]. 지금은 비어 있어요. */
 
-/* ---------- ① 작살·설치형 미끼 없앰 ---------- */
-{const G={harpoon:'작살',kit_baitbuoy:'설치형 미끼'};for(const k in G)delete ITEMS[k];Object.assign(REMOVED.n,G);delete WEAP.harpoon;
- if(BUILDS.baitbuoy){BUILDS.baitbuoy.hide=1;REMOVED.n.baitbuoy='설치형 미끼';REMOVED.c.baitbuoy=Object.assign({},BUILDS.baitbuoy.c);delete BUILDS.baitbuoy.kit}   /* 정의는 멀티·옛 저장 읽기용으로만(지뢰와 같음) */
- for(let i=RECIPES.length-1;i>=0;i--){const r=RECIPES[i];if(!ITEMS[r.id]||Object.keys(r.c||{}).some(k=>!ITEMS[k]))RECIPES.splice(i,1)}}
-
-/* ---------- ② 겨울 추위 ---------- */
-const COLD={rate:.1,on:false,was:false,msgT:-1e9};   /* rate = 에너지(S.hp) 1초에 줄어드는 양: 0.1칸(=1)/10초 */
-function coldNow(){if(mode!=='play'||!P||P.dead||INT.on||(typeof DEV!=='undefined'&&DEV.on)||typeof wntIsls!=='function')return false;
- const I=islAt(P.x,P.z);if(!I||!wntIsls().includes(I))return false;
- if(hAt(P.x,P.z)<-.5&&typeof seaShore==='function'&&seaShore(P.x,P.z)>14)return false;   /* 섬에서 먼 바다는 겨울 땅이 아니에요 */
- if(nearWarm())return false;if(typeof bufNoCold==='function'&&bufNoCold())return false;return true}
-{const _us=updStats;updStats=function(dt){COLD.on=coldNow();_us.apply(this,arguments);
-  if(COLD.on&&!P.dead&&!(typeof DEV!=='undefined'&&DEV.on)){hurtSoft(dt*COLD.rate);const t=performance.now()/1000;if(!COLD.was&&t-COLD.msgT>90){COLD.msgT=t;toast('❄ 겨울 땅이에요 — 추워서 10초마다 에너지가 0.1칸씩 줄어요. 모닥불 옆·텐트 안은 따뜻해요')}}
-  COLD.was=COLD.on}}
-{const css=document.createElement('style');css.textContent='#coldP{position:absolute;left:14px;top:40px;padding:3px 11px;border-radius:13px;background:#4f8fd0;color:#fff;font-size:13px;font-weight:900;pointer-events:none;opacity:0;transition:opacity .35s;box-shadow:0 2px 0 rgba(0,0,0,.18);white-space:nowrap}#coldP.on{opacity:.95}';document.head.appendChild(css)}
-{const e=document.createElement('div');e.id='coldP';e.textContent='❄ 추워요 · 에너지가 조금씩 줄어요';$('ui').appendChild(e)}
-{const _u=updPlayer;updPlayer=function(dt){_u(dt);const e=$('coldP');if(!e)return;const on=mode==='play'&&COLD.on;if(e.classList.contains('on')!==on)e.classList.toggle('on',on);
-  const sp=$('safeP'),so=sp&&sp.classList.contains('on');e.style.top=so?'66px':'40px';if(on){const b=document.getElementById('bufP');if(b)b.style.top=so?'118px':'92px'}}}
-
-/* ---------- ③ 나무·바위 줄이기 · 겨울 광물 ---------- */
-const THIN79={tree:.62,rock:.66,wTree:.22,wAdd:0,wRock:.2,gap:3.4};   /* 81차(기획자 11-25 '겨울 광물이 왜 이렇게 많냐, 많이 줄여'): 겨울 섬 바위·광물은 20%만, 빈 칸에 더 넣기 없음 */
-const ORE79={rock:{w:25},coal:{w:25,n:'석탄',it:'coal',d:2,c:[0x26282d,0x383b42,0x4b4f57],k:'chunk'},iron:{w:20,n:'철',it:'ore_iron',d:2,c:[0x9c4a32,0x7a3626,0xc06a42],k:'chunk'},
- copper:{w:10,n:'구리',it:'copper',d:2,c:[0xd07a3c,0xe39552,0x6fa58a],k:'nug'},ti:{w:10,n:'티타늄',it:'ore_ti',d:1,c:[0x46a6c9,0x86d2e6,0x2f7896],k:'xtal'},
- silver:{w:7,n:'은',it:'ore_silver',d:1,c:[0xc9d1db,0x8d98a6,0xeef2f6],k:'nug'},gold:{w:3,n:'금',it:'ore_gold',d:1,c:[0xf2c230,0xffdc5e,0xd9a420],k:'nug'}};
-const ORE79_K=Object.keys(ORE79);
-function ore79Pick(r){let a=0;for(const k of ORE79_K){a+=ORE79[k].w;if(r*100<a)return k}return'rock'}
-function thin79(sd){const WL=typeof wntIsls==='function'?wntIsls():[],st={tree:[0,0],rock:[0,0],add:0,ore:{}},del=[];
- objs.forEach((o,k)=>{if(o.t>3)return;const w=WL.includes(islAt(o.x,o.z)),r=hash(o.x*7.3|0,o.z*9.1|0,sd+791);
-  if(o.t<3){st.tree[0]++;if(r>(w?THIN79.wTree:THIN79.tree))del.push(k)}else{st.rock[0]++;if(w?r>THIN79.wRock:r>THIN79.rock)del.push(k)}});
- for(const k of del)objs.delete(k);
- /* 겨울 섬: 빈 칸에 광물 바위 더(둘레 3.4m 안에 다른 나무·바위가 없을 때만 → 사이로 지나갈 수 있어요) */
- const far=(x,z)=>{const cx=(x/CELL)|0,cz=(z/CELL)|0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const o=objs.get((cz+j)*CN+cx+i);if(o&&dist(o.x,o.z,x,z)<THIN79.gap)return false}return true};
- for(const I of WL){const c0=Math.max(1,((I.x-I.br)/CELL)|0),c1=Math.min(CN-2,((I.x+I.br)/CELL)|0),r0=Math.max(1,((I.z-I.br)/CELL)|0),r1=Math.min(CN-2,((I.z+I.br)/CELL)|0);
-  for(let cz=r0;cz<=r1;cz++)for(let cx=c0;cx<=c1;cx++){const key=cz*CN+cx;if(objs.has(key)||hash(cx,cz,sd+793)>=THIN79.wAdd)continue;
-   const x=(cx+.5)*CELL+(hash(cx,cz,sd+1)-.5)*1.8,z=(cz+.5)*CELL+(hash(cx,cz,sd+2)-.5)*1.8;if(islAt(x,z)!==I||hAt(x,z)<.95||!objSpotOk(x,z,sd)||!far(x,z))continue;
-   objs.set(key,objSingle(3,x,z,cx,cz,sd));st.add++}}
- /* 겨울 섬 바위마다 종류 정하기 */
- objs.forEach((o,k)=>{if(o.t!==3||!WL.includes(islAt(o.x,o.z)))return;const t=ore79Pick(hash(o.x*11.7|0,o.z*5.3|0,sd+797));st.ore[t]=(st.ore[t]||0)+1;if(t==='rock')return;
-  o.ore=t;o.gk='ore79_'+t+'_'+(o.gk.indexOf('rockB')===0?'b':'e')+'_w'});
- objs.forEach(o=>{if(o.t<3)st.tree[1]++;else if(o.t===3)st.rock[1]++});THIN79.st=st;return st}
-{const _go=genObjects;genObjects=function(sd){const r=_go.apply(this,arguments);try{thin79(sd)}catch(e){console.error('79차 나무·바위',e)}return r}}
-/* 광물 바위 모양: 눈 쌓인 바위(winter.js wntGeo) + 그 광석 덩이(낮은 다각형, 인스턴스라 가볍게) */
-function geo79Join(parts){let n=0;for(const g of parts)n+=g.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3);let o=0;
- for(let g of parts){if(g.index)g=g.toNonIndexed();if(!g.attributes.normal)g.computeVertexNormals();P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);C.set(g.attributes.color.array,o*3);o+=g.attributes.position.count}
- const B=new THREE.BufferGeometry();B.setAttribute('position',new THREE.BufferAttribute(P,3));B.setAttribute('normal',new THREE.BufferAttribute(N,3));B.setAttribute('color',new THREE.BufferAttribute(C,3));B.computeBoundingSphere();return B}
-function ore79Geo(t,base,plain){const D=ORE79[t],src=GEO[base];if(!src)return null;const rk=!plain&&typeof wntGeo==='function'?wntGeo(src):src.clone();src.computeBoundingBox();const bb=src.boundingBox,sz=Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z);
- const g0=rk.index?rk.toNonIndexed():rk,P=g0.attributes.position,Nn=g0.attributes.normal,cand=[];for(let i=0;i<P.count;i++){const y=P.getY(i),ny=Nn.getY(i);if(y>bb.max.y*.28&&ny>-.15)cand.push(i)}
- let sd=0;for(const ch of t+base)sd=(sd*31+ch.charCodeAt(0))>>>0;const R=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
- const parts=[g0],K=D.k==='xtal'?4:D.k==='nug'?7:6,s0=sz*(D.k==='xtal'?.085:.1),taken=[];
- for(let q=0;q<K&&cand.length;q++){let i=-1;for(let tr=0;tr<12;tr++){const c=cand[(R()*cand.length)|0],x=P.getX(c),z=P.getZ(c);if(taken.every(([a,b])=>Math.hypot(a-x,b-z)>sz*.16)){i=c;break}}if(i<0)continue;
-  const x=P.getX(i),y=P.getY(i),z=P.getZ(i),nx=Nn.getX(i),ny=Nn.getY(i),nz=Nn.getZ(i);taken.push([x,z]);const s=s0*(.75+R()*.55),col=D.c[q%3===2?2:(R()*2)|0];
-  if(D.k==='xtal'){for(let k=0;k<4;k++){const h=s*(1.4+R()*.9)*(k===1?1.3:1),g=cyl(s*.34,s*.5,h,6),tl=.35+R()*.4,ay=R()*6.28;g.translate(0,h/2,0);g.rotateZ(tl*(k-1.5)*.8);g.rotateY(ay);
-    parts.push(pt(g,k?D.c[0]:D.c[1],[x-nx*s*.25,y-s*.2,z-nz*s*.25]))}continue}
-  const g=new THREE.IcosahedronGeometry(1,D.k==='nug'?1:0);parts.push(pt(g,col,[x-nx*s*.3,y+ny*s*.1-s*.15,z-nz*s*.3],[R()*3,R()*3,R()*3],[s*(D.k==='chunk'?1.15:.85),s*(D.k==='chunk'?.8:.72),s*(D.k==='chunk'?1:.85)]));
-  if(t==='copper'&&q%3===0)parts.push(pt(new THREE.IcosahedronGeometry(1,0),D.c[2],[x+s*.3,y+s*.3,z+s*.15],[R()*3,R()*3,0],[s*.24,s*.2,s*.24]))}   /* 구리: 초록 녹 */
- return geo79Join(parts)}
-{const _br=buildRegions;buildRegions=function(){try{objs.forEach(o=>{if(!o.ore||GEO[o.gk])return;const b=o.gk.split('_')[2]==='b'?'rockB':'rock_single_E',g=ore79Geo(o.ore,b);if(g)GEO[o.gk]=g;else{delete o.ore;o.gk=b}})}catch(e){console.error('79차 광물 모양',e)}return _br.apply(this,arguments)}}
-/* 캐면 그 광석(곡괭이 배율은 farm.js PICKM과 같게, 여기서 먼저) · 이름표 '석탄 캐기' */
-{const _ia=interact;interact=function(){const t=target;if(!(t&&t.k==='o'&&t.o.ore))return _ia.apply(this,arguments);const D=ORE79[t.o.ore],T=OBJT[t.o.t],d0=T.drop;
-  if(P.cd<=0&&typeof PICKM!=='undefined'){const m=PICKM[curId()];if(m)t.o.hp-=(m-1)*(typeof CHOP!=='undefined'?CHOP.hit:1)}
-  T.drop=[D.it,D.d];try{return _ia.apply(this,arguments)}finally{T.drop=d0}}}
-{const _ft=findTarget;findTarget=function(){const t=_ft.apply(this,arguments);if(t&&t.k==='o'&&t.o.ore&&t.lab===OBJT[t.o.t].lab)t.lab=ORE79[t.o.ore].n+' 캐기';return t}}
-
 /* ---------- ④ 항구마다 일반 자판기 ---------- */
 const PV79={items:[],free:0,pi:0};   /* items: [[아이템 id, 묶음 개수, 가격], …] — 기획자가 정해 주면 채우기 */
 DECO.pvend={g:'pv79',s:1,bx:.5,bz:.4,hp:1e9,n:'일반 자판기'};
@@ -124,7 +61,3 @@ function pv79Html(){const L=pv79List();if(!L.length)return'<div class="row"><div
 $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a="pv79buy"]');if(!b||b.disabled||panel!=='pvend')return;const q=pv79List().find(v=>v.k===b.dataset.k);if(!q)return;const it=ITEMS[q.k];
  if(!bagHas(q.k)){bagFullMsg();return}if(it.one&&invN(q.k)){toast('이미 갖고 있어요')}else if(S.coins<q.pr){toast('동전이 모자라요')}else{S.coins-=q.pr;give(q.k,q.n);sfx(880,.07);sfx(1320,.05,'sine',.03);toast(`${it.n}${q.n>1?' ×'+q.n:''} 샀어요`);hudDirty=true}renderPanel()});
 
-/* ---------- 항구 일반 자판기 물건(88차) · 흰 울타리 문 — 예전 가게 파일(shop84.js)에서 이것만 남겼어요 ---------- */
-ITEMS.kit_gwhite={n:'흰 울타리 문',ic:'lk_gate_white',ty:'kit',b:'gate_white',p:80,d:'흰 울타리에 이어 놓아요. 문 앞에서 눌러서 열고 닫아요.'};
-BUILDS.gate_white={...BUILDS.gate_wood,n:'흰 울타리 문',g:'lk_gate_white',kit:'kit_gwhite',c:{kit_gwhite:1}};
-const basicVendStock=[['axe'],['kit_stash'],['kit_bench'],['kit_gen',1,800],['kit_fwhite'],['kit_gwhite']];PV79.items=basicVendStock;

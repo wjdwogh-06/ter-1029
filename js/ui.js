@@ -89,11 +89,9 @@ const BV={x:0,y:0};function bagView(dt){const el=$('panel'),side=sidePanel()&&mo
 function layoutPanel(){const el=$('panel'),side=sidePanel(),port=VW<=VH;$('toast').style.left=side&&!port?Math.round((VW-clamp(VW*.48,360,540)-12)/2)+'px':'';el.classList.toggle('side',side);$('shade').classList.toggle('hide',!panel||side);
  if(side){if(port){const h=Math.round(clamp(VH*.5,300,560));Object.assign(el.style,{width:(VW-20)+'px',height:h+'px',left:'10px',top:(VH-h-10)+'px',transform:'none'})}
   else{const w=Math.round(clamp(VW*.48,360,540));Object.assign(el.style,{width:w+'px',height:(VH-24)+'px',left:(VW-w-12)+'px',top:'12px',transform:'none'})}}
- else Object.assign(el.style,{width:Math.min(panel==='bench'?720:1060,VW-20)+'px',height:Math.min(panel==='bench'?(port?500:342):640,VH-24)+'px',left:'',top:'',transform:''})}
+ else Object.assign(el.style,{width:Math.min(panel==='bench'?560:1060,VW-20)+'px',height:Math.min(panel==='bench'?(port?500:342):640,VH-24)+'px',left:'',top:'',transform:''})}
 function openPanel(k){panel=k;if(k!=='bag'){inp.fire=inp.act=false;inp.aiming=false;joyEnd()}   /* 31차: 가방은 쏘기·낚시·걷기를 끊지 않아요 */$('panel').classList.remove('hide');layoutPanel();renderPanel()}
 function closePanel(){if(fmap)fmap.style.display='none';panel=null;selItem=null;$('shade').classList.add('hide');$('panel').classList.add('hide');$('panel').classList.remove('side');$('toast').style.left='';$('title').style.zIndex=20;hudDirty=true}
-const nearBench=()=>structs.some(s=>s.t==='bench'&&(!s.in||s.hk===curHK())&&dist(s.x,s.z,P.x,P.z)<7);   /* 44차: 들어와 있는 텐트의 작업대만 */
-const craftRows=(nb,nf)=>RECIPES.map((r,i)=>{const it=ITEMS[r.id],has=it.one&&invN(r.id),ok=canPay(r.c)&&(!r.bench||nb||nf)&&(!r.forge||nf)&&!has;return`<div class="row">${invIcon(r.id)}<div class="tx">${it.n}${r.n>1?' ×'+r.n:''}${r.bench?' <span style="font-size:14px;color:var(--blu)">작업대</span>':r.forge?' <span style="font-size:14px;color:var(--amb)">대장간</span>':''}<small>${it.d}</small><div>${costHtml(r.c)}</div></div><button class="btn" data-a="craft" data-i="${i}" ${ok?'':'disabled'}>${has?'보유 중':'만들기'}</button></div>`}).join('');   /* 제작 목록: 가방의 제작 탭과 작업대 창(15차: 왼쪽 제작 + 오른쪽 업그레이드)이 같이 써요 */
 const buyP=id=>SHOP.free?0:Math.ceil(ITEMS[id].p*1.7*((VEND.pack[id]||1))),sellP=id=>sellPrice(id);   /* 팔기는 어디서든 원래 가격의 20% (core.js ECON) */
 let VENDAT=0;   /* 지금 열어 둔 랜덤 자판기의 항구 번호 */
 /* 배편(11차, 기획자: '배 가까이 가서 누르면 가고 싶은 항구로, 로딩 기간 필요'): 항구마다 통통배 [배 타기] → 항구 고르기 → 거리만큼 3.5~7초 로딩 → 그 항구 통통배 바로 앞에 내려요(ferrySpot, 12차). 지금은 무료(뱃삯은 기획자가 정할 것) */
@@ -107,7 +105,7 @@ function ferryGo(i){const to=PORTS[i],fr=PORTS[FERRY.from];if(!to||FERRY.on)retu
   setTimeout(()=>{f.classList.remove('on');toast('⛴ '+to.n+'에 도착했어요');setTimeout(()=>{f.classList.remove('ferry');FERRY.on=false;busy=false},500)},700)};requestAnimationFrame(step)}
 {const _up=updPlayer;updPlayer=function(dt){if(FERRY.on)return;_up(dt)}}   /* 배 타는 동안은 움직이지 않아요 */
 function renderPanel(){const B=$('pbody');$('pcoin').innerHTML=mode==='play'?`<span style="display:flex;align-items:center;gap:6px;margin-right:14px">${invIcon('coin').replace('<img','<img style="width:36px;height:36px"')}${S.coins}</span>`:'';
- $('ptabs').innerHTML=TABS.some(t=>t[0]===panel)?TABS.map(t=>`<div class="tab ${t[0]===panel?'on':''}" data-tab="${t[0]}">${t[1]}</div>`).join(''):`<div class="tab on">${{bag:`🎒 가방 ${bagList().length}/${BAG_N}`,craft:'🔨 제작',build:'🏠 건설',map:'🗺 지도',shop:'🧺 보급상',vend:'🎰 랜덤 자판기',ferry:'⛴ 배 타기',bench:'🔨 작업대',recycle:'♻️ 재활용 쓰레기통',menu:'⚙ 메뉴',help:'📖 조작법',stash:'📦 보관 상자',lh:'🗼 등대 빠른 이동',dev:'🛠 관리자 모드 · 표시 목록',devitem:'🎁 관리자 모드 · 아이템 꺼내기'}[panel]}</div>`;let h='';
+ $('ptabs').innerHTML=TABS.some(t=>t[0]===panel)?TABS.map(t=>`<div class="tab ${t[0]===panel?'on':''}" data-tab="${t[0]}">${t[1]}</div>`).join(''):`<div class="tab on">${{bag:`🎒 가방 ${bagList().length}/${BAG_N}`,craft:'🔨 제작',build:'🏠 건설',map:'🗺 지도',shop:'🧺 보급상',vend:'🎰 랜덤 자판기',ferry:'⛴ 배 타기',bench:'🏠 집 관리',recycle:'♻️ 재활용 쓰레기통',menu:'⚙ 메뉴',help:'📖 조작법',stash:'📦 보관 상자',lh:'🗼 등대 빠른 이동',dev:'🛠 관리자 모드 · 표시 목록',devitem:'🎁 관리자 모드 · 아이템 꺼내기'}[panel]}</div>`;let h='';
  if(panel==='bag'){const ks=bagList(),eq=curId()==='fist'?null:curId();if(selItem&&!invN(selItem))selItem=null;
   /* 27차(기획자: '가방 들어가면 지도·제작 전부 없애고 인벤 칸만, 총 20칸'): 장비 칸·탭 없이 20칸만. 손에 든 것은 칸에 '장착' 표시 */
   const cell=k=>k?`<div class="slot ${selItem===k?'sel':''}" data-a="sel" data-k="${k}" style="width:auto;height:auto;aspect-ratio:1">${invIcon(k)}${ITEMS[k].one?'':`<b>${S.inv[k]}</b>`}${k===eq?'<span class="eqm">장착</span>':''}</div>`:'<div class="slot" style="width:auto;height:auto;aspect-ratio:1;opacity:.5"></div>';
@@ -116,7 +114,6 @@ function renderPanel(){const B=$('pbody');$('pcoin').innerHTML=mode==='play'?`<s
    (w?`<div style="font-size:12.5px;color:var(--mut);font-weight:700">피해 ${w.dmg}${w.pel?'×'+w.pel:''} · ${w.melee?'근접':'사거리 '+w.range+'m'} · 초당 ${(1/w.cd).toFixed(1)}발${w.ammo?' · '+ITEMS[w.ammo].n:''}</div>`:'')+
    (it.ty==='food'||it.ty==='heal'||it.ty==='fish'?`<button class="btn" data-a="use" data-k="${selItem}" style="width:100%">사용하기</button>`:it.ty==='kit'?`<button class="btn" data-a="equip" data-k="${selItem}" style="width:100%">설치하기</button>`:it.ty==='throw'?`<button class="btn" data-a="equip" data-k="${selItem}" style="width:100%">던지기</button>`:it.ty==='gun'||it.ty==='tool'?(eq===selItem?`<button class="btn g" data-a="uneq" style="width:100%">장착 중 ✔ · 내려놓기</button>`:`<button class="btn" data-a="equip" data-k="${selItem}" style="width:100%">장착하기</button>`):'')+`<button class="btn g" data-a="drop" data-k="${selItem}" style="width:100%;min-height:38px">버리기</button>`+'</div>'}
   else h+=`<div style="color:var(--mut);font-weight:600;font-size:12.5px;line-height:1.6;margin:8px 4px">아이템을 누르면 정보가 나와요. 두 번 누르면 바로 쓰거나 장착해요.</div>`}
- else if(panel==='craft'){const nb=nearBench(),nf=nearForge();h=`<div class="sec">${nb||nf?'작업대 근처예요. 무기와 탄약을 만들 수 있어요':'맨손 제작만 가능해요. 무기와 탄약은 텐트 안 작업대에서 만들어요'}</div>`+craftRows(nb,nf)}
  else if(panel==='bench'){h=''}
  else if(panel==='build'){h='<div class="sec">짓고 싶은 것을 고른 뒤, 놓을 곳을 바라보고 [설치]</div>'+Object.keys(BUILDS).filter(k=>!BUILDS[k].hide).map(k=>{const b=BUILDS[k];const wr=b.indoor?!INT.on:INT.on&&!b.inok;return`<div class="row"><div class="tx">${b.n} <span style="font-size:14px;color:var(--mut)">내구도 ${b.hp}</span>${b.indoor?' <span style="font-size:12px;color:#fff;background:var(--org);border-radius:9px;padding:1px 7px">🏕 텐트 안에서만</span>':b.inok?' <span style="font-size:12px;color:#fff;background:var(--grn);border-radius:9px;padding:1px 7px">🏠 안에도 OK</span>':b.water?' <span style="font-size:12px;color:#fff;background:var(--nav);border-radius:9px;padding:1px 7px">🌊 물 위</span>':''}<small>${b.d}</small><div>${hasKit(k)?`<span style="color:var(--grn,#7bd88f)">키트 ${invN(b.kit)}개 — 재료 없이 설치</span>`:costHtml(b.c)}</div></div><button class="btn" data-a="build" data-k="${k}" ${canBuild(k)&&!wr?'':'disabled'}>${wr?(b.indoor?'텐트 안에서':'밖에서'):hasKit(k)?'설치':'짓기'}</button></div>`}).join('')+`<div class="row"><div class="tx">철거 모드<small>내가 지은 것을 치우고 재료 절반을 돌려받아요</small></div><button class="btn r" data-a="build" data-k="demo">철거</button></div>`}
  else if(panel==='map'){h=`<div class="cols"><canvas id="bigmap" width="640" height="640" style="width:${Math.min(420,VH-110)}px;height:${Math.min(420,VH-110)}px;border-radius:14px;border:2px solid var(--bd);flex:none"></canvas><div class="grow" style="font-size:13.5px;line-height:1.9;font-weight:600"><div class="sec">지도 표시</div>${DEV.on?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn ${DEV.mapMark?'g':''}" data-a="mmode" data-k="0" style="width:auto;min-height:38px;padding:8px 10px;font-size:13px">누르면 순간이동</button><button class="btn ${DEV.mapMark?'':'g'}" data-a="mmode" data-k="1" style="width:auto;min-height:38px;padding:8px 10px;font-size:13px">누르면 표시 찍기</button><button class="btn g" data-a="mtype" style="width:auto;min-height:38px;padding:8px 10px;font-size:13px">종류: ${MTYPE[DEV.type][0]} ${MTYPE[DEV.type][1]}</button><button class="btn g" data-a="mlist" style="width:auto;min-height:38px;padding:8px 10px;font-size:13px">목록 (${DEV.marks.length})</button></div>`:''}⬜ 흰 화살표 — 나<br><span style="color:var(--blu)">■</span> 초승달 항구마을 (보급상)<br><span style="color:var(--amb)">●</span> 내 기지<br><span style="color:var(--pur)">●</span> 떨어뜨린 가방<br><span style="color:#4fc3ff">■</span> 항구 (큰 네모 = 항구마을)<br><span style="color:#ffb547">■</span> 보급 지점 (보급 상자, 3일마다 다시 채워짐)<br><span style="color:#ffe27a">●</span> 바다 등대 (불 켜면 빠른 이동)<br><span style="color:var(--red)">●</span> 가까운 적<div class="sec">초승달 본섬과 동북섬, 바깥 섬 7개, 그리고 바다 위 등대 8개</div></div></div>`}
@@ -149,7 +146,6 @@ const devGrid=()=>{const q=DEV.q.trim().toLowerCase(),ks=Object.keys(ITEMS).filt
 let devArm=false;$('pbody').addEventListener('input',e=>{if(e.target.id==='devQ'){DEV.q=e.target.value;$('devGrid').innerHTML=devGrid()}});$('pbody').addEventListener('input',e=>{const i=e.target.dataset.memo;if(i!==undefined&&DEV.marks[+i]){DEV.marks[+i].memo=e.target.value.slice(0,80);devSave();const o=$('devOut');if(o)o.value=markText()}});$('pbody').addEventListener('click',e=>{if(e.target.id==='bigmap'&&DEV.on&&mode==='play'){const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*WS,z=(e.clientY-r.top)/r.height*WS;if(DEV.mapMark){addMark(x,z);renderPanel()}else devTp(x,z)}});
 $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,k=b.dataset.k;
  if(a==='sel'&&ITEMS[k].ty==='kit'){primary(k);return}if(a==='sel'){if(selItem===k&&performance.now()-selT<450)primary(k);selItem=k;selT=performance.now()}else if(a==='use')useItem(k);else if(a==='equip')primary(k);else if(a==='uneq'){S.quick[S.sel]=null;sfx(500,.05);toast('맨손이 됐어요')}else if(a==='put'||a==='get'){const n=a==='put'?invN(k):(S.stash[k]||0);if(n>0){if(a==='put'){take(k,n);S.stash[k]=(S.stash[k]||0)+n}else{delete S.stash[k];give(k,n)}sfx(600,.05)}}else if(a==='q'){const i=+b.dataset.i,j=S.quick.indexOf(k);if(j>=0)S.quick[j]=S.quick[i];S.quick[i]=k;if(WEAP[k])S.sel=i;sfx(600,.05)}
- else if(a==='craft'){const r=RECIPES[+b.dataset.i];if(canPay(r.c)){pay(r.c);give(r.id,r.n);const sk='c_'+r.id;if(S.st[sk]!==undefined)S.st[sk]++;jingle([523,784]);toast(`${ITEMS[r.id].n}${r.n>1?' ×'+r.n:''} 완성!`)}}
  else if(a==='build'){closePanel();if(INT.on&&k!=='demo'&&!BUILDS[k].indoor&&!BUILDS[k].inok){toast('밖에 나가서 지어요');return}if(!INT.on&&k!=='demo'&&BUILDS[k].indoor){toast(jo(BUILDS[k].n,'은','는')+' 텐트 안에서 지어요');return}setBuild(k);toast(k==='demo'?'철거할 건물 가까이에서 [철거]':'놓을 곳을 바라보고 [설치]');return}
  else if(a==='buy'){const p=buyP(k);if(S.coins>=p){S.coins-=p;give(k,(VEND.pack[k]||1));sfx(880,.07)}}
  else if(a==='vbuy'){if(!vendItems(VENDAT).includes(k)){toast('자판기 물건이 바뀌었어요');renderPanel();return}const it=ITEMS[k],n=VEND.pack[k]||1,pr=VEND.free?0:it.p*n;
@@ -164,7 +160,7 @@ $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  else if(a==='mgo'){const m=DEV.marks[+b.dataset.i];devTp(m.x,m.z);return}else if(a==='mdel'){DEV.marks.splice(+b.dataset.i,1);devSave();syncMarks()}else if(a==='mcopy'){const t=$('devOut');t.focus();t.select();try{navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy'))}catch(_){try{document.execCommand('copy')}catch(__){}}toast('복사했어요. 채팅에 붙여넣어 주세요');return}
  else if(a==='mclear'){if(!devArm){devArm=true}else{devArm=false;DEV.marks=[];devSave();syncMarks()}}
  else if(a==='ferry'){ferryGo(+b.dataset.i);return}
- else if(a==='upput'){upPut(k,+b.dataset.n)}else if(a==='upgo'){upGo();return}
+ else if(a==='upgo'){upGo();return}
  else if(a==='lhgo'){const l=POI.lh[+b.dataset.i];closePanel();fadeDo('등대로 이동 중…',()=>{P.x=l.x;P.z=l.z+4.6;P.auto=null});return}
  else if(a==='save'){save();toast('저장했어요')}else if(a==='snd'){opt.snd=!opt.snd;syncVolume();storePreferences();sfx(600)}else if(a==='gfx'){opt.gfx=[2,0,1][opt.gfx];storePreferences();resize()}
  else if(a==='stuck'){P.x=S.home.x;P.z=S.home.z;unstuck();closePanel();toast('기지로 돌아왔어요');return}else if(a==='help')panel='help';else if(a==='title'){save();closePanel();toTitle();return}
@@ -204,11 +200,6 @@ const cvUp=e=>{joyEnd(e);if(e.pointerId===RJ.id){rjUp(e);return}if(touchHook(e.t
  actCancel()};cv.addEventListener('pointerup',cvUp);cv.addEventListener('pointercancel',cvUp);
 function holdAim(){const now=performance.now();for(const id in taps){const tp=taps[id];if(tp.right&&aimP.id===null&&!bmode&&tp.mv<=12&&now-tp.t>320){aimP.id=+id;aimAt({clientX:tp.lx||tp.x,clientY:tp.ly||tp.y})}}}
 const _ray=new THREE.Raycaster();function groundAt(cx,cy){_ray.setFromCamera({x:cx/innerWidth*2-1,y:-(cy/innerHeight)*2+1},cam);const o=_ray.ray.origin,d=_ray.ray.direction;
- if(INT.on&&INT.kind==='cave'){
-   if(d.y>=0)return null;
-   const t=(INT.y-o.y)/d.y,x=o.x+d.x*t,z=o.z+d.z*t;
-   return t>=0&&mineFloorAt(x-INT.x-MINE.ox,z-INT.z-MINE.oz)?[x,z]:null;
- }
  for(let t=4;t<140;t+=.4){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(x<0||z<0||x>WS||z>WS)continue;if(y<=Math.max(0,groundY(x,z))){let a=t-.4,b=t;for(let i=0;i<7;i++){const m=(a+b)/2,mx=o.x+d.x*m,mz=o.z+d.z*m;if(o.y+d.y*m<=Math.max(0,groundY(mx,mz)))b=m;else a=m}return[o.x+d.x*b,o.z+d.z*b]}}return null}   /* 33차: 마지막 칸은 반씩 나눠 정확하게(누른 곳 설치) */
 /* 버튼 하나(기획자 요청: 가방 + 상호작용 버튼만): 설치 모드면 설치, 가까운 대상(베기·열기·거래·들어가기…)이 있으면 상호작용,
    아니면(또는 적이 가까우면) 손에 든 것 쓰기(공격·던지기·감기). 누른 채 끌면 그쪽으로 조준 */
@@ -297,7 +288,7 @@ function bagSack(items,hold,ahead){if(typeof addDrop!=='function')return;const d
 {const _g=give;give=function(id,n){if(id!=='coin'&&n>0&&mode==='play'&&P&&P.a&&!P.dead&&!INT.on&&!bagHas(id)){bagSack({[id]:n},0,0);bagFullMsg();return}_g(id,n)}}
 /* 꽉 찼을 때 막는 버튼들(창 클릭보다 먼저 봐요) */
 $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,k=b.dataset.k;let id=null;
- if(a==='buy'||a==='vbuy'||a==='get')id=k;else if(a==='craft'){const r=RECIPES[+b.dataset.i];id=r&&r.id}
+ if(a==='get')id=k;
  if(id&&!bagHas(id)){bagFullMsg();e.stopPropagation()}},true);
 /* 버리기 */
 $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a="drop"]');if(!b)return;const k=b.dataset.k,n=invN(k);if(!n)return;
@@ -314,60 +305,7 @@ function nrgInit(){if(NRGUI.c)return;const st=$('st');if(!st)return;for(const id
  st.classList.add('nrg1');if(box.firstElementChild&&box.firstElementChild!==w)box.firstElementChild.style.display='none';
  document.head.appendChild(css);NRGUI.c=[...w.querySelectorAll('.nc b')];NRGUI.w=w}
 {const _h=hud;hud=function(){_h();nrgInit();if(!NRGUI.c)return;const v=P.dead?0:clamp(S.hp,0,100)/10;NRGUI.c.forEach((b,i)=>{const f=Math.round(clamp(v-i,0,1)*100)+'%';if(b.style.width!==f)b.style.width=f});NRGUI.w.classList.toggle('low',v<=2.001&&v>0)}}
-/* ===== 28차(기획자: '제작칸 총 6칸, 마크 제작법처럼 3×2'): 작업대 창의 제작 =====
-   가방에서 재료를 눌러 고르고 제작 칸을 누르면 1개씩 놓여요(같은 칸을 또 누르면 더 쌓여요, 아무것도 안 고르고 누르면 그 칸은 가방으로).
-   칸의 모양이 제작법(RECIPES[].pat, core.js CRAFT_PAT)과 맞으면 결과 칸에 떠요 → [만들기](칸마다 1개씩 씀)·[전부].
-   제작법 목록의 [놓기]는 가방 재료로 칸을 모양대로 채워요. 창을 닫으면 칸에 남은 재료는 가방으로 돌아가요(S.cg — 저장된 채 꺼져도 다시 켤 때 돌려줘요). */
-const CG={sel:null,boot:0};
-const cgGrid=()=>{if(!Array.isArray(S.cg)||S.cg.length!==6)S.cg=[null,null,null,null,null,null];return S.cg};
-const cgPatCells=p=>p.map(row=>[...row].map(ch=>CRAFT_KEY[ch]||null));
-function cgNorm(ids){let r0=9,r1=-1,c0=9,c1=-1;for(let r=0;r<2;r++)for(let c=0;c<3;c++)if(ids[r*3+c]){r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c)}
- if(r1<0)return null;const o=[];for(let r=r0;r<=r1;r++){const row=[];for(let c=c0;c<=c1;c++)row.push(ids[r*3+c]||null);o.push(row)}return o}
-function cgMatch(){const n=cgNorm(cgGrid().map(s=>s&&s.id));if(!n)return null;for(const r of RECIPES){if(!r.pat)continue;const q=cgPatCells(r.pat);if(q.length!==n.length||q[0].length!==n[0].length)continue;
-  const eq=m=>q.every((row,i)=>row.every((v,j)=>v===n[i][m?row.length-1-j:j]));if(eq(0)||eq(1))return r}return null}
-function cgReturn(){const g=cgGrid();for(let i=0;i<6;i++){const c=g[i];if(c&&c.n>0)S.inv[c.id]=(S.inv[c.id]||0)+c.n;g[i]=null}hudDirty=true}
-function cgPut(i){const g=cgGrid(),c=g[i],k=CG.sel;
- if(k&&invN(k)>0){if(c&&c.id!==k){S.inv[c.id]=(S.inv[c.id]||0)+c.n;g[i]=null}take(k,1);g[i]=g[i]&&g[i].id===k?{id:k,n:g[i].n+1}:{id:k,n:1};if(!invN(k))CG.sel=null;sfx(620,.04)}
- else if(c){S.inv[c.id]=(S.inv[c.id]||0)+c.n;g[i]=null;sfx(480,.04)}hudDirty=true}
-const cgBenchOK=()=>panel==='bench'||nearBench();
-function cgMake(times){const r=cgMatch();if(!r)return;const it=ITEMS[r.id];if(r.bench&&!cgBenchOK()){toast('작업대에서 만들 수 있어요');return}let k=0;
- while(k<times){if(it.one&&invN(r.id)){if(!k)toast(`${jo(it.n,'은','는')} 이미 가지고 있어요`);break}if(!bagHas(r.id)){bagFullMsg();break}if(cgMatch()!==r)break;
-  const g=cgGrid();for(let i=0;i<6;i++)if(g[i]){g[i].n--;if(g[i].n<=0)g[i]=null}give(r.id,r.n);const sk='c_'+r.id;if(S.st[sk]!==undefined)S.st[sk]++;k++}
- if(k){jingle([523,784]);toast(`${it.n}${r.n*k>1?' ×'+r.n*k:''} 완성!`)}hudDirty=true}
-function cgFill(ri){const r=RECIPES[ri];if(!r||!r.pat)return;cgReturn();if(!canPay(r.c)){toast('재료가 모자라요');return}const q=cgPatCells(r.pat),g=cgGrid();
- q.forEach((row,rr)=>row.forEach((id,cc)=>{if(id){take(id,1);g[rr*3+cc]={id,n:1}}}));CG.sel=null;sfx(660,.05)}
-function cgHtml(benchOK){const g=cgGrid(),r=cgMatch(),it=r&&ITEMS[r.id],lock=!!(r&&r.bench&&!benchOK),own=!!(r&&it.one&&invN(r.id)),can=!!r&&!lock&&!own,
-  max=can?(it.one?1:Math.min(...g.filter(Boolean).map(c=>c.n))):0,bs='min-height:36px;padding:6px 12px;font-size:13px';
- const cell=(c,i)=>`<div class="slot" data-a="cgs" data-i="${i}" style="width:58px;height:58px;${CG.sel&&!c?'border-color:var(--grn);':''}">${c?invIcon(c.id)+(c.n>1?`<b>${c.n}</b>`:''):''}</div>`;
- let h=`<div class="sec" style="margin-top:0">🔨 제작 칸 3×2 — 재료를 모양대로 놓아요</div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-  <div class="grid" style="grid-template-columns:repeat(3,58px);gap:6px">${g.map(cell).join('')}</div><div style="font-size:24px;color:var(--mut);font-weight:900">➜</div>
-  <div class="slot" style="width:66px;height:66px;${can?'border-color:var(--grn);background:#F2FFE9':''}">${r?invIcon(r.id)+(r.n>1?`<b>${r.n}</b>`:''):''}</div>
-  <div style="display:flex;flex-direction:column;gap:5px;min-width:150px;flex:1"><div style="font-weight:900;font-size:14px">${r?it.n+(r.n>1?' ×'+r.n:''):'모양이 맞으면 여기에 떠요'}</div>${r?`<small style="color:var(--mut);font-weight:700;font-size:12px">${lock?'작업대에서 만들 수 있어요':own?'이미 가지고 있어요':`칸마다 1개씩 써요 · ${max}번 만들 수 있어요`}</small>`:''}
-  <div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn" data-a="cgmake" data-n="1" ${can?'':'disabled'} style="${bs}">만들기</button><button class="btn g" data-a="cgmake" data-n="999" ${can&&max>1?'':'disabled'} style="${bs}">전부</button><button class="btn g" data-a="cgclr" ${g.some(Boolean)?'':'disabled'} style="${bs}">비우기</button></div></div></div>`;
- const ks=bagList();h+=`<div class="sec">가방 — ${CG.sel?`${ITEMS[CG.sel].n} 골랐어요 · 칸을 누르면 1개씩 놓여요`:'재료를 눌러 골라요'}</div><div class="grid" style="grid-template-columns:repeat(auto-fill,50px);gap:5px">${ks.map(k=>`<div class="slot ${CG.sel===k?'sel':''}" data-a="cgpick" data-k="${k}" style="width:50px;height:50px">${invIcon(k)}<b style="font-size:11px">${S.inv[k]}</b></div>`).join('')}</div>`;
- h+=`<div class="sec">제작법 — [놓기]를 누르면 가방 재료로 칸을 채워요</div>`+RECIPES.map((rc,i)=>{if(!rc.pat)return'';const q=cgPatCells(rc.pat),ri=ITEMS[rc.id],lk=rc.bench&&!benchOK,ok=!lk&&canPay(rc.c)&&!(ri.one&&invN(rc.id));
-  const mini=`<div style="display:grid;grid-template-columns:repeat(3,24px);gap:2px;flex:none">${[0,1].map(a=>[0,1,2].map(b=>{const m=q[a]&&q[a][b];return`<div style="width:24px;height:24px;border-radius:6px;background:var(--pn2);border:1.5px solid var(--pn3);display:flex;align-items:center;justify-content:center">${m?`<img src="${ICON[m]}" style="width:21px;height:21px">`:''}</div>`}).join('')).join('')}</div>`;
-  return`<div class="row" style="gap:8px">${mini}<div style="font-size:16px;color:var(--mut);flex:none">➜</div>${invIcon(rc.id)}<div class="tx">${ri.n}${rc.n>1?' ×'+rc.n:''}${lk?' <span style="font-size:12px;color:var(--blu)">작업대</span>':''}<small>${costHtml(rc.c)}</small></div><button class="btn g" data-a="cgfill" data-i="${i}" ${ok?'':'disabled'} style="min-height:34px;padding:6px 10px;font-size:13px;flex:none">놓기</button></div>`}).join('');
- return h}
-function benchCraftView(benchOK){
- const grid=cgGrid(),recipe=cgMatch(),item=recipe&&ITEMS[recipe.id];
- const locked=recipe&&(!benchOK||crLock(recipe)),owned=item&&item.one&&invN(recipe.id);
- const ready=recipe&&!locked&&!owned,max=ready?(item.one?1:crMax(recipe)):0;
- const status=locked?(crLock(recipe)?'고급 작업대 필요':'작업대 필요'):owned?'이미 보유 중':recipe?item.n+(recipe.n>1?' ×'+recipe.n:''):'재료를 놓으세요';
- const inputs=grid.map((c,i)=>`<div class="slot" data-a="cgs" data-i="${i}">${c?invIcon(c.id):''}</div>`).join('');
- const bag=bagList().map(k=>`<div class="slot ${CG.sel===k?'sel':''}" data-a="cgpick" data-k="${k}">${invIcon(k)}<b>${invN(k)}</b></div>`).join('');
- return `<section class="bench-craft"><div class="sec">${CG.adv?'고급 제작':'제작'} · 한 칸에 1개</div>
-  <div class="bench-mix"><div class="bench-inputs">${inputs}</div><span aria-hidden="true">→</span>
-  <div class="bench-result"><div class="slot">${recipe?invIcon(recipe.id):''}</div><small>${status}</small></div></div>
-  <div class="bench-actions"><button class="btn" data-a="cgmake" data-n="1" ${ready?'':'disabled'}>만들기</button><button class="btn g" data-a="cgmake" data-n="999" ${max>1?'':'disabled'}>전부 만들기</button><button class="btn g" data-a="cgclr" ${grid.some(Boolean)?'':'disabled'}>비우기</button></div>
-  <div class="sec">가방 · ${CG.sel?ITEMS[CG.sel].n:'재료 선택'}</div><div class="bench-bag">${bag}</div></section>`;
-}
-{const _rp=renderPanel;renderPanel=function(){_rp();if(panel==='bench')$('pbody').innerHTML=`<div class="cols bench"><div class="grow">${benchCraftView(true)}</div><div class="upw">${upCard()}</div></div>`;else if(panel==='craft')$('pbody').innerHTML=benchCraftView(nearBench())}}
-$('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(!/^cg/.test(a))return;
- if(a==='cgpick'){const k=b.dataset.k;CG.sel=CG.sel===k?null:k;sfx(700,.03)}else if(a==='cgs')cgPut(+b.dataset.i);else if(a==='cgmake')cgMake(+b.dataset.n);else if(a==='cgclr'){cgReturn();sfx(480,.05)}else if(a==='cgfill')cgFill(+b.dataset.i);renderPanel()});
-{const _c=closePanel;closePanel=function(){if(panel==='bench'||panel==='craft')cgReturn();CG.sel=null;_c()}}
-{const _o=openPanel;openPanel=function(k){if((panel==='bench'||panel==='craft')&&k!==panel)cgReturn();if(k!==panel)CG.sel=null;_o(k)}}
-{const _h=hud;hud=function(){if(!CG.boot&&mode==='play'&&S){CG.boot=1;if(Array.isArray(S.cg)&&S.cg.some(Boolean))cgReturn()}_h()}}
+{const _rp=renderPanel;renderPanel=function(){_rp();if(panel==='bench')$('pbody').innerHTML=upCard()}}   /* 집 관리 창 */
 /* ===== 30차(기획자, 11-19) =====
    ① 재화(동전)는 가방을 열었을 때만(가방 창 위 #pcoin). 오른쪽 위 동전 알약은 없앴어요.
    ② 탄알 수: 평소에는 없고, 탄을 쓰는 무기(총·석궁)를 들면 지도 아래에 숫자만(그림 없이).
@@ -821,10 +759,5 @@ $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a="fsell
 {const _df=drawFx;drawFx=function(dt){_df(dt);if(mode!=='play'||INT.on)return;const c=fctx,k=Math.max(.8,UIS*1.25);for(const q of FBUY.L){if(!q.a||dist(P.x,P.z,q.s.x,q.s.z)>14)continue;const p=scr(q.s.x,groundY(q.s.x,q.s.z)+3.0,q.s.z);uiPill(c,'🐟 생선 상인',p[0],p[1],12.5*k,UIC.grn,'#fff')}}}
 /* 59차(규칙): 섬으로 만든 테두리 블록을 한 번 지워요(기획자 11-22: '다 만들었으면 블럭은 없애야 해').
    59차 섬들(core.js NEWISLES)의 그린 선 3m 안 블록만 지우고 다른 블록은 그대로(거북섬 블록은 57차 tidy.js가 지워요). 이 폰에서 한 번만('frontisle_blocks_isl'='59'), ↩로 한 번 되돌릴 수 있어요. */
-function crvIsleClean(){let v='';try{v=localStorage.getItem('frontisle_blocks_isl')||''}catch(e){}if(v==='59'||!CRV.map.size)return 0;const L=NEWISLES.map(N=>N.pg),st={ops:[]};
- for(const [key,c] of CRV.map){const p=key.split(',').map(Number);if(L.some(pg=>pgSD(pg,p[0]+.5,p[1]+.5)<3))st.ops.push({key,prev:c,c:null})}
- for(const o of st.ops)CRV.map.delete(o.key);const n=st.ops.length;
- try{localStorage.setItem('frontisle_blocks_isl','59')}catch(e){}if(n){CRV.undo.push(st);crvRebuild();creSave();toast('🧱 새 섬들을 그릴 때 쓴 블록 '+n+'개를 지웠어요 (크리에이티브 ↩로 되돌릴 수 있어요)')}return n}
-{const _ci=creInit;creInit=function(){const was=CRV.inited;_ci();if(!was)crvIsleClean()}}
 boot();
 window.__g={PORTS,DEV,ISL,POI,VIL,OUT,hAt,devTp,addMark,get S(){return S},P,inp,get structs(){return structs},get target(){return target},walk,give,get mode(){return mode},objs};

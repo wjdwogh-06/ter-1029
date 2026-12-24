@@ -9,37 +9,6 @@
       전기가 필요한 것(가로등 4·랜턴 가로등 3·82차 전기 장식): 구역 안(또는 그 집 안)에서 전력이 남는 만큼 놓은 순서대로 켜져요.
    숫자는 임시(PW82·GEM82). 멀티 서버는 전기·업그레이드 키트를 아직 몰라요(서버 마무리 때). */
 
-/* ---------- ① 보석 ---------- */
-const GEM82={p:.01,ids:['gem_ruby','gem_sapphire','gem_emerald','gem_amethyst','gem_diamond']};
-Object.assign(ITEMS,{
- gem_ruby:{n:'루비',ic:'gm82_ruby',ty:'res',p:3000,rare:1,nov:1,d:'붉게 빛나는 보석. 광물을 캘 때 아주 드물게(1%) 나와요 (가격 임시)'},
- gem_sapphire:{n:'사파이어',ic:'gm82_sapphire',ty:'res',p:3000,rare:1,nov:1,d:'바다처럼 파란 보석. 광물을 캘 때 아주 드물게(1%) 나와요 (가격 임시)'},
- gem_emerald:{n:'에메랄드',ic:'gm82_emerald',ty:'res',p:3000,rare:1,nov:1,d:'숲처럼 초록빛 보석. 광물을 캘 때 아주 드물게(1%) 나와요 (가격 임시)'},
- gem_amethyst:{n:'자수정',ic:'gm82_amethyst',ty:'res',p:2000,rare:1,nov:1,d:'보랏빛 수정 덩어리. 광물을 캘 때 아주 드물게(1%) 나와요 (가격 임시)'},
- gem_diamond:{n:'다이아몬드',ic:'gm82_diamond',ty:'res',p:6000,rare:1,nov:1,d:'가장 단단하고 반짝이는 보석. 광물을 캘 때 아주 드물게(1%) 나와요 (가격 임시)'}});
-function gem82Drop(o){const id=GEM82.ids[(Math.random()*GEM82.ids.length)|0],it=ITEMS[id];give(id,1);GEM82.last=id;
- const y=(o.cave?(o.y||INT.y):groundY(o.x,o.z))+2.4;ftext(o.x,y,o.z,'💎 '+it.n+'!','#ff9ee6');toast(`💎 ${jo(it.n,'을','를')} 찾았어요! (광물 1% 행운)`);jingle([784,988,1319,1568]);if(typeof buzz==='function')buzz(40);hudDirty=true}
-{const _ia=interact;interact=function(){const t=target,o=t&&t.k==='o'?t.o:null,was=o?o.re:0,r=_ia.apply(this,arguments);try{if(o&&o.ore&&o.re>0&&!(was>0)&&Math.random()<GEM82.p)gem82Drop(o)}catch(e){console.error(e)}return r}}
-
-/* ---------- ② 1차 재료 삭제 ---------- */
-const GONE82={powder:'화약',scrap:'고철',pcb:'회로기판',splate:'철판',bulb:'전구',plank:'나무판',aabatt:'건전지',tarp:'방수포',mparts:'금속부품',plastic:'플라스틱',cement:'시멘트',wbottle:'물병',ebottle:'빈병'};
-const SUB82={scrap:['stone',1],powder:['coal',1],pcb:['copper',1],splate:['ore_iron',2],bulb:['copper',1],plank:['wood',1],aabatt:['copper',1],tarp:['wood',2],mparts:['ore_iron',1],plastic:['stone',1],cement:['stone',2],wbottle:null,ebottle:null};
-function sub82(c){if(!c)return c;const o={};for(const k in c){const s=SUB82[k];if(s===undefined){o[k]=(o[k]||0)+c[k];continue}if(s)o[s[0]]=(o[s[0]]||0)+c[k]*s[1]}if(!Object.keys(o).length)o.wood=2;return o}
-for(const k in GONE82)delete ITEMS[k];Object.assign(REMOVED.n,GONE82);
-for(const t in BUILDS){const b=BUILDS[t];if(b.c&&Object.keys(b.c).some(k=>k in GONE82))b.c=sub82(b.c);if(b.upg&&b.upg.c&&Object.keys(b.upg.c).some(k=>k in GONE82))b.upg.c=sub82(b.upg.c)}
-for(const t in REMOVED.c){if(Object.keys(REMOVED.c[t]).some(k=>k in GONE82))REMOVED.c[t]=sub82(REMOVED.c[t])}
-if(typeof SHOP!=='undefined'&&SHOP.sell)SHOP.sell=SHOP.sell.filter(k=>ITEMS[k]);
-{const L=LOOT.map(([id,a,b])=>{if(ITEMS[id])return[id,a,b];const q=SUB82[id];return q&&ITEMS[q[0]]?[q[0],a,b]:null}).filter(Boolean);LOOT.length=0;LOOT.push(...L)}   /* 보급 상자 무작위 표: 화약 → 석탄 */
-/* 제작법: 사라진 재료는 바꾸고, 사라진 것을 만드는 제작법은 빼요. 총 = 개머리판 · 총 키트 · 포신(금속부품 줄 없음) */
-{const FIX={kit_fgarden:{wood:2,stone:1},kit_fwhite:{wood:1,stone:2},kit_fconc:{stone:6},kit_gconc:{stone:8},grenade:{stone:2,coal:2},turret_auto:{kit_turret:1,copper:1,rifle:1,ore_iron:1,ore_ti:1}};
- const L=RECIPES.slice();RECIPES.length=0;
- for(const r of L){if(!ITEMS[r.id])continue;if(r.pat){r.pat=r.pat.filter(row=>!row.every(k=>!k||k in GONE82)).map(row=>row.map(k=>k in GONE82?null:k));const c={};for(const row of r.pat)for(const k of row)if(k)c[k]=(c[k]||0)+1;r.c=c}
-  else r.c=FIX[r.id]||sub82(r.c);if(Object.keys(r.c).some(k=>!ITEMS[k]))continue;RECIPES.push(r)}
- const seen={};for(const r of RECIPES){if(r.pat)continue;const k=crKey(r.c);if(seen[k])console.error('82차 제작법 재료가 같아요:',seen[k],r.id);seen[k]=r.id}}
-/* 보급 상자: 사라진 고철·화약 대신 광석이 조금 */
-{const _lg=lootGen;lootGen=function(s){const g=_lg.apply(this,arguments),d=sdef(s);if(d&&d.loot>=1&&d.loot<=4){const add=(k,n)=>{if(ITEMS[k])g[k]=(g[k]||0)+n};
-  if(Math.random()<.55)add('coal',2+(Math.random()*3|0));if(Math.random()<.45)add('ore_iron',1+(Math.random()*3|0));if(Math.random()<.3)add('copper',1+(Math.random()*2|0))}return g}}
-
 /* ---------- ③ 보따리 · 직접 줍기 ---------- */
 const BND82={reach:1.25};
 function bnd82Near(){let best=null,bd=BND82.reach;for(const d of drops){const g=dist(d.x,d.z,P.x,P.z);if(g<bd){bd=g;best=d}}return best}
@@ -79,8 +48,8 @@ function pw82Apply(){const dk=dark()>.3;for(const s of structs){const d=sdef(s);
 
 /* ---------- ④ 업그레이드 키트 ---------- */
 Object.assign(ITEMS,{
- kit_floor2:{n:'2층 증축 키트',ic:'h82_kit_floor2',ty:'res',p:8000,d:'집 안 작업대에 넣고 업그레이드하면 2층 집이 돼요. 안이 더 넓어지고 바깥 구역도 넓어져요 (가격 임시)'},
- kit_wiring:{n:'전기 배선 키트',ic:'h82_kit_wiring',ty:'res',p:4000,d:'집 안 작업대에 넣고 업그레이드하면 집 구역 안 발전기의 전기를 받아 가로등·전기 장식을 켤 수 있어요 (가격 임시)'},
+ kit_floor2:{n:'2층 증축 키트',ic:'h82_kit_floor2',ty:'res',p:8000,d:'집 관리에서 쓰면 2층 집이 돼요. 안이 더 넓어지고 바깥 구역도 넓어져요 (가격 임시)'},
+ kit_wiring:{n:'전기 배선 키트',ic:'h82_kit_wiring',ty:'res',p:4000,d:'집 관리에서 쓰면 집 구역 안 발전기의 전기를 받아 가로등·전기 장식을 켤 수 있어요 (가격 임시)'},
  kit_power:{n:'전력 증설 키트',ic:'h82_kit_power',ty:'res',p:6000,d:'전기 배선한 집에 넣으면 받을 수 있는 전력이 30 → 최대 100. 작업대 기름 칸에 기름을 넣어 둬야 해요(1통 = 4시간) (가격 임시)'}});
 BUILDS.phouse2={n:'2층 집',g:'phouse2',s:.88,bx:2.64,bz:2.82,hp:900,c:{wood:120},kit:'kit_tent',home:1,fixR:1,foot:[2.55,2.29],tilt:.1,room:'house2',hide:1,d:'2층으로 증축한 통나무 집. 안이 더 넓고 바깥 구역도 넓어요'};   /* 84차(기획자: '집 크기가 좀 크다, 살짝만 줄이면'): 모델 0.88배(약 5.3×5.6m), 부딪힘·깔개도 같이 줄임. 83차(기획자: '외부는 집이 엄청 이상해'): 집보다 넓은 약 6×6.4m 2층 통나무 집(앞 발코니·현관), 모델은 미터 그대로(s 1) */
 /* 83차 2층 집 모양 치수: 몸채 반폭 W·반깊이 D·가운데 z ZC, 기단 Y0, 통나무 반지름 LR·간격 LS, 1층 N1·2층 N2 줄, 층 사이 띠 BAND, 앞 현관 끝 PZ */
@@ -121,8 +90,7 @@ function h83Why(s){const q=h83Box(s),c=Math.cos(q.r),sn=Math.sin(q.r);let lo=9,h
   if(zoneOverlap(q,{x:o.x,z:o.z,r:o.r||0,hw:Math.max(.05,(d.bx||.1)-.02),b:Math.max(.05,(d.bz||.1)-.02),f:Math.max(.05,(d.bz||.1)-.02)}))return`2층 집이 넓어질 자리에 ${jo(d.n||'다른 구조물','이','가')} 있어요. 먼저 치워요`}
  return null}
 function h83Clear(s){const q=h83Box(s),c=Math.cos(q.r),sn=Math.sin(q.r),inB=(X,Z,m)=>{const dx=X-q.x,dz=Z-q.z,lx=dx*c-dz*sn,lz=dx*sn+dz*c;return Math.abs(lx)<q.hw+m&&lz>-q.b-m&&lz<q.f+m};let n=0;
- const N=Math.ceil(5/CELL)+1,cx=(q.x/CELL)|0,cz=(q.z/CELL)|0;for(let j=-N;j<=N;j++)for(let i=-N;i<=N;i++){const k=(cz+j)*CN+cx+i,o=objs.get(k);if(!o||o.re>=1e8)continue;if(!inB(o.x,o.z,(OBJT[o.t].r||.5)*.6)){continue}o.re=1e9;o.hp=0;depSet.add(k);try{refreshObj(o)}catch(e){}n++}
- if(typeof PL!=='undefined'&&PL.list)for(const p of PL.list){if(plGone(p)||!inB(p.x,p.z,.3))continue;S.pgone=S.pgone||{};S.pgone[p.i]=PL.RE;plnCol(p);PL.tU=0;n++}return n}
+ const N=Math.ceil(5/CELL)+1,cx=(q.x/CELL)|0,cz=(q.z/CELL)|0;for(let j=-N;j<=N;j++)for(let i=-N;i<=N;i++){const k=(cz+j)*CN+cx+i,o=objs.get(k);if(!o||o.re>=1e8)continue;if(!inB(o.x,o.z,(OBJT[o.t].r||.5)*.6)){continue}o.re=1e9;o.hp=0;depSet.add(k);try{refreshObj(o)}catch(e){}n++}return n}
 /* 예전(82차) 2층 집도 넓어진 자리의 나무·바위가 안 보이게 */
 {const _as=addStruct;addStruct=function(s){const r=_as.apply(this,arguments);try{if(r&&r.t==='phouse2'&&r.own)h83Clear(r)}catch(e){console.error('83차 2층 집 자리',e)}return r}}
 function h82Floor2(s){closePanel();joyEnd();P.auto=null;HUP.on=true;busy=true;const T=3800,f=$('respawn'),bar=$('rsBar'),st=$('rsSt');

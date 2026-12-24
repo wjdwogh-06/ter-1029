@@ -90,21 +90,15 @@ const FISHD={};FISH.forEach(f=>FISHD[f.id]=f);
 /* 떼 자리 맞추기(부팅 때 한 번, 지형·부두·배만 보고 정해서 누구에게나 같아요):
    떼가 도는 원 + 물고기 반 길이까지 물 깊이 FS_MIN 이상(물가 거품·모래·땅에 안 걸치게), 부두·배 밑 아님, 다른 떼와 안 겹침, 물가 땅에서 던질 수 있음.
    어기는 점만 기획자 좌표에서 가장 조금 옮겨요(등대 한가운데처럼 땅 위 점 포함). 옮긴 점은 ox,oz에 원래 좌표 */
-const FS_MIN=.22,FS_GAP=.6,FS_HALF=.5;
+const FS_STEP=26,FS_MIN=.22,FS_GAP=.6,FS_HALF=.5;
 function fsWaterOK(x,z,R){const rr=R+FS_HALF;if(hAt(x,z)>-FS_MIN||onDock(x,z))return false;
  for(let a=0;a<20;a++){const an=a/20*Math.PI*2;for(const k of[1,.55]){const px=x+Math.cos(an)*rr*k,pz=z+Math.sin(an)*rr*k;if(hAt(px,pz)>-FS_MIN||onDock(px,pz))return false}}
  for(const b of PBOATS){const p=b.m.position,g=b.m.geometry,br=(g.boundingSphere?g.boundingSphere.radius:1.5)*b.m.scale.x*.8;if(dist(p.x,p.z,x,z)<rr+br)return false}return true}
 function fsLandOK(x,z,R){const lim=ROD_R+R+FCATCH-1;for(let r=1;r<=lim;r+=.5){const n=Math.max(12,Math.round(r*5));for(let i=0;i<n;i++){const an=i/n*Math.PI*2,px=x+Math.cos(an)*r,pz=z+Math.sin(an)*r;if(hAt(px,pz)>=-SHALLOW||onDock(px,pz))return true}}return false}
-function fishSpotsInit(){if(FSP.length)return;const all=[...FISH_PTS_A.map(q=>({x:q[0],z:q[1],zone:'A',lb:q[2]})),...FISH_PTS_B.map((q,i)=>({x:q[0],z:q[1],zone:'B',lb:'해안'+(i+1)}))];
- all.forEach(s=>s.R=FISH_ZONES[s.zone].R);const placed=[],sepOK=(x,z,R)=>placed.every(q=>dist(q.x,q.z,x,z)>=q.R+R+2*FS_HALF+FS_GAP);
- const rest=[];for(const s of all){if(fsWaterOK(s.x,s.z,s.R)&&sepOK(s.x,s.z,s.R))placed.push(s);else rest.push(s)}   /* 1) 이미 괜찮은 점은 그대로 */
- const ringMin=(x,z,R)=>{const rr=R+FS_HALF;let m=-hAt(x,z);for(let a=0;a<20;a++){const an=a/20*Math.PI*2;for(const k of[1,.55]){const px=x+Math.cos(an)*rr*k,pz=z+Math.sin(an)*rr*k;m=Math.min(m,onDock(px,pz)?-9:-hAt(px,pz))}}return m};
- for(const s of rest){let best=null,bs=-1e9,rmin=1e9;const lim=hAt(s.x,s.z)>-.05?18:6;   /* 2) 나머지는 가장 가까운 괜찮은 자리로 (같은 거리면 깊은 물·카메라 쪽). 땅 위 점(등대 한가운데)만 멀리까지 */
-  for(let r=.25;r<=lim&&r<=rmin+1;r+=.25){const n=Math.max(16,Math.round(Math.PI*2*r/.4));for(let i=0;i<n;i++){const an=i/n*Math.PI*2,dx=Math.cos(an),dz=Math.sin(an),x=s.x+dx*r,z=s.z+dz*r;
-   if(!fsWaterOK(x,z,s.R)||!sepOK(x,z,s.R)||!fsLandOK(x,z,s.R))continue;rmin=Math.min(rmin,r);const sc=-r+Math.min(-hAt(x,z),2)*.25+dz*.3;if(sc>bs){bs=sc;best=[x,z]}}}
-  if(!best){bs=-1e9;for(let r=0;r<=lim;r+=.5){const n=r?Math.max(16,Math.round(Math.PI*2*r/.5)):1;for(let i=0;i<n;i++){const an=i/n*Math.PI*2,x=s.x+Math.cos(an)*r,z=s.z+Math.sin(an)*r;   /* 3) 넓은 얕은 여울: 거리 안에서 가장 깊은 쪽(겹침·던지기는 지킴) */
-    if(!sepOK(x,z,s.R)||!fsLandOK(x,z,s.R))continue;let bad=0;for(const b of PBOATS)if(dist(b.m.position.x,b.m.position.z,x,z)<s.R+FS_HALF+1.5)bad=1;if(bad)continue;const sc=ringMin(x,z,s.R)-r*.02;if(sc>bs){bs=sc;best=[x,z]}}}s.adj='shallow'}
-  if(best&&(best[0]!==s.x||best[1]!==s.z)){s.ox=s.x;s.oz=s.z;s.x=best[0];s.z=best[1]}placed.push(s)}
+/* 111차: 섬 둘레와 가운데 만의 물가를 따라 24m쯤마다 한 곳씩(시드 고정이라 모두 같아요). 땅에서 던질 수 있는 물에만 */
+function fishSpotsInit(){if(FSP.length)return;const all=[],R=FISH_ZONES.B.R,C=[];
+ for(let j=0;j<170;j++)for(let i=0;i<190;i++){const x=70+i*4.4+(fhs(i,j)-.5)*3,z=110+j*4.4+(fhs(j,i+3)-.5)*3,h=hAt(x,z);if(h>-.5||h<-3.2)continue;C.push([x,z,fhs(i*3+1,j*7+2)])}
+ C.sort((a,b)=>a[2]-b[2]);for(const [x,z] of C){if(all.some(q=>dist(q.x,q.z,x,z)<FS_STEP))continue;if(!fsWaterOK(x,z,R)||!fsLandOK(x,z,R))continue;all.push({x,z,zone:'B',R,lb:'바닷가 '+(all.length+1)})}
  all.forEach((s,i)=>{const A=s.zone==='A';s.dir=fhs(i,9)<.5?1:-1;s.gone=0;s.ripT=fhs(i,7)*2;s.jmpT=4+fhs(i,8)*8;s.fish=[];const n=A?4:3,R=s.R;
   for(let j=0;j<n;j++){const h=k=>fhs(i*7+j,k);s.fish.push({ax:R*(.5+.22*h(1)),az:R*(.5+.22*h(2)),bx:R*(.1+.14*h(3)),bz:R*(.1+.14*h(4)),w:s.dir*(.42+.22*h(5))*(A?.9:1),p:j/n*Math.PI*2+h(6)*.9,q:h(7)*6.3,ph:h(8)*6.3,sc:A?.8+.15*h(9):.65+.15*h(10)})}});
  FSP=all}

@@ -17,15 +17,11 @@ const HGLOW=new THREE.MeshBasicMaterial({vertexColors:true});
 
 /* ---- upgrade state: the home you entered (INT.s) ---- */
 const homeIn=()=>INT.on&&INT.s&&structs.includes(INT.s)?INT.s:null;
-function upInfo(){const s=homeIn();if(!s)return null;const d=sdef(s),u=d.upg||null,have=s.upc||{};return{s,d,u,to:u&&BUILDS[u.to],have,ok:!!u&&Object.keys(u.c).every(k=>(have[k]||0)>=u.c[k])}}
-function upPut(k,n){const I=upInfo();if(!I||!I.u||!I.u.c[k])return;const need=I.u.c[k]-(I.have[k]||0),m=Math.min(n,need,invN(k));
- if(m<=0){toast(need<=0?'이미 다 넣었어요':jo(ITEMS[k].n,'이','가')+' 없어요');return}
- take(k,m);I.s.upc=Object.assign({},I.s.upc);I.s.upc[k]=(I.s.upc[k]||0)+m;const now=I.s.upc[k];sfx(300,.08,'square',.04);sfx(460,.06,'sine',.03);
- toast(`${ITEMS[k].n} ×${m} 넣었어요 · ${now}/${I.u.c[k]}`+(now>=I.u.c[k]?' — 이제 [업그레이드]를 눌러요':''));if(now>=I.u.c[k])jingle([523,659,784]);save();hudDirty=true}
-function upGo(){const I=upInfo();if(!I||!I.u||HUP.on)return;if(!I.ok){toast('나무를 다 넣어야 업그레이드할 수 있어요');return}if(window.MP){toast('멀티에서는 아직 업그레이드할 수 없어요');return}
- closePanel();joyEnd();P.auto=null;HUP.on=true;busy=true;const s=I.s,to=I.u.to,T=3600,f=$('respawn'),bar=$('rsBar'),st=$('rsSt');
- f.classList.add('house','on');f.querySelector('.rsT').textContent='🏠 집을 짓는 중…';f.querySelector('.rsH').textContent='넣어 둔 나무로 통나무 집을 지어요';bar.style.width='0%';st.textContent='';
- const msgs=[[0,'텐트를 걷어요'],[.28,'통나무를 쌓는 중…'],[.62,'지붕을 올려요'],[.88,'문을 달아요']];sfx(180,.12,'square',.04);let t0=0,k0=-1;
+function upInfo(){const s=homeIn();if(!s)return null;const d=sdef(s),u=d.upg||null,have=S.inv;return{s,d,u,to:u&&BUILDS[u.to],have,ok:!!u&&Object.keys(u.c).every(k=>(have[k]||0)>=u.c[k])}}
+function upGo(){const I=upInfo();if(!I||!I.u||HUP.on)return;if(!I.ok){toast('집 짓기 키트가 필요해요. 항구 자판기에서 팔아요');return}if(window.MP){toast('멀티에서는 아직 업그레이드할 수 없어요');return}
+ for(const k in I.u.c)take(k,I.u.c[k]);closePanel();joyEnd();P.auto=null;HUP.on=true;busy=true;const s=I.s,to=I.u.to,T=3600,f=$('respawn'),bar=$('rsBar'),st=$('rsSt');
+ f.classList.add('house','on');f.querySelector('.rsT').textContent='🏠 집을 짓는 중…';f.querySelector('.rsH').textContent='집 짓기 키트로 집을 지어요';bar.style.width='0%';st.textContent='';
+ const msgs=[[0,'텐트를 걷어요'],[.28,'벽을 세우는 중…'],[.62,'지붕을 올려요'],[.88,'문을 달아요']];sfx(180,.12,'square',.04);let t0=0,k0=-1;
  const step=now=>{if(!t0)t0=now;const k=Math.min(1,(now-t0)/T);bar.style.width=(k*100).toFixed(1)+'%';let m='',mi=0;msgs.forEach(([a,q],i)=>{if(k>=a){m=q;mi=i}});if(mi!==k0){k0=mi;sfx(220+mi*60,.07,'square',.035)}if(st.textContent!==m)st.textContent=m;if(k<1){requestAnimationFrame(step);return}
   const inn=INT.on&&INT.s===s;if(!inn)intOut();const ns=addStruct({t:to,x:s.x,z:s.z,r:s.r,own:1,kit:s.kit,hp:BUILDS[to].hp});ns.hk=homeKey(s);removeStruct(s);   /* 83차: 안에서 올리면 밖으로 안 나가요(upStay) */
   if(!inn||!upStay(s,ns)){S.home={x:ns.x,z:ns.z+BUILDS[to].bz+1.1};P.x=S.home.x;P.z=S.home.z;P.rot=0;P.auto=null;unstuck();updCamera(0,P.x,groundY(P.x,P.z),P.z,true)}st.textContent='다 지었어요!';save();
@@ -39,13 +35,11 @@ function upStay(s,ns){if(!(INT.on&&INT.s===s))return false;const df=sdef(ns),px=
  P.x=px;P.z=pz;P.rot=pr;P.auto=null;for(let k=0;k<40&&intWalk(P.x,P.z,.42)===true;k++)P.z+=.12;   /* 새 방의 계단 자리에 서 있었으면 앞으로 비켜요 */
  return true}
 function houseIcon(){if(HOUSE_IC===undefined){try{HOUSE_IC=typeof lkIconFrom==='function'&&GEO.phouse?lkIconFrom(GEO.phouse,[.42,-.55,0],'build'):null}catch(e){HOUSE_IC=null}}return HOUSE_IC}
-/* the upgrade column of the workbench window (ui.js renderPanel 'bench') */
-function upCard(){const I=upInfo(),hd='<div class="sec" style="margin-top:0">⬆ 업그레이드</div>',hi=houseIcon(),him=hi?`<img src="${hi}">`:'<span class="upe">🏠</span>';
- if(!I)return hd+'<div class="upc"><small>텐트나 집 안의 작업대에서 업그레이드해요</small></div>';
- if(!I.u)return hd+`<div class="upc"><div class="uphd">${him}</div><div class="upn">🏠 ${I.d.n}</div><small>집으로 업그레이드했어요. 다음 업그레이드는 준비 중이에요</small></div>`;
- const tim=ICON.kit_tent?`<img src="${ICON.kit_tent}">`:'<span class="upe">⛺</span>';
- const rows=Object.keys(I.u.c).map(k=>{const need=I.u.c[k],have=Math.min(need,I.have[k]||0),inv=invN(k),can=have<need&&inv>0;
-  return`<div class="upr">${invIcon(k)}<div class="grow"><div class="upl"><b>${ITEMS[k].n}</b><span>${have} / ${need}</span></div><div class="upbar"><i style="width:${(have/need*100).toFixed(1)}%"></i></div><small>가방에 ${inv}개${have>=need?' · 다 넣었어요 ✔':''}</small></div></div>
-   <div class="upbtns"><button class="btn g" data-a="upput" data-k="${k}" data-n="10" ${can?'':'disabled'}>10개 넣기</button><button class="btn g" data-a="upput" data-k="${k}" data-n="9999" ${can?'':'disabled'}>전부 넣기</button></div>`}).join('');
- return hd+`<div class="upc"><div class="uphd">${tim}<span class="uparr">➜</span>${him}</div><div class="upn">${I.d.n} → ${I.to.n}</div><small>${I.to.d}</small>${rows}
-  <button class="btn" data-a="upgo" ${I.ok?'':'disabled'} style="width:100%;margin-top:10px">⬆ 업그레이드</button>${I.ok?'':'<small style="text-align:center;display:block;margin-top:6px">나무를 다 넣으면 누를 수 있어요</small>'}</div>`}
+/* 집 관리 창(집·텐트 안 [🏠 집 관리] 버튼): 텐트 → 집. 집부터는 r82.js(2층·전기)와 r91.js(비밀번호)가 이어서 그려요 */
+function upCard(){const I=upInfo();if(!I||!I.u)return'<div class="upc"><small>내 텐트나 집 안에서 열 수 있어요</small></div>';
+ const hi=houseIcon(),him=hi?`<img src="${hi}">`:'<span class="upe">🏠</span>',tim=ICON.kit_tent?`<img src="${ICON.kit_tent}">`:'<span class="upe">⛺</span>',left=I.s.at?Math.max(0,TENT_LIFE-(Date.now()-I.s.at)):0;
+ return`<div class="upc"><div class="uphd">${tim}<span class="uparr">➜</span>${him}</div><div class="upn">${I.d.n} → ${I.to.n}</div><small>텐트는 ${Math.floor(left/3600e3)}시간 ${Math.floor(left%3600e3/60e3)}분 뒤 사라져요. 집은 계속 남고 자동 포탑을 세울 수 있어요</small>
+  <button class="btn" data-a="upgo" ${I.ok?'':'disabled'} style="width:100%;margin-top:10px">🏠 집 짓기 키트 쓰기</button>${I.ok?'':'<small style="text-align:center;display:block;margin-top:6px">집 짓기 키트가 없어요 · 항구 자판기 '+ITEMS.kit_house.p+'동전</small>'}</div>`}
+{const b=document.createElement('button');b.id='bHome';b.className='btn';b.textContent='🏠 집 관리';b.onclick=()=>openPanel('bench');$('ui').appendChild(b);
+ const c=document.createElement('style');c.textContent='#bHome{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:auto;padding:12px 22px;display:none;z-index:2}#ui.port #bHome{bottom:228px}';document.head.appendChild(c);
+ setInterval(()=>{const s=mode==='play'&&!panel&&!bmode&&homeIn();const on=!!(s&&s.own);if((b.style.display==='block')!==on)b.style.display=on?'block':'none'},200)}

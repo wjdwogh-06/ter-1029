@@ -88,59 +88,6 @@ spWhUpd=function(dt){if(!SPWH.length||typeof P==='undefined'||!P)return;const in
   set(w.parts.roof,w.op);for(const k in fz)set(w.parts[k],fo(k));
   if(w.sign){const o=fo('front');w.sign.material.opacity=o;w.sign.visible=o>.02}}};
 
-/* ---------- ② 특수 보급지(17·18) ---------- */
-function sx77HeliGeo(R){const p=[],Y=0xf2c230;p.push(pt(cyl(R+.15,R+.25,.1,28),0x8f8a80,[0,.04,0]),pt(cyl(R,R,.06,28),0xbdb8ad,[0,.1,0]));
- {const g=new THREE.RingGeometry(R-.75,R-.45,40);g.rotateX(-Math.PI/2);p.push(pt(g,Y,[0,.135,0]))}
- for(const x of[-.78,.78])p.push(pt(box(.36,.02,2.1),0xf4f1ea,[x,.14,0]));p.push(pt(box(1.2,.02,.34),0xf4f1ea,[0,.14,0]));
- for(let k=0;k<10;k++){const a=k/10*Math.PI*2;p.push(pt(new THREE.SphereGeometry(.1,8,6),k%2?0x6ddc7a:0xf6f2e4,[Math.cos(a)*(R-.2),.16,Math.sin(a)*(R-.2)]))}
- return mg(p)}
-const SX77_LAY={
- /* 17 헬기 착륙장: 가운데 왼쪽 착륙장, 오른쪽 상자 6, 뒤 감시탑·연료 탱크, 왼쪽 무전 천막 */
- heli:{pad:[-2.2,-1.2,4.8],cr:[[5.4,-4.0,.2],[8.1,-3.7,-.3],[5.3,-.9,.5],[8.0,-.6,-.2],[5.7,2.2,.1],[8.4,2.5,-.4]],chute:[[11.2,-1.4,.4],[10.6,2.0,-.7],[-2.6,-7.6,1.1]],
-  st:[['sp_sock',12.6,-8.6,0],['sp_booth',4.4,8.4,0],['well',-12.0,-2.2,Math.PI/2],['sp_drums',-9.6,-5.0,0]],tw:[[-12.3,-8.2],[12.4,6.8]],tent:[-11.0,4.4,.15],table:[-7.6,4.4],gen:[-8.4,6.9],
-  sb:[[-4.6,8.4,0]],flag:[-7.4,9.0],beacon:[-9.6,9.2],lamps:[[-5.6,-9.6],[6.0,-9.6],[-13.6,-.4],[13.6,.6],[2.9,9.8]],col:[[-4.4,6.0,.65,.55,.2]],smoke:[[2.4,-5.4],[-6.9,2.9]],
-  deco:[['jerry',-10.4,-2.9,.4],['jerry',-10.0,-1.5,1.3],['lk_drum_0',-10.0,-5.5,0],['lk_drum_2',-9.2,-4.4,.8],['ammostack',10.9,-6.4,.3],['tarppile',1.4,6.4,.5],['lk_pallet',-4.4,6.0,.2,1],['ammostack',-4.4,6.0,.4,1.05,.16]]},
- /* 18 무기고: 뒤 컨테이너 셋, 가운데 모래주머니 진지 안 상자 6, 오른쪽 트럭, 왼쪽 무전 그늘·안테나 */
- depot:{cr:[[-3.0,-3.3,.15],[-.2,-3.7,-.2],[2.6,-3.3,.35],[-3.2,-.3,-.25],[0,.1,.1],[2.8,-.3,-.4]],
-  st:[['sp_cont',-9.6,-8.2,0],['sp_cont2',-3.9,-8.2,Math.PI],['sp_cont',6.1,-8.2,0],['sp_truck',10.8,-.8,.22],['sp_booth',4.4,8.4,0],['sp_mast',-12.7,-3.2,0],['sp_drums',10.6,6.2,0]],
-  tw:[[-12.5,6.6],[12.7,-8.5]],shade:[-8.9,3.4],gen:[-12.4,1.0],tent:[-7.6,8.2,0],sbw:[[-6.2,-1.6,Math.PI/2,5],[5.7,-1.6,Math.PI/2,5],[-.2,-5.6,0,4]],flag:[-2.8,9.6],beacon:[-4.8,9.7],
-  lamps:[[-5.6,-5.2],[8.6,-5.4],[-13.6,-.2],[13.6,2.4],[2.6,6.6]],smoke:[[-1.6,3.2]],col:[[6.6,4.4,.65,.55,.1],[8.4,3.2,.65,.55,-.2]],
-  deco:[['lk_pallet',6.6,4.4,.1,1],['ammostack',6.6,4.4,.2,1.1,.16],['lk_pallet',8.4,3.2,-.2,1],['ammostack',8.4,3.2,-.1,1.05,.16],['jerry',12.0,5.0,.6],['lk_drum_1',11.6,7.0,.3],['tarppile',-9.8,-5.4,1.2],['chute',3.2,4.6,.7]]}};
-const SX77_KIND={17:'heli',18:'depot'};
-function sx77Special(s){if(!GEO.pl_spcrate&&typeof plGeoParts==='function')plGeoParts();   /* 특수 보급 상자·신호등 모델은 places.js가 나중에 만들어서 먼저 불러요 */
- const Q=SUP_SPECIAL[s.i],i=s.i,HX=Q.hx,HZ=Q.hz,L=SX77_LAY[SX77_KIND[i]||'depot'],T={n:'특수 보급지',f:'steel',warn:1,boom:1};s.cr=[];s.theme=T.n;s.special=1;
- CLEARS.push([s.x,s.z,Math.hypot(HX,HZ)+2.5]);
- const W=(lx,lz)=>[s.x+lx,s.z+lz],gh=(x,z)=>hAt(x,z),V=[],add=(k,lx,lz,ry=0,sc=1,dy=0)=>{const [x,z]=W(lx,lz);if(GEO[k])V.push(pt(GEO[k],null,[lx,gh(x,z)-.03+dy,lz],[0,ry,0],[sc,sc,sc]))};
- const bl=(lx,lz,bx,bz,r=0)=>{const [x,z]=W(lx,lz);return addStruct({t:PLB(bx,bz),x,z,r,hp:1e9})},st=(t,lx,lz,r=0)=>{const [x,z]=W(lx,lz);return addStruct({t,x,z,r})};
- const lampAt=(x,y,z,c=0xffc46a,r=2.8)=>{const l=glow(c,r,.62);l.position.set(x,y,z);l.visible=false;scene.add(l);if(typeof PLAMPS!=='undefined')PLAMPS.push(l)};
- /* 특수 보급 상자 6 */
- L.cr.forEach(([lx,lz,r])=>{const [x,z]=W(lx,lz),o=addStruct({t:'spsupply',x,z,r});o.li='sx'+i+'_'+s.cr.length;s.cr.push(o)});
- if(L.pad){const [px,pz,R]=L.pad,[x,z]=W(px,pz);V.push(pt(sx77HeliGeo(R),null,[px,gh(x,z)-.06,pz]));for(const a of[.6,2.2,3.8,5.4]){const [gx,gz]=W(px+Math.cos(a)*(R-.2),pz+Math.sin(a)*(R-.2));lampAt(gx,gh(gx,gz)+.3,gz,0x7dff9a,1.4)}}
- for(const [lx,lz,r] of L.chute||[])add('chute',lx,lz,r,1.1);
- for(const [t,lx,lz,r] of L.st)st(t,lx,lz,r);
- for(const [tx,tz] of L.tw){const [x,z]=W(tx,tz),tm=plAdd(plTowerGeo(),x,gh(x,z)-.03,z,0);tm.userData.layoutName='감시탑';const lb=[];for(const a of[-.8,.8])for(const b2 of[-.8,.8])lb.push(addStruct({t:'swpost',x:x+a,z:z+b2,r:0}));tm.userData.layoutBlocks=lb;lampAt(x,gh(x,z)+4.7,z)}
- if(L.tent){const [lx,lz,r]=L.tent;add('suptent',lx,lz,r,1.05);bl(lx,lz,1.75,.95,r)}
- if(L.table){const [lx,lz]=L.table,[x,z]=W(lx,lz);plAdd(plTableGeo(),x,gh(x,z)-.03,z,0);add('radio',lx+.3,lz-.1,.1,1,.8);bl(lx,lz,.85,.45)}
- for(const [lx,lz,bx,bz,r] of L.col||[])bl(lx,lz,bx,bz,r);
- if(L.shade){const [lx,lz]=L.shade,[x,z]=W(lx,lz),sh=plShadeGeo(3.4,2.4,2.2),y=gh(x,z)-.03;plAdd(sh.poles,x,y,z);plAdd(sh.net,x,y,z,0,PLM2()).castShadow=true;plAdd(plTableGeo(),x,y,z,0);add('radio',lx+.3,lz-.1,.1,1,.8);
-  for(const [a,b2] of [[-1.7,-1.2],[1.7,-1.2],[-1.7,1.2],[1.7,1.2]])bl(lx+a,lz+b2,.08,.08);bl(lx,lz,.85,.45)}
- if(L.gen){const [lx,lz]=L.gen;add('lk_gen',lx,lz,-1.57);bl(lx,lz,.5,.65);const to=L.shade||L.table;if(to){const [a,b2]=[W(lx,lz),W(to[0],to[1])];V.push(lkRod([a[0]-s.x,gh(a[0],a[1])+.04,a[1]-s.z],[b2[0]-s.x,gh(b2[0],b2[1])+.04,b2[1]-s.z],.025,0x2b2b2b,5))}}
- for(const [lx,lz,r] of L.sb||[]){add('sbagArc',lx,lz,r);bl(lx+Math.sin(r)*.27,lz+Math.cos(r)*.27,1.4,.42,r)}
- for(const [lx,lz,r,n] of L.sbw||[]){const [x,z]=W(lx,lz);V.push(pt(plSandbagGeo(n),null,[lx,gh(x,z)-.02,lz],[0,r,0]));bl(lx,lz,n*.29+.05,.24,r)}
- if(L.flag){const [x,z]=W(L.flag[0],L.flag[1]),f=plFlagGeo();plAdd(f.pole,x,gh(x,z)-.02,z);plAdd(f.cloth,x,gh(x,z)-.02,z,0,PLM2());bl(L.flag[0],L.flag[1],.18,.18)}
- if(L.beacon){const b2=st('spbeacon',L.beacon[0],L.beacon[1],0);lampAt(b2.x,gh(b2.x,b2.z)+3.25,b2.z,0xff8a3d,3.6)}
- for(const [lx,lz] of L.lamps)st('suplamp',lx,lz,.4);
- for(const d of L.deco)add(...d);
- for(const [lx,lz] of L.smoke){const [fx,fz]=W(lx,lz),flare=mesh(GEO.flarecan,MATT);flare.userData.layoutName='신호탄';flare.position.set(fx,gh(fx,fz)-.03,fz);scene.add(flare);
-  const G=new THREE.Group();G.position.set(fx,gh(fx,fz),fz);const sp=[];for(let q=0;q<9;q++){const g=new THREE.Sprite(new THREE.SpriteMaterial({map:smokeTex(),color:q%3?0xf26a1e:0xffa24a,transparent:true,opacity:.5,depthWrite:false}));g.userData.p=q/9;G.add(g);sp.push(g)}scene.add(G);flare.attach(G);SMOKES.push({s,G,sp,t:0})}
- /* 경고판(문 밖 왼쪽, 카메라 쪽을 봐요) */
- {const [x,z]=W(-5.2,HZ+2.9);try{const b2=plAdd(plBoardGeo(),x,gh(x,z)-.02,z,0),t=plSignText('⚠ 특수 보급지',2.3,.46,70);t.position.set(0,1.32,.08);b2.add(t);bl(-5.2,HZ+2.9,1.3,.14)}catch(e){}}
- if(V.length){const m=plAdd(mg(V),s.x,0,s.z);m.userData.layoutName='특수 보급지 꾸밈'}
- const F=spFence(s,T,0,1,{hx:HX,hz:HZ,rc:3.0});{const [bx,bz]=W(2.6,F.hz+1.65);addStruct({t:'sp_boom',x:bx,z:bz,r:0})}
- SPF.push({i,x:s.x,z:s.z,th:0,m:1,theme:T.n,hx:F.hx,hz:F.hz,posts:F.posts.map(p=>[p.x,p.z]),mesh:F.mesh,cols:F.cols.length,special:1})}
-{const _sb=spBuild;spBuild=function(s){if(SUP_SPECIAL[s.i])return sx77Special(s);if(s.i>=14)CLEARS.push([s.x,s.z,10.5]);return _sb.apply(this,arguments)}}   /* 새 보통 보급지(14~16)는 울타리 안 바위·나무 비우기 */
-/* 특수 보급지 설치 금지 이름 */
-{const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(const n of NOB)if(n.k==='sup'&&SUPS.some(s=>SUP_SPECIAL[s.i]&&Math.abs(s.x-n.x)<.5&&Math.abs(s.z-n.z)<.5))n.k='sx77'}}
 /* 길 끝은 창고 문 앞에서 끝나요(창고 바닥 위에 길이 깔리지 않게) */
 for(const i in SP_THEME){if(SP_THEME[i]!==7||ROAD_GATE[i]===undefined||!SUPPLY_SITES[i])continue;const D=sx77WhDims(+i),th=ROAD_GATE[i],c=Math.cos(th),sn=Math.sin(th),[sx,sz]=SUPPLY_SITES[i];
  for(const r of ROADS){const keep=r.p.filter(([x,z])=>{const dx=x-sx,dz=z-sz,lx=dx*c-dz*sn,lz=dx*sn+dz*c;return!(Math.abs(lx)<D.hx+.6&&Math.abs(lz)<D.hz+.6)});if(keep.length!==r.p.length&&keep.length>1)r.p=keep}}
