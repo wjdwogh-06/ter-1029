@@ -25,7 +25,7 @@ function r95Solid(s){if(s.open||SOLID95_SKIP.has(s.t))return false;const d=sdef(
 function r95Block(ox,oz,dx,dz,range){const L=range,cand=[];
  for(const s of structs){const d=sdef(s);if(!d)continue;const rr=Math.max(d.bx||.3,d.bz||.3)*1.45+.3,rx=s.x-ox,rz=s.z-oz,t=rx*dx+rz*dz;if(t<-rr||t>L+rr)continue;if(Math.abs(rx*dz-rz*dx)>rr)continue;if(r95Solid(s))cand.push(s)}
  const out=INT.on;for(let t=.75;t<L;t+=.2){const x=ox+dx*t,z=oz+dz*t;
-  if(!out){const cx=(x/CELL)|0,cz=(z/CELL)|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const o=objs.get((cz+j)*CN+cx+i);if(!o||o.re>0)continue;const rr=OBJT[o.t].r;if(rr&&(x-o.x)**2+(z-o.z)**2<(rr*.9)**2)return{t,o,x,z}}}
+  if(!out){if(typeof mesaAt==='function'&&mesaAt(x,z,-.1))return{t,m:1,x,z};const cx=(x/CELL)|0,cz=(z/CELL)|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const o=objs.get((cz+j)*CN+cx+i);if(!o||o.re>0)continue;const rr=OBJT[o.t].r;if(rr&&(x-o.x)**2+(z-o.z)**2<(rr*.9)**2)return{t,o,x,z}}}
   for(const s of cand)if(inStruct(s,x,z,.03))return{t,s,x,z}}
  return null}
 /* 플레이어가 놓은 설치물 체력 300(포탑·텐트·집·밭은 따로) */
