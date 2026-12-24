@@ -25,8 +25,6 @@ const R101_ISL=[[487.8,894.2],[475,124]];
   for(let i=FSP.length-1;i>=0;i--){const s=FSP[i];if(s.zone==='P')s.zone='B';if(R101_ISL.some(c=>dist(s.x,s.z,c[0],c[1])<100)&&!landNear(s.x,s.z)){R101.fishOut.push([s.x,s.z,s.lb]);FSP.splice(i,1)}}
   return r}}
 /* 난파선 */
-if(typeof wr89Build!=='undefined')wr89Build=function(){};
-if(typeof PRF!=='undefined')delete PRF.wr89;
 if(typeof PLACES!=='undefined')for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].k==='wreck')PLACES.splice(i,1);
 {const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(let i=NOB.length-1;i>=0;i--)if(NOB[i].k==='wr89')NOB.splice(i,1)}}
 
