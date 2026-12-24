@@ -94,16 +94,7 @@ function openPanel(k){panel=k;if(k!=='bag'){inp.fire=inp.act=false;inp.aiming=fa
 function closePanel(){if(fmap)fmap.style.display='none';panel=null;selItem=null;$('shade').classList.add('hide');$('panel').classList.add('hide');$('panel').classList.remove('side');$('toast').style.left='';$('title').style.zIndex=20;hudDirty=true}
 const buyP=id=>SHOP.free?0:Math.ceil(ITEMS[id].p*1.7*((VEND.pack[id]||1))),sellP=id=>sellPrice(id);   /* 팔기는 어디서든 원래 가격의 20% (core.js ECON) */
 let VENDAT=0;   /* 지금 열어 둔 랜덤 자판기의 항구 번호 */
-/* 배편(11차, 기획자: '배 가까이 가서 누르면 가고 싶은 항구로, 로딩 기간 필요'): 항구마다 통통배 [배 타기] → 항구 고르기 → 거리만큼 3.5~7초 로딩 → 그 항구 통통배 바로 앞에 내려요(ferrySpot, 12차). 지금은 무료(뱃삯은 기획자가 정할 것) */
-const FERRY={from:0,on:false};const ferrySec=d=>clamp(3.5+d/180,3.5,7);
 const jong=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172?c%28:0},jo=(w,a,b)=>w+(jong(w)?a:b),ro=w=>w+(jong(w)&&jong(w)!==8?'으로':'로');   /* 받침에 맞는 조사 */
-function ferryGo(i){const to=PORTS[i],fr=PORTS[FERRY.from];if(!to||FERRY.on)return;const T=ferrySec(dist(fr.x,fr.z,to.x,to.z))*1000;closePanel();if(typeof fishing!=='undefined'&&fishing)endFish();joyEnd();P.auto=null;
- FERRY.on=true;busy=true;const f=$('respawn'),bar=$('rsBar'),st=$('rsSt');f.classList.add('ferry','on');f.querySelector('.rsT').textContent='⛴ '+ro(to.n)+' 가는 중…';f.querySelector('.rsH').textContent='통통배를 타고 바다를 건너요';bar.style.width='0%';
- const msgs=[[0,jo(fr.n,'을','를')+' 떠나요'],[.3,'바다를 건너는 중…'],[.72,jo(to.n,'이','가')+' 보여요']];sfx(330,.15,'sine',.04);sfx(250,.25,'sine',.03);let t0=0;
- const step=now=>{if(!t0)t0=now;const k=Math.min(1,(now-t0)/T);bar.style.width=(k*100).toFixed(1)+'%';let m='';for(const [a,q] of msgs)if(k>=a)m=q;if(st.textContent!==m)st.textContent=m;if(k<1){requestAnimationFrame(step);return}
-  const sp=ferrySpot(i)||portSpawn(i);P.x=sp.x;P.z=sp.z;if(sp.rot!=null)P.rot=sp.rot;P.auto=null;unstuck();updCamera(0,P.x,groundY(P.x,P.z),P.z,true);st.textContent=jo(to.n,'에','에')+' 도착했어요';hudDirty=true;save();jingle([523,659,784]);
-  setTimeout(()=>{f.classList.remove('on');toast('⛴ '+to.n+'에 도착했어요');setTimeout(()=>{f.classList.remove('ferry');FERRY.on=false;busy=false},500)},700)};requestAnimationFrame(step)}
-{const _up=updPlayer;updPlayer=function(dt){if(FERRY.on)return;_up(dt)}}   /* 배 타는 동안은 움직이지 않아요 */
 function renderPanel(){const B=$('pbody');$('pcoin').innerHTML=mode==='play'?`<span style="display:flex;align-items:center;gap:6px;margin-right:14px">${invIcon('coin').replace('<img','<img style="width:36px;height:36px"')}${S.coins}</span>`:'';
  $('ptabs').innerHTML=TABS.some(t=>t[0]===panel)?TABS.map(t=>`<div class="tab ${t[0]===panel?'on':''}" data-tab="${t[0]}">${t[1]}</div>`).join(''):`<div class="tab on">${{bag:`🎒 가방 ${bagList().length}/${BAG_N}`,craft:'🔨 제작',build:'🏠 건설',map:'🗺 지도',shop:'🧺 보급상',vend:'🎰 랜덤 자판기',ferry:'⛴ 배 타기',bench:'🏠 집 관리',recycle:'♻️ 재활용 쓰레기통',menu:'⚙ 메뉴',help:'📖 조작법',stash:'📦 보관 상자',lh:'🗼 등대 빠른 이동',dev:'🛠 관리자 모드 · 표시 목록',devitem:'🎁 관리자 모드 · 아이템 꺼내기'}[panel]}</div>`;let h='';
  if(panel==='bag'){const ks=bagList(),eq=curId()==='fist'?null:curId();if(selItem&&!invN(selItem))selItem=null;
@@ -119,7 +110,6 @@ function renderPanel(){const B=$('pbody');$('pcoin').innerHTML=mode==='play'?`<s
  else if(panel==='map'){h=`<div class="cols"><canvas id="bigmap" width="640" height="640" style="width:${Math.min(420,VH-110)}px;height:${Math.min(420,VH-110)}px;border-radius:14px;border:2px solid var(--bd);flex:none"></canvas><div class="grow" style="font-size:13.5px;line-height:1.9;font-weight:600"><div class="sec">지도 표시</div>${DEV.on?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn ${DEV.mapMark?'g':''}" data-a="mmode" data-k="0" style="width:auto;min-height:38px;padding:8px 10px;font-size:13px">누르면 순간이동</button><button class="btn ${DEV.mapMark?'':'g'}" data-a="mmode" data-k="1" style="width:auto;min-height:38px;padding:8px 10px;font-size:13px">누르면 표시 찍기</button><button class="btn g" data-a="mtype" style="width:auto;min-height:38px;padding:8px 10px;font-size:13px">종류: ${MTYPE[DEV.type][0]} ${MTYPE[DEV.type][1]}</button><button class="btn g" data-a="mlist" style="width:auto;min-height:38px;padding:8px 10px;font-size:13px">목록 (${DEV.marks.length})</button></div>`:''}⬜ 흰 화살표 — 나<br><span style="color:var(--blu)">■</span> 초승달 항구마을 (보급상)<br><span style="color:var(--amb)">●</span> 내 기지<br><span style="color:var(--pur)">●</span> 떨어뜨린 가방<br><span style="color:#4fc3ff">■</span> 항구 (큰 네모 = 항구마을)<br><span style="color:#ffb547">■</span> 보급 지점 (보급 상자, 3일마다 다시 채워짐)<br><span style="color:#ffe27a">●</span> 바다 등대 (불 켜면 빠른 이동)<br><span style="color:var(--red)">●</span> 가까운 적<div class="sec">초승달 본섬과 동북섬, 바깥 섬 7개, 그리고 바다 위 등대 8개</div></div></div>`}
  else if(panel==='shop'){h='<div class="cols"><div class="grow"><div class="sec">사기'+(SHOP.free?' — 지금은 무료':'')+'</div>'+SHOP.sell.map(k=>{const it=ITEMS[k],n=(VEND.pack[k]||1),has=it.one&&invN(k);return`<div class="row">${invIcon(k)}<div class="tx">${it.n}${n>1?' ×'+n:''}<small>${it.d}</small></div><button class="btn" data-a="buy" data-k="${k}" ${S.coins>=buyP(k)&&!has?'':'disabled'}>${has?'보유 중':buyP(k)?buyP(k)+' 동전':'무료로 받기'}</button></div>`}).join('')+'</div><div class="grow"><div class="sec">팔기</div>'+
   (Object.keys(S.inv).filter(k=>S.inv[k]>0&&!ITEMS[k].one).map(k=>`<div class="row">${invIcon(k)}<div class="tx">${ITEMS[k].n} ×${S.inv[k]}<small>개당 ${sellP(k)} 동전</small></div><button class="btn g" data-a="sell" data-k="${k}" data-n="1">1개</button><button class="btn g" data-a="sell" data-k="${k}" data-n="10">10개</button></div>`).join('')||'<div class="row"><div class="tx">팔 물건이 없어요</div></div>')+'</div></div>'}
- else if(panel==='ferry'){const fp=PORTS[FERRY.from];h='<div class="sec">가고 싶은 항구를 골라요. 배를 타고 가는 동안 잠깐 기다려요</div>'+PORTS.map((p,i)=>{const here=i===FERRY.from,d=Math.round(dist(fp.x,fp.z,p.x,p.z));return `<div class="row"><div class="tx">${p.town?'🏘':'⚓'} ${p.n}<small>${here?'지금 여기':'약 '+d+'m · '+ferrySec(d).toFixed(0)+'초'}</small></div><button class="btn" data-a="ferry" data-i="${i}" ${here?'disabled':''}>${here?'여기':'가기'}</button></div>`}).join('')}
  else if(panel==='vend'){const L=vendItems(VENDAT),mn=Math.ceil(vendLeft()/60000);
   h=`<div class="sec" style="margin-top:0">1시간마다 물건 5개가 무작위로 바뀌어요 · <span id="vLeft">다음 교체까지 ${mn}분</span></div>`+L.map(k=>{const it=ITEMS[k],n=VEND.pack[k]||1,pr=VEND.free?0:it.p*n,has=it.one&&invN(k),ok=!has&&S.coins>=pr;
    return`<div class="row">${invIcon(k)}<div class="tx">${it.n}${n>1?' ×'+n:''}<small>${it.d}</small></div><button class="btn" data-a="vbuy" data-k="${k}" ${ok?'':'disabled'}>${has?'보유 중':pr?pr+' 동전':'무료로 받기'}</button></div>`}).join('')}
@@ -159,7 +149,7 @@ $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  else if(a==='mmode'){DEV.mapMark=k==='1'}else if(a==='mtype'){DEV.type=(DEV.type+1)%MTYPE.length}else if(a==='mlist'){panel='dev'}
  else if(a==='mgo'){const m=DEV.marks[+b.dataset.i];devTp(m.x,m.z);return}else if(a==='mdel'){DEV.marks.splice(+b.dataset.i,1);devSave();syncMarks()}else if(a==='mcopy'){const t=$('devOut');t.focus();t.select();try{navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy'))}catch(_){try{document.execCommand('copy')}catch(__){}}toast('복사했어요. 채팅에 붙여넣어 주세요');return}
  else if(a==='mclear'){if(!devArm){devArm=true}else{devArm=false;DEV.marks=[];devSave();syncMarks()}}
- else if(a==='ferry'){ferryGo(+b.dataset.i);return}
+ 
  else if(a==='upgo'){upGo();return}
  else if(a==='lhgo'){const l=POI.lh[+b.dataset.i];closePanel();fadeDo('등대로 이동 중…',()=>{P.x=l.x;P.z=l.z+4.6;P.auto=null});return}
  else if(a==='save'){save();toast('저장했어요')}else if(a==='snd'){opt.snd=!opt.snd;syncVolume();storePreferences();sfx(600)}else if(a==='gfx'){opt.gfx=[2,0,1][opt.gfx];storePreferences();resize()}
@@ -266,7 +256,6 @@ async function boot(){const L=t=>$('loadTx').textContent=t;try{initRenderer();in
  L('섬 모델을 불러오는 중…');await loadPack();if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));   /* 110차: 뒤 파일이 다 읽힌 다음에 만들어요(느린 전화에서 일부 모양이 옛것으로 남던 까닭) */
  buildProc();buildWaterGeo();buildDressGeo();L('캐릭터를 불러오는 중…');await loadChars();L('바다와 섬을 만드는 중…');await new Promise(r=>setTimeout(r,30));
  buildHeights(S.seed);if(S.px==null){S.px=VIL.x;S.pz=VIL.z}if(!S.home)S.home={x:VIL.x,z:VIL.z};L('땅을 다듬는 중…');await new Promise(r=>setTimeout(r,30));buildTerrain();genObjects(S.seed);villageAndPOI();buildPorts();buildBridges();pruneObjects();fishSpotsInit();if(typeof plantsInit==='function')plantsInit();buildNoBuild();for(const k in S.dep){const o=objs.get(+k);if(o){o.re=S.dep[k];depSet.add(+k)}}buildRegions();
- for(const s of structs){const d=sdef(s);if(s.li&&S.looted[s.li]&&S.day-S.looted[s.li]<(d.cd||3)&&(d.loot===1||d.loot===4))s.m.children[0].geometry=GEO[d.og||'crate_open']}
  if(!window.MP){const rm=dropRemoved();if(rm.length){const m=`정리된 것: ${rm.join('·')} — 게임에서 빠졌어요${rm.refund?' (지어 둔 것은 재료를 돌려받았어요)':''}`,sh=()=>{if(mode==='play')setTimeout(()=>toast(m),1500);else setTimeout(sh,400)};sh()}   /* 24차: 없앤 것 정리(core.js dropRemoved), 알림은 게임을 시작한 뒤에 */let rf=0;S.built=(S.built||[]).filter(b=>{const d=BUILDS[b.t];if(d&&d.indoor&&!b.in){rf++;for(const k in d.c)give(k,d.c[k]);return false}return true});   /* 밖에 있던 작업대는 재료로 돌려줘요(14차) */
   S.built.filter(b=>BUILDS[b.t]).forEach(b=>{const s=addStruct(Object.assign({},b,{own:1}));if(s.in&&s.m)s.m.visible=false});if(rf)setTimeout(()=>toast('작업대는 이제 텐트 안에만 놓을 수 있어요. 밖에 있던 작업대 재료를 돌려받았어요'),1800)}initFx();initWater();S.lh=S.lh||{};S.st.b_tur=S.st.b_tur||0;S.st.b_ptent=S.st.b_ptent||0;S.st.b_slight=S.st.b_slight||0;S.st.bunk=S.st.bunk||0;S.caught=S.caught||{};S.best=S.best||{};S.stash=S.stash||{};S.st.fish=S.st.fish||0;S.st.cook=S.st.cook||0;
  P.a=new Actor('hero');P.a.helmet();P.a.xray();P.x=S.px;P.z=S.pz;unstuck();P.a.play('Idle',{force:1});P.a.set(P.x,P.z,0);
@@ -493,28 +482,10 @@ function creOff(){CRV.on=false;creEnd();creBarUpd();devHud()}
    ① 가방 버튼(🎒)은 오른쪽 아래 구석: 큰 버튼이 없어져서 가운데쯤 떠 있던 것을 조이스틱과 마주 보게(아래 줄을 조이스틱과 맞춤).
    ② 조이스틱이 아닌 곳을 눌러도 캐릭터가 걸어가지 않아요(actors.js worldTap, P.auto를 만드는 곳 없음). ③ 상호작용은 바짝 붙어야(actors.js TREACH). */
 {const css=document.createElement('style');css.textContent='#ui #bBag{right:28px;bottom:30px;width:70px;height:70px}#ui.port #bBag{right:22px;bottom:58px}';document.head.appendChild(css)}
-/* ===== 36차(기획자 11-19 22:09: '보급 상자 같은 것들 전부 열자마자 바로 먹어지는 게 아니라, 열면 상자 스무 칸이 나오고 몇 개씩만 아이템이 나오게.
-   아래는 모두 가져가기, 옆에는 내 인벤. 누르면 내 인벤으로 넘어오고, 한 번 넘어온 건 다시 상자로 못 넘어가고, 내 인벤이 가득 차면 눌러도 못 가져가게') =====
-   보급 상자(loot 1)·보물 상자(2)·벙커(3, 수류탄으로 폭파)·특수 보급(4)을 열면 상자 창(panel 'box'): 왼쪽 상자 20칸(들어 있는 것만 무작위 칸에) + 오른쪽 내 가방 20칸.
-   상자 칸을 누르면 그 묶음이 통째로 내 가방으로(동전은 칸을 안 차지해요). 내 가방 칸을 눌러도 상자로는 안 가요. 가방이 꽉 차면(새 종류가 들어갈 칸이 없으면) 안 가져와져요.
-   남은 것은 상자에 그대로(S.box[li] = {d:연 날, c:20칸}, 저장됨) → 다시 열면 그대로. 다 비우면 창이 닫히고, 예전처럼 며칠 뒤(보급 3일·벙커 5일·특수 5일) 새로 채워져요. */
+/* ===== 36차: 보급 상자 창(왼쪽 상자 20칸 + 오른쪽 내 가방). 여는 규칙은 world111.js =====*/
 const BOX={s:null,msg:''};
-const boxCd=s=>{const d=sdef(s);return d.loot===3?5:(d.cd||3)};
-function boxGet(s){if(!S.box)S.box={};const b=S.box[s.li];if(b&&S.day-b.d>=boxCd(s)){delete S.box[s.li];return null}if(b&&mainlandSupply(s)){
- for(let i=0;i<b.c.length;i++)if(b.c[i]&&restrictedSupplyItem(b.c[i][0]))b.c[i]=null;
- }return b||null}
 const boxLeft=b=>b?b.c.filter(Boolean).length:0;
 const boxName=s=>({supply:'📦 보급 상자',chest:'🧰 보물 상자',bunker:'🛡 벙커',spsupply:'⭐ 특수 보급 상자'})[s.t]||'📦 상자';
-function boxOpen(s){const d=sdef(s);let b=boxGet(s);
- if(!b||!boxLeft(b)){if(S.looted[s.li]&&S.day-S.looted[s.li]<boxCd(s)){toast('비어 있어요. 며칠 뒤 다시 채워져요');return}
-  if(d.loot===3){if(!take('grenade',1)){toast('벙커 문이 잠겨 있어요. 수류탄 1개가 있으면 폭파할 수 있어요');return}S.st.bunk++;boom(s.x+Math.sin(s.r)*2,groundY(s.x,s.z)+1,s.z+Math.cos(s.r)*2,3);shake=.7}
-  const got=lootGen(s),c=Array(20).fill(null),free=[...Array(20).keys()];
-  for(const k in got){if(!(got[k]>0)||!free.length)continue;const j=free.splice(Math.random()*free.length|0,1)[0];c[j]=[k,got[k]]}
-  b=S.box[s.li]={d:S.day,c};S.looted[s.li]=S.day;
-  if((d.loot===1||d.loot===4)&&s.m&&s.m.children[0])s.m.children[0].geometry=GEO[d.og||'crate_open'];if(d.loot===4&&s.lk&&s.lk.parts&&s.lk.parts.glow)s.lk.parts.glow.visible=false;
-  P.a.play('PickUp',{once:1,lock:.5,force:1});jingle(d.loot===4?[659,880,1175]:[659,880]);save()}
- else sfx(520,.05,'sine',.03);
- BOX.s=s;BOX.msg='';openPanel('box')}
 function boxTake(i){const b=BOX.s&&boxGet(BOX.s),e=b&&b.c[i];if(!e)return 0;const[k,n]=e;
  if(k!=='coin'){if(ITEMS[k].one&&invN(k)){BOX.msg=`${jo(ITEMS[k].n,'은','는')} 이미 가지고 있어요`;return 0}if(!bagHas(k)){BOX.msg='🎒 가방이 꽉 찼어요 — 팔거나 버려서 칸을 비워요';sfx(240,.06,'square',.03);return 0}}
  b.c[i]=null;give(k,n);ftext(P.x,groundY(P.x,P.z)+2.3,P.z,`+${n} ${k==='coin'?'동전':ITEMS[k].n}`,'#ffe08a');hudDirty=true;return 1}
@@ -539,7 +510,6 @@ $('pbody').addEventListener('click',e=>{if(panel!=='box')return;const b=e.target
  else if(a==='boxall'){const bx=boxGet(BOX.s);let got=0,left=0;if(bx)for(let i=0;i<20;i++)if(bx.c[i]){if(boxTake(i))got++;else left++}if(got)sfx(700,.06,'sine',.03);if(left)BOX.msg=`${BOX.msg.startsWith('🎒')?'🎒 가방이 꽉 차서':'가져오지 못한 것'} ${left}가지가 남았어요`;boxAfter()}
  else if(a==='boxmine'){BOX.msg='가방에 넣은 건 상자로 다시 옮길 수 없어요';renderPanel()}});
 /* 상자에 남은 게 있으면 며칠 안이라도 [열기]. 바로 먹던 예전 열기(actors.js·places.js)보다 먼저 상자 창을 열어요 */
-{const _sl=sLabel;sLabel=function(s){const d=sdef(s);if(d.loot&&s.li!=null&&boxLeft(boxGet(s)))return'열기';return _sl(s)}}
 {const _ia=interact;interact=function(){const t=target;if(t&&t.k==='s'&&sdef(t.s).loot){if(inp.actEdge)boxOpen(t.s);return}_ia()}}
 /* ===== 38차(기획자 11-19 22:57: '가방을 누르면 캐릭터가 왼쪽으로 바뀌잖아 그냥 그대로 해', '가방에서 아래로 스크롤 기능 빼고 아래 문구 같은 거 없애고 그냥 칸만',
    '가방 누르고 위쯤 한쪽은 인벤토리 한쪽은 도감, 눌렀을 때 넘어가게', '도감 누르면 물고기 도감·요리 도감·식물 도감·사냥 도감, 그리고 설계도라는 품목') =====

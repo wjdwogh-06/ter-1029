@@ -13,7 +13,6 @@ DECO.spbeacon={g:'pl_beacon',s:1,bx:.22,bz:.22,hp:1e9};
 const PLB=(bx,bz)=>{const k='pb_'+bx.toFixed(2)+'_'+bz.toFixed(2);if(!DECO[k])DECO[k]={g:'nil',s:1,bx,bz,hp:1e9};return k};   /* 크기별 보이지 않는 충돌 상자 */
 let _plm2=null;const PLM2=()=>_plm2||(_plm2=Object.assign(MATT.clone(),{side:THREE.DoubleSide}));
 const PLC=new THREE.Color();
-const plCol=(hex,k=1)=>{PLC.setHex(hex).convertSRGBToLinear();return[PLC.r*k,PLC.g*k,PLC.b*k]};
 
 /* ---------- 메시 조립 도구: 삼각형마다 원하는 방향(dir)을 보고 감는 순서를 맞춰요(뒤집힘 걱정 없음) ---------- */
 function PLGeo(){this.p=[];this.c=[]}
@@ -21,9 +20,8 @@ PLGeo.prototype.tri=function(a,b,c,ca,cb,cc,dir){const ux=b[0]-a[0],uy=b[1]-a[1]
  if(dir&&nx*dir[0]+ny*dir[1]+nz*dir[2]<0){const t=b;b=c;c=t;const tc=cb;cb=cc;cc=tc}this.p.push(...a,...b,...c);this.c.push(...ca,...cb,...cc)};
 PLGeo.prototype.quad=function(a,b,c,d,ca,cb,cc,cd,dir){this.tri(a,b,c,ca,cb,cc,dir);this.tri(a,c,d,ca,cc,cd,dir)};
 PLGeo.prototype.build=function(smooth){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.computeVertexNormals();if(smooth&&typeof lkSmooth==='function')lkSmooth(g,smooth);g.computeBoundingSphere();return g};
-const plWave=(t,sd,amp)=>amp*(.5*Math.sin(6.283*(3*t)+sd*1.7)+.3*Math.sin(6.283*(7*t)+sd*3.1)+.2*Math.sin(6.283*(13*t)+sd*5.3));   /* 둘레를 따라 부드럽게 울퉁불퉁 */
+/* 둘레를 따라 부드럽게 울퉁불퉁 */
 /* 바위 색: 층마다 조금씩, 점마다 살짝 */
-const plRock=(band,i,k=1)=>{const H=[0x6d6a78,0x84818e,0x938f9c,0x9f9ca7][band],v=.9+hash(i,band*7+3,61)*.2;return plCol(H,v*k)};
 
 /* ---------- 모델: 문·상자·신호등 ---------- */
 function plGeoParts(){const R=(w,h,d,c,b)=>typeof lkRb==='function'?lkRb(w,h,d,c,b):box(w,h,d),LM=typeof lkModel==='function';
@@ -55,5 +53,4 @@ const plAdd=(g,x,y,z,ry=0,m)=>{const o=mesh(g,m||MATT);if(y!==0)o.userData.layou
 {const _bp=buildPorts;buildPorts=function(){_bp();plGeoParts()}}   /* 항구 소품 모델이 생긴 뒤에 */
 
 /* ---------- 라벨·상호작용·특수 보급 ---------- */
-{const _sl=sLabel;sLabel=function(s){if(/^(iblk|pb_)/.test(s.t)||s.t==='spbeacon')return null;
-  const d=sdef(s);if(d.loot===4)return S.looted[s.li]&&S.day-S.looted[s.li]<d.cd?null:'열기';return _sl(s)}}
+{const _sl=sLabel;sLabel=function(s){if(/^(iblk|pb_)/.test(s.t)||s.t==='spbeacon')return null;return _sl(s)}}

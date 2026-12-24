@@ -132,5 +132,5 @@ function buildBridges(){let a=-1;const P=PATHS,end=i=>{if(a<0)return;const A=P[M
 /* ---- village and outpost touches ---- */
 function villageDress(){/* the old village and outpost were removed; town dressing lives in ports.js */}
 let smokeT=0;
-function updDress(dt,px,pz){smokeT-=dt;const chk=smokeT<=0;if(chk)smokeT=1.5;for(const m of SMOKES){if(chk){m.on=dist(m.s.x,m.s.z,px,pz)<120&&m.s.cr.some(c=>!(S.looted[c.li]&&S.day-S.looted[c.li]<3));m.G.visible=m.on}if(!m.on)continue;
+function updDress(dt,px,pz){smokeT-=dt;const chk=smokeT<=0;if(chk)smokeT=1.5;for(const m of SMOKES){if(chk){m.on=dist(m.s.x,m.s.z,px,pz)<120&&m.s.cr.some(c=>!c.gone111);m.G.visible=m.on}if(!m.on)continue;
   for(const g of m.sp){const u=(g.userData.p+gt*.085)%1;g.position.set(Math.sin(u*5+g.userData.p*9)*.4*u+u*1.1,.2+u*4.4,Math.cos(u*4+g.userData.p*7)*.3*u);g.scale.setScalar(.55+u*1.9);g.material.opacity=.7*Math.pow(Math.sin(Math.min(1,u*1.05+.08)*Math.PI),.5)}}}

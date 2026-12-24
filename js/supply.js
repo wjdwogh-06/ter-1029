@@ -67,7 +67,7 @@ const SPT=[
  {n:'연료 저장소',f:'steel',warn:1,cr:[[-1.4,.4,.15],[1.8,.8,-.25],[0,-2.4,.5],[-4.3,1.9,-.5]],st:[['well',-4.0,-3.8,Math.PI/2],['sp_drums',3.85,-4.1,0]],de:[['lk_drum_0',3.4,-4.4,0],['lk_drum_1',4.3,-4.5,.7],['lk_drum_2',3.85,-3.65,1.4],['jerry',5.2,-2.4,.3],['jerry',5.5,-1.7,1.2]],lamp:[4.6,3.6],smoke:[1.6,-4.8],sign:[-3.2,4.8,.2]},
  {n:'버려진 트럭',f:'wood',broken:1,cr:[[.6,-.4,.2],[3.1,1.2,-.3],[-.2,2.4,.4],[3.3,-2.4,.6]],st:[['sp_truck',-3.7,-1.5,.32]],de:[['tarppile',3.0,-4.6,.3],['jerry',-1.2,-4.6,1.0],['ammostack',1.3,-4.2,-.4]],lamp:[4.8,3.8],smoke:[-1.4,2.2],sign:[-3.8,4.8,.2]},
  {n:'보급 창고',f:'steel',wh:1,cr:[[-2.9,-3.4,.1],[2.9,-3.3,-.15],[-2.9,-.4,.3],[2.9,-.2,-.25]],de:[['pallet',-5.7,2.6,.3,1],['jerry',5.5,2.4,.4],['tarppile',5.6,-1.2,1.5]],lamp:[-5.4,4.6],smoke:[4.4,4.6],sign:[2.6,5.6,-.15]}];
-const SP_THEME=[0,4,2,6,5,7,5,0,1,4,7,2,1,7];   /* 71차: S5·S10·S13은 보급 창고(테마 7), 예전(54차) = [0,4,2,6,5,3,5,0,1,4,6,2,1,3] */   /* 보급지 번호 → 테마(가까운 S6·S7·S8은 서로 다르게) */
+const SP_THEME={6:5,10:7,11:2,13:7};   /* 보급지 번호 → 테마(가까운 S6·S7·S8은 서로 다르게) */
 const SPF=[];   /* 보급지마다 울타리 정보 {i,x,z,th,m,hx,hz,posts,mesh,cols} — 검사·설치 금지 원이 써요 */
 /* 문 방향: 길이 있으면 그 방향, 없으면 앞(+z)부터 돌려 보며 문 앞 8~14m가 땅인 쪽 */
 function spGateDir(s){if(typeof ROAD_GATE!=='undefined'&&ROAD_GATE[s.i]!==undefined)return ROAD_GATE[s.i];
@@ -114,16 +114,14 @@ function spFence(s,T,th,m,o){const h1=hash(s.i,3,71),h2=hash(s.i,5,72),hx=o?o.hx
  const geo=mg(parts),mesh_=mesh(geo,MATT);mesh_.position.set(s.x,0,s.z);mesh_.castShadow=true;mesh_.receiveShadow=true;mesh_.userData.spFence=s.i;mesh_.userData.layoutName='보급지 철조망';mesh_.userData.layoutBlocks=cols;scene.add(mesh_);
  return{hx,hz,posts,mesh:mesh_,cols,W}}
 /* ---------- 보급지 만들기(dress.js buildSupply 바꿔 끼우기) ---------- */
-function spBuild(s){const i=s.i,T=SPT[SP_THEME[i]%SPT.length],m=i%2?-1:1,th=spGateDir(s),c=Math.cos(th),sn=Math.sin(th),n=2+i%3,y0=hAt(s.x,s.z);
+function spBuild(s){const i=s.i,T=SPT[SP_THEME[i]%SPT.length],m=i%2?-1:1,th=spGateDir(s),c=Math.cos(th),sn=Math.sin(th),n=4,y0=hAt(s.x,s.z);
  const W=(lx,lz)=>{lx*=m;return[s.x+lx*c+lz*sn,s.z-lx*sn+lz*c]},R=r=>r*m+th;s.cr=[];s.theme=T.n;
- for(let k=0;k<n;k++){const q=T.cr[k],[x,z]=W(q[0],q[1]),chest=k===0&&i%4===2,o=addStruct({t:chest?'chest':'supply',x,z,r:R(q[2]),yo:chest?0:q[3]||0});o.li='s'+i+'_'+k;s.cr.push(o)}
+ for(let k=0;k<n;k++){const q=T.cr[k],[x,z]=W(q[0],q[1]),o=addStruct({t:'supply',x,z,r:R(q[2]),yo:q[3]||0});o.li='s'+i+'_'+k;s.cr.push(o)}
  if(T.wh)try{spWarehouse(s,W,th)}catch(e){console.error('보급 창고',e)}
  const add3=(type,lx,lz,rot,scale=1)=>{const [x,z]=W(lx,lz);const m3=mesh(GEO[type],MATT);m3.scale.setScalar(scale);m3.position.set(x,hAt(x,z)-.03,z);m3.rotation.y=R(rot)+(type==='chute'&&m<0?Math.PI:0);m3.userData.layoutName=type;scene.add(m3);return m3};
  for(const d of T.de||[])if(GEO[d[0]]&&!(d[0]==='pallet'&&n<1))add3(...d);
  for(const [t,lx,lz,rot] of T.st||[]){const [x,z]=W(lx,lz);addStruct({t,x,z,r:R(rot)})}
  for(const [lx,lz,rot] of T.sb||[]){const g=add3('sbagArc',lx,lz,rot),r=g.rotation.y;g.userData.layoutBlock=addStruct({t:'blk',x:g.position.x+Math.sin(r)*.27,z:g.position.z+Math.cos(r)*.27,r})}
- if(T.tw){const [x,z]=W(T.tw[0],T.tw[1]),tm=mesh(plTowerGeo(),MATT);tm.position.set(x,hAt(x,z)-.03,z);tm.rotation.y=th;tm.userData.layoutName='감시탑';scene.add(tm);
-  for(const a of[-.8,.8])for(const b of[-.8,.8]){const px=x+a*c+b*sn,pz=z-a*sn+b*c;(tm.userData.layoutBlocks??=[]).push(addStruct({t:'swpost',x:px,z:pz,r:0}))}}
  if(T.cable){const [a,b]=T.cable.map(q=>W(q[0],q[1]));const g=mg([lkRod([a[0]-s.x,hAt(a[0],a[1])+.04,a[1]-s.z],[b[0]-s.x,hAt(b[0],b[1])+.04,b[1]-s.z],.025,0x2b2b2b,5)]),cm=mesh(g,MATT,false);cm.position.set(s.x,0,s.z);cm.userData.layoutName='무전 케이블';scene.add(cm)}
  if(T.sign){const [x,z]=W(T.sign[0],T.sign[1]);const sg=mesh(GEO.supsign,MATT);sg.position.set(x,hAt(x,z)-.03,z);sg.rotation.y=R(T.sign[2]);sg.userData.layoutName='supsign';scene.add(sg)}
  const [fx,fz]=W(T.smoke[0],T.smoke[1]),flare=mesh(GEO.flarecan,MATT);flare.userData.layoutName='신호탄';flare.position.set(fx,hAt(fx,fz)-.03,fz);scene.add(flare);

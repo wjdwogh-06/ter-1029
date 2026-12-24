@@ -22,7 +22,6 @@ const TRACK99=isGate99;
 {const _sv=save;save=function(){try{if(S&&S.r99&&mode==='play'){const live=new Set(structs.filter(s=>s.own).map(k99)),R=st99();for(const k in R.g)if(!live.has(k))delete R.g[k]}}catch(e){}return _sv.apply(this,arguments)}}
 
 /* ---------- 조사 고치기('을(를)' → 받침에 맞게) · 장비 칸 그림 ---------- */
-function hasJong99(w){const m=String(w).match(/[가-힣](?=[^가-힣]*$)/);if(!m)return false;return(m[0].charCodeAt(0)-0xac00)%28>0}
 function jong99(w){const m=String(w).match(/[가-힣](?=[^가-힣]*$)/);if(!m)return -1;return(m[0].charCodeAt(0)-0xac00)%28}
 function fixJosa99(t){return String(t).replace(/([^\s(]+)(을\(를\)|이\(가\)|은\(는\)|와\(과\)|\(으\)로)/g,(m,w,p)=>{const j=jong99(w),b=j>0;
   if(p==='을(를)')return w+(b?'을':'를');if(p==='이(가)')return w+(b?'이':'가');if(p==='은(는)')return w+(b?'은':'는');if(p==='와(과)')return w+(b?'과':'와');return w+(b&&j!==8?'으로':'로')})}

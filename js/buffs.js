@@ -31,7 +31,7 @@ function bufHas(k){return bufList().some(b=>b.k===k)}
 function bufAdd(k){const d=BUFDEF[k],L=bufList(),o=L.find(b=>b.k===k);if(o)o.t=Math.max(o.t,d.T);else L.push({k,t:d.T});hudDirty=true}
 /* 지금 빠르기 배수: 1 + (효과 합) + 모자 */
 function bufSpeed(){let s=1;for(const b of bufList())s+=BUFDEF[b.k].sp||0;s+=hatFx().sp||0;return Math.max(.1,s)}
-const bufNoCold=()=>bufList().some(b=>BUFDEF[b.k].noCold);   /* 추위 피해는 아직 게임에 없어요 — 생기면 이걸 보면 돼요 */
+/* 추위 피해는 아직 게임에 없어요 — 생기면 이걸 보면 돼요 */
 function bufTick(dt){const L=bufList();if(!L.length){BUF.hpT=0;return}
  for(let i=L.length-1;i>=0;i--){const b=L[i];b.t-=dt;if(b.t<=0){L.splice(i,1);const d=BUFDEF[b.k];if(d.after){bufAdd(d.after);const a=BUFDEF[d.after];toast(`${a.ic} ${d.n} 효과가 끝났어요 — ${a.n} ${Math.round(a.T)}초`)}else toast(`${d.ic} ${d.n} 효과가 끝났어요`);hudDirty=true}}
  // 5초마다 에너지(보드카 +0.5칸, 숙취 −1칸)
@@ -56,7 +56,6 @@ function bufDrink(id){const it=ITEMS[id];if(!take(id,1))return;bufAdd(it.buff);c
   try{_a.apply(this,arguments)}finally{w.spread=sp0;w.dmg=dm0;BUF.critNow=false}
   if(crit&&w.melee&&P.hitW===w)P.hitW=Object.assign({},w,{dmg:w.dmg*2,crit:1})}}
 /* 나무꾼 모자: 나무가 다 베어질 때 나오는 나무 두 배 */
-{const _i=interact;interact=function(){const t=target;BUF.lumber=!!(hatFx().wood&&t&&t.k==='o'&&t.o&&isTree(OBJT[t.o.t]));try{return _i.apply(this,arguments)}finally{BUF.lumber=false}}}
 {const _g=give;give=function(id,n){if(BUF.lumber&&id==='wood'&&n>0){n*=hatFx().wood||1;if(P)ftext(P.x,groundY(P.x,P.z)+3.4,P.z,'🪓 나무꾼 모자 ×2','#ffe08a')}return _g.call(this,id,n)}}
 /* 시간: 게임이 도는 동안(updStats) · 쓰러지면 효과 없어짐 */
 {const _us=updStats;updStats=function(dt){const r=_us.apply(this,arguments);if(mode==='play'&&!P.dead)bufTick(dt);bufUi(dt);hatSync();return r}}

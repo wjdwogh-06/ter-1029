@@ -22,15 +22,14 @@ const w111Got=(k,a)=>W111.got.has(w111Key(k,a)),w111Mine=(k,a)=>!!(S.w111&&S.w11
 const w111Per=s=>sdef(s).loot===4?W111.spT:W111.boxT;
 const w111Ep=s=>s.ep111||Math.floor(Date.now()/w111Per(s));
 const w111Id=s=>s.li+':'+w111Ep(s);
-const boxCd=()=>1e9;
-boxGet=function(s){if(!S.box)S.box={};const b=S.box[s.li];if(b&&b.d!==w111Ep(s)){delete S.box[s.li];return null}return b||null};
+function boxGet(s){if(!S.box)S.box={};const b=S.box[s.li];if(b&&b.d!==w111Ep(s)){delete S.box[s.li];return null}return b||null}
 function w111State(s){const b=boxGet(s),l=boxLeft(b);if(l&&Date.now()-b.at<60e3)return'mine';return b||w111Got('c',w111Id(s))?'gone':'full'}
-boxOpen=function(s){const st=w111State(s);if(st==='gone'){toast('누가 먼저 열었어요');return}
+function boxOpen(s){const st=w111State(s);if(st==='gone'){toast('누가 먼저 열었어요');return}
  if(st==='full'){if(sdef(s).loot===4&&!(W111.op&&W111.op.s===s&&W111.op.t<=0)){if(!W111.op||W111.op.s!==s){W111.op={s,t:W111.open,x:P.x,z:P.z,hp:S.hp};sfx(300,.1,'square',.04);P.a.play('Interact',{force:1})}return}
   W111.op=null;const got=lootGen(s),c=Array(20).fill(null),free=[...Array(20).keys()];for(const k in got){const j=free.splice(Math.random()*free.length|0,1)[0];c[j]=[k,got[k]]}
   S.box[s.li]={d:w111Ep(s),at:Date.now(),c};w111Log('c',w111Id(s));const d=sdef(s);if(s.m&&s.m.children[0]&&GEO[d.og])s.m.children[0].geometry=GEO[d.og];
   P.a.play('PickUp',{once:1,lock:.5,force:1});jingle(d.loot===4?[659,880,1175]:[659,880])}
- else sfx(520,.05,'sine',.03);BOX.s=s;BOX.msg='';openPanel('box')};
+ else sfx(520,.05,'sine',.03);BOX.s=s;BOX.msg='';openPanel('box')}
 /* 특수 상자는 5초 동안 옆에서 버텨야 열려요. 움직이거나 맞으면 처음부터 */
 function w111OpTick(dt){const o=W111.op;if(!o)return;if(P.dead||!structs.includes(o.s)||dist(P.x,P.z,o.x,o.z)>.8||S.hp<o.hp-.5||w111State(o.s)!=='full'){W111.op=null;toast('📦 상자 열기가 끊겼어요');return}
  o.hp=Math.max(o.hp,S.hp);const a=Math.ceil(o.t);o.t-=dt;if(Math.ceil(o.t)!==a)sfx(420+(W111.open-a)*60,.05,'square',.03);if(o.t<=0)boxOpen(o.s)}
@@ -68,7 +67,6 @@ function drop111Tick(){const now=Date.now(),ep=Math.floor(now/W111.dropT),t=now-
   D.box.position.set(q.x+Math.sin(now/900)*.8*(1-k),hAt(q.x,q.z)+22*(1-k),q.z);D.box.rotation.y=now/2600}
  else if(t>=DROP111.fall){if(D.box){scene.remove(D.box);D.box=null;if(dist(q.x,q.z,P.x,P.z)<70){puff(q.x,hAt(q.x,q.z)+.4,q.z,0xd9c9a4,14,1.1);sfx(90,.25,'sine',.09)}}
   if(!D.s&&!gone){D.s=addStruct({t:'spsupply',x:q.x,z:q.z,r:q.a%1.2-.6,hp:1e9});D.s.li='ad';D.s.ep111=ep}}}
-{const _k=w111Id;}
 /* 떨어진 상자 위로 연기 기둥(멀리서 보여요) */
 function drop111Smoke(){const D=W111.drop;if(!D||!D.s||D.s.gone111||INT.on)return;const s=D.s;if(dist(s.x,s.z,P.x,P.z)>95)return;puff(s.x,hAt(s.x,s.z)+1.4,s.z,0xff8a3d,1,1.6)}
 

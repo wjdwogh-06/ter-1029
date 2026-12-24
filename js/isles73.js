@@ -44,7 +44,6 @@ function sea73Build(){const N=SEA73.N,c=WS/N,INF=1e20,NN=N*N,g=new Float64Array(
  if(SEA73.tex)SEA73.tex.dispose();const t=new THREE.DataTexture(px,N,N,THREE.LuminanceFormat);t.magFilter=t.minFilter=THREE.LinearFilter;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.needsUpdate=true;SEA73.tex=t}
 function sea73K(x,z){const N=SEA73.N,i=Math.floor(x/WS*N),j=Math.floor(z/WS*N);return(i<0||j<0||i>=N||j>=N)?-1:j*N+i}
 function seaDeep(x,z){if(!SEA73.m)return false;const k=sea73K(x,z);return k<0?true:SEA73.m[k]===1}
-function seaShore(x,z){if(!SEA73.d)return 255;const k=sea73K(x,z);return k<0?255:SEA73.d[k]}
 function sea73Water(){if(!water||!SEA73.tex)return;const M=water.material;let f=M.fragmentShader;
  const A='float t=smoothstep(0.,3.,d+n*.4);vec3 c=mix(cS,cD,t);';if(f.indexOf(A)<0||f.indexOf('tDp')>=0)return;
  f=f.replace('uniform sampler2D tH;','uniform sampler2D tH,tDp;').replace(A,
@@ -55,7 +54,4 @@ function sea73Water(){if(!water||!SEA73.tex)return;const M=water.material;let f=
  M.uniforms.tDp={value:SEA73.tex};M.fragmentShader=f;M.needsUpdate=true}
 {const _bt=buildTerrain;buildTerrain=function(){_bt.apply(this,arguments);try{sea73Build();sea73Water()}catch(e){console.error('깊은 바다',e)}}}
 /* 지도에도: 깊은 바다는 조금 더 진하게 */
-function sea73Map(){if(!SEA73.m||!MAPC)return;const c=MAPC.getContext('2d'),im=c.getImageData(0,0,WS,WS),D=im.data;
- for(let j=0;j<WS;j++)for(let i=0;i<WS;i++){if(hAt(i+.5,j+.5)>=0)continue;const k=(j*WS+i)*4;if(seaDeep(i+.5,j+.5)){D[k]*=.8;D[k+1]*=.84;D[k+2]*=.9}else{D[k]=D[k]+(150-D[k])*.18;D[k+1]=D[k+1]+(214-D[k+1])*.18;D[k+2]=D[k+2]+(226-D[k+2])*.18}}
- c.putImageData(im,0,0);SEA73.map=1}
 

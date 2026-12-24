@@ -53,14 +53,13 @@ function plFall(dt){const g=groundY(P.x,P.z),tg=WTR.st==='swim'?-.6:g;   /* 헤�
 const turn=(a,b,k)=>{let d=b-a;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;return a+d*Math.min(1,k)};
 function unstuck(){if(walk(P.x,P.z,.42,P)===null)return;for(let r=.3;r<14;r+=.3)for(let a=0;a<16;a++){const x=P.x+Math.cos(a*.39)*r,z=P.z+Math.sin(a*.39)*r;if(walk(x,z,.42,P)===null){P.x=x;P.z=z;return}}P.x=S.home.x;P.z=S.home.z}
 const curId=()=>{const q=S.quick[S.sel];return q&&WEAP[q]&&invN(q)>0?q:'fist'};
-const canChop=()=>{const c=curId();return c==='axe'||c==='chainsaw'};
 /* 48차: 설치 방향 = brot(-1 왼쪽 사선 · 0 정면 · 1 오른쪽 사선) × ROT_A(30°). 카메라를 돌릴 수 없어서 세 가지만 */
 const ROT_A=Math.PI/6,rotStep=()=>clamp(Math.round(brot)||0,-1,1),rotExt=(bx,bz,r)=>{const c=Math.abs(Math.cos(r)),n=Math.abs(Math.sin(r));return[c*bx+n*bz,n*bx+c*bz]};
 let adminBuildDegrees=0;
 function placementAngle(){return DEV.on?adminBuildDegrees*Math.PI/180:rotStep()*ROT_A}
 const ROT_N=['왼쪽 사선','정면','오른쪽 사선'];function rotNext(){if(DEV.on)adminBuildDegrees=(adminBuildDegrees+1)%360;else brot=brot===0?-1:brot===-1?1:0;if(typeof buildUI==='function')buildUI()}   /* [↻] 정면 → 왼쪽 → 오른쪽 → 정면 */
 /* 46차(기획자: '나무·바위가 너무 쉽게 부서져, 어느 정도 도끼질을 해야 부서지게, 전기톱은 더 빠르게'): 한 번에 깎는 양과 다음 휘두르기까지(초). 나무·바위 체력은 아래 OBJT_HP */
-const CHOP={hit:1,saw:2,cd:.42,sawCd:.3};   /* 25차: 전기톱도 나무를 벨 수 있어요(임시) */
+/* 25차: 전기톱도 나무를 벨 수 있어요(임시) */
 
 /* ---- combat ---- */
 function hitscan(ox,oz,dx,dz,range){return range}   /* 막는 것은 r95.js가 봐요 */
@@ -97,71 +96,40 @@ function throwNade(){if(!take('grenade',1))return;let dx=Math.sin(P.rot),dz=Math
  P.a.play('Throw',{once:1,lock:.5,force:1,speed:1.4});const m=mesh(GEO.grenade);m.scale.setScalar(.8);scene.add(m);nades.push({m,x:P.x,z:P.z,dx,dz,d,t:0,T:.75,y0:groundY(P.x,P.z)+1.6})}
 function explode(x,z,r,dmg){shake=.8;boom(x,groundY(x,z)+.6,z,r);if(dist(x,z,P.x,P.z)<r*.7)hurtPlayer(18)}
 /* ---- interaction ---- */
-function sLabel(s){const df=sdef(s);if(s.t==='lighthouse')return S.lh[s.li]?'빠른 이동':'불 켜기';if(df.loot===3)return S.looted[s.li]&&S.day-S.looted[s.li]<5?null:'폭파';if(s.t==='gen')return s.fuel>=GEN_CAP-1?null:invN('fuel')>0?'연료 넣기':'연료 필요';   /* 27차: 발전기는 연료 아이템으로 */if(df.loot)return S.looted[s.li]&&S.day-S.looted[s.li]<3?null:'열기';if(s.t==='market')return'거래';if(s.t==='ferry')return'배 타기';if(s.t==='vend')return'자판기';if(s.t==='recycle')return'팔기';if(s.t==='bench')return'작업대';if(s.t==='forge'||s.t==='blacksmith')return'제작';if(df.home)return s.own?'들어가기':null;if(s.t==='int_exit')return dist(P.x,P.z,s.x,s.z)<1.5||P.auto&&P.auto.s===s?'나가기':null;if(s.t==='stash')return'보관';if(s.t==='fire'&&Object.keys(S.inv).some(k=>ITEMS[k]&&ITEMS[k].ty==='fish'))return'요리';if(s.t==='mg'&&invN('ammoS')>0&&s.ammo<240)return'장전';if(df.tur&&s.own&&invN(df.tur.ammo)>0&&s.ammo<df.tur.cap)return'장전';if(s.own&&s.hp<s.max-1&&invN('wood')>0)return'수리';return null}
+/* 가까이 있는 구조물에 뜨는 버튼 글자(없으면 상호작용 없음). 보급 상자는 world111.js, 남의 집은 r107.js·raid111.js */
+function sLabel(s){const df=sdef(s);if(s.t==='gen')return invN('fuel')>0?'연료 넣기':'연료 필요';if(s.t==='vend')return'자판기';if(s.t==='recycle')return'팔기';if(df.home)return s.own?'들어가기':null;
+ if(s.t==='int_exit')return dist(P.x,P.z,s.x,s.z)<1.5?'나가기':null;if(s.t==='stash')return'보관';return null}
 /* 34차(기획자 11-19 22:01: '자판기나 거래상 같은 모든 것, 좀 더 많이 붙어야 상호작용하게. 좀 떨어져 있는데도 눌리냐'):
    상호작용은 몸이 대상에 거의 닿아야 돼요. reach = 대상 가장자리까지 거리(구조물은 충돌 상자 가장자리, 나무·바위는 몸통 반지름 바깥).
    몸 반지름이 0.42라 닿으면 0.42, TREACH(0.9)면 몸과 대상 사이가 반 뼘쯤. 배(통통배)는 물 위에 떠 있어서 항구마다 따로(ferThr) */
 const TREACH=.9;
-/* 배는 물에 떠 있어서 항구마다 부두에서 닿을 수 있는 거리가 달라요(0~1.6m) → 그 항구에서 가장 가까이 설 수 있는 자리 + 0.6m까지(처음 가까이 갈 때 한 번 재요) */
-function ferThr(s){if(s.fthr==null){let mg=9;for(let x=s.x-6;x<=s.x+6;x+=.15)for(let z=s.z-6;z<=s.z+6;z+=.15){if(!onDock(x,z)&&waterDepth(x,z)>DEEP-.05)continue;const g=sGap(x,z,s);if(g>=mg||walk(x,z,.42,P)!==null)continue;mg=g}s.fthr=Math.max(TREACH,mg+.6)}return s.fthr}
 function sGap(x,z,s){const d=sdef(s),dx=x-s.x,dz=z-s.z,c=Math.cos(s.r||0),sn=Math.sin(s.r||0),lx=dx*c-dz*sn,lz=dx*sn+dz*c;return Math.hypot(Math.max(0,Math.abs(lx)-d.bx),Math.max(0,Math.abs(lz)-d.bz))}
 function findNear(ox,oz,fx,fz,reach){let best=null,bs=1e9;const con=(d,o)=>{if(d<bs){bs=d;best=o}};
  if(S.bag&&dist(ox,oz,S.bag.x,S.bag.z)<reach+.4)con(-1,{k:'bag',x:S.bag.x,z:S.bag.z,lab:'가방 줍기',rr:1});
- for(const s of structs){const df=sdef(s),ex=Math.max(df.bx,df.bz);if(dist(ox,oz,s.x,s.z)>reach+2+ex)continue;if(sGap(ox,oz,s)>reach+(s.t==='ferry'?ferThr(s)-TREACH:0))continue;const lab=sLabel(s);if(lab)con(sGap(fx,fz,s),{k:'s',s,x:s.x,z:s.z,lab,rr:s.t==='ferry'?3.4:ex+.4})}
+ for(const s of structs){const df=sdef(s),ex=Math.max(df.bx,df.bz);if(dist(ox,oz,s.x,s.z)>reach+2+ex)continue;if(sGap(ox,oz,s)>reach)continue;const lab=sLabel(s);if(lab)con(sGap(fx,fz,s),{k:'s',s,x:s.x,z:s.z,lab,rr:ex+.4})}
  return best}
-const isTree=T=>T.drop&&T.drop[0]==='wood';
 /* 낚싯대를 들고 있으면 상호작용 없음(기획자 요청 6차): 던지기만 */
-/* 배편 자리 찾기(12차, 기획자: 낚싯대 등 무엇을 들고 있어도 배 가까이서 누르면 [배 타기]) */
-/* 배에서 내릴 자리: 그 항구 통통배 바로 앞(부두·땅에서 걸을 수 있는 가장 가까운 곳), 배를 등지고 서요 */
-/* 28차(기획자: '배에서 내릴 때 판자와 배 사이에 걸쳐서 낄 수 있으니 판자 가운데쯤에'): 배 옆 부두가 있으면 그 판자의 가운데 줄(폭 4.4m까지는 정가운데,
-   넓은 부두는 가장자리에서 1.4m 안쪽)에서 배와 가장 가까운 곳, 판자 끝에서도 0.9m 안쪽에 내려요. 걸을 수 없으면 가운데 줄을 따라 조금씩 비켜요. 없으면 예전 방식 */
-function ferryDockSpot(s){let best=null,bs=1e9;for(const d of DOCKS){if(dist(d.x,d.z,s.x,s.z)>Math.hypot(d.hw,d.hl)+7)continue;const ex=s.x-d.x,ez=s.z-d.z,blx=ex*d.c-ez*d.s,blz=ex*d.s+ez*d.c;
-  const gx=Math.max(0,Math.abs(blx)-d.hw),gz=Math.max(0,Math.abs(blz)-d.hl);if(Math.hypot(gx,gz)>5)continue;   /* 배에서 5m 안에 있는 판자만 */
-  const ins=d.hw<=2.2?d.hw:Math.min(1.4,d.hw*.5),lx=d.hw<=2.2?0:clamp(blx,-d.hw+ins,d.hw-ins),m=Math.min(.9,d.hl*.4),lz0=clamp(blz,-d.hl+m,d.hl-m);
-  for(let k=0;k<=20;k++){const lz=lz0+(k%2?1:-1)*Math.ceil(k/2)*.3;if(lz<-d.hl+m||lz>d.hl-m)continue;const x=d.x+lx*d.c+lz*d.s,z=d.z-lx*d.s+lz*d.c,db=dist(x,z,s.x,s.z);
-   if(db<1.6||walk(x,z,.42,P)!==null||onDock(x,z)!==d)continue;const sc=db+Math.abs(lz-lz0)*.5;if(sc<bs){bs=sc;best={x,z,rot:Math.atan2(x-s.x,z-s.z),dock:1}}break}}return best}
-function ferrySpot(i){const s=structs.find(q=>q.t==='ferry'&&q.pi===i);if(!s)return null;{const q=ferryDockSpot(s);if(q){q.p=PORTS[i];return q}}let best=null,bs=1e9;for(let r=1.7;r<5.2;r+=.15)for(let a=0;a<36;a++){const an=a/36*Math.PI*2,x=s.x+Math.cos(an)*r,z=s.z+Math.sin(an)*r,dk=onDock(x,z);if(!dk&&hAt(x,z)<.9)continue;if(walk(x,z,.42,P)!==null)continue;const sc=r-(dk?.35:0);if(sc<bs){bs=sc;best={x,z,rot:Math.atan2(x-s.x,z-s.z),p:PORTS[i]}}}return best}
-function ferryNear(){let b=null,bd=1e9;for(const s of structs){if(s.t!=='ferry'||dist(P.x,P.z,s.x,s.z)>8)continue;const g=sGap(P.x,P.z,s);if(g<=ferThr(s)&&g<bd){bd=g;b={k:'s',s,x:s.x,z:s.z,lab:'배 타기',rr:3.4}}}return b}   /* 34차: 낚싯대를 들었을 때 배 타기도 바짝 붙어야 */
-function findTarget(){if(bmode||P.dead||WTR.st==='swim'||fishing)return null;if(isRod(curId())&&!INT.on)return ferryNear();return findNear(P.x,P.z,P.x+Math.sin(P.rot)*1.1,P.z+Math.cos(P.rot)*1.1,TREACH)}
+function findTarget(){if(bmode||P.dead||WTR.st==='swim'||fishing)return null;if(isRod(curId())&&!INT.on)return null;return findNear(P.x,P.z,P.x+Math.sin(P.rot)*1.1,P.z+Math.cos(P.rot)*1.1,TREACH)}
 /* 34차(기획자: '조이스틱이 아닌 다른 곳을 터치했는데 캐릭터가 움직이면 이상하다, 멀리 있는 자판기를 클릭했다고 따라가는 것 없애라'):
    누르면 걸어가는 것(P.auto: 물건·문·배·낚시 자리·땅으로 걸어가기)을 모두 없앴어요. 움직임은 조이스틱으로만.
    worldTap(x,z) = 그 자리를 누름: 적이면 그쪽으로 공격, 낚싯대로 사거리 안 떼면 던지기, 바짝 붙은 대상이면 상호작용, 멀면 '더 가까이' 알림만 */
 function tapThing(x,z){if(S.bag&&dist(x,z,S.bag.x,S.bag.z)<1.2)return{k:'bag',x:S.bag.x,z:S.bag.z};let b=null,bd=1.4;
- for(const s of structs){if(dist(x,z,s.x,s.z)>9)continue;const g=sGap(x,z,s);if(g<bd&&(s.t==='ferry'||s.t==='int_exit'||sLabel(s))){bd=g;b={k:'s',s,x:s.x,z:s.z}}}
+ for(const s of structs){if(dist(x,z,s.x,s.z)>9)continue;const g=sGap(x,z,s);if(g<bd&&(s.t==='int_exit'||sLabel(s))){bd=g;b={k:'s',s,x:s.x,z:s.z}}}
  if(typeof plNear==='function'&&!INT.on){const p=plNear(x,z,1);if(p&&!b)b={k:'pl',pl:p,x:p.x,z:p.z}}return b}   /* 누른 자리의 상호작용 대상(가까이 있든 멀든) */
-const sameT=(a,b)=>!!a&&!!b&&a.k===b.k&&(a.k==='s'?a.s===b.s:a.k==='pl'?a.pl===b.pl:a.k==='o'?a.o===b.o:true);
+const sameT=(a,b)=>!!a&&!!b&&a.k===b.k&&(a.k==='s'?a.s===b.s:a.k==='pl'?a.pl===b.pl:true);
 function farHint(t){const y=(t.k==='s'?groundY(t.x,t.z)+Math.min(3.2,1.4+(sdef(t.s).s||1)*.5):groundY(t.x,t.z)+1.4);ftext(t.x,y,t.z,'더 가까이 가요','#fff3d6');sfx(300,.05,'sine',.03)}
 function worldTap(x,z){if(bmode||P.dead||busy)return 0;
  if(isRod(curId())&&!INT.on&&!fishing&&waterDepth(x,z)>.05&&WTR.st!=='swim'){const sp=spotAt(x,z);if(sp){if(inWater()){fishWarn('물 안에서는 낚시할 수 없어요. 물 밖으로 나가요');return 0}const d=dist(P.x,P.z,x,z);if(d<=ROD_R&&d>=1.6){castAt(x,z,sp);return 1}fishWarn(d>ROD_R?'너무 멀어요. 물가로 더 가까이 가서 던져요':'너무 가까워요');return 0}}
- const t=tapThing(x,z);if(!t)return 0;const tg=findTarget();if(sameT(tg,t)||t.k==='bag'&&tg&&tg.k==='bag'){target=tg;P.rot=Math.atan2(tg.x-P.x,tg.z-P.z)||P.rot;if(tg.k==='o'||tg.k==='pl')interact();else{inp.actEdge=true;interact();inp.actEdge=false}return 1}
+ const t=tapThing(x,z);if(!t)return 0;const tg=findTarget();if(sameT(tg,t)||t.k==='bag'&&tg&&tg.k==='bag'){target=tg;P.rot=Math.atan2(tg.x-P.x,tg.z-P.z)||P.rot;if(tg.k==='pl')interact();else{inp.actEdge=true;interact();inp.actEdge=false}return 1}
  farHint(t);return 0}
-const LOOT=[['ammoS',12,22],['can',1,2],['cloth',2,3],['powder',2,4],['bandage',1,1],['wood',4,8]];
-/* 36차: 상자 안에 들어갈 것(예전에 열자마자 가방에 넣던 것과 같은 양). 이미 가진 총처럼 하나만 갖는 것(one)은 고철로 바꿔요 */
-function lootGen(s){const df=sdef(s),got={};const add=(k,n)=>got[k]=(got[k]||0)+n;
- if(df.loot===4)Object.assign(got,SPLOOT());
- else if(df.loot===3){add('coin',80+(Math.random()*60|0));add('ammoS',70);add('powder',8);add('scrap',14);add('can',3);add('bandage',2);add(pick(['rifle','shotgun','smg']),1)}
- else if(df.loot===2){add('coin',200+(Math.random()*400|0));add('powder',4);add('ammoS',12);add('scrap',6);if(Math.random()<.35)add(pick(['rifle','shotgun']),1)}
- else{add('scrap',3+(Math.random()*4|0));for(let i=0;i<2;i++){const l=pick(LOOT);add(l[0],l[1]+(Math.random()*(l[2]-l[1]+1)|0))}}
- if(mainlandSupply(s))for(const k in got)if(restrictedSupplyItem(k))delete got[k];
- for(const k in got)if(k!=='coin'&&ITEMS[k]&&ITEMS[k].one&&invN(k)){delete got[k];add('scrap',df.loot===3?12:df.loot===4?8:6)}
- return got}
+let lootGen=()=>({});   /* 상자 내용은 catalog.js */
 function interact(){const t=target;if(!t)return;
- if(t.k==='o'){if(P.cd>0)return;const o=t.o,T=OBJT[o.t];P.cd=curId()==='chainsaw'?CHOP.sawCd:CHOP.cd;P.rot=Math.atan2(o.x-P.x,o.z-P.z);
-  if(isTree(T)&&!canChop()){P.cd=.9;P.auto=null;toast(invN('axe')||invN('chainsaw')?'가방에서 손도끼나 전기톱을 장착해야 나무를 벨 수 있어요':'나무는 손도끼나 전기톱으로만 벨 수 있어요. 상인에게 받거나 제작해요');sfx(240,.06,'square',.03);return}
-  if(T.berry){P.a.play('PickUp',{once:1,lock:.4,force:1,speed:1.6})}else{P.a.play(toolSwing(curId()),{once:1,lock:.34,force:1,speed:1.6});sfx(o.t===3?330:o.t===5?520:170,.06,'square',.04)}
-  o.hp-=curId()==='chainsaw'?CHOP.saw:CHOP.hit;o.sh=.28;depSet.add(t.key);puff(o.x,groundY(o.x,o.z)+1.2,o.z,o.t===3?0xb9c0c9:o.t===5?0x8a929c:0x6fae5a,4);
-  if(o.hp<=0){const n=(T.drop[0]==='wood'||T.drop[0]==='stone')&&typeof DROP96!=='undefined'?DROP96[0]+Math.floor(Math.random()*(DROP96[1]-DROP96[0]+1)):T.drop[1]+(Math.random()<.4?1:0);   /* 96차: 나무·바위 4~8개 */give(T.drop[0],n);ftext(o.x,groundY(o.x,o.z)+2.6,o.z,`+${n} ${ITEMS[T.drop[0]].n}`,'#b8f0c0');o.re=T.re;depSet.add(t.key);sfx(520,.1);hudDirty=true}refreshObj(o);return}
  if(!inp.actEdge)return;
  if(t.k==='bag'){for(const k in S.bag.inv)if(S.bag.inv[k]>0)give(k,S.bag.inv[k]);S.bag=null;placeBag();P.a.play('PickUp',{once:1,lock:.5,force:1});toast('가방을 되찾았어요!');jingle([523,784]);hudDirty=true;return}
  const s=t.s,df=sdef(s);
- if(s.t==='lighthouse'){if(!S.lh[s.li]){S.lh[s.li]=1;toast('🗼 등대에 불을 켰어요! 불 켜진 등대끼리 빠르게 오갈 수 있어요');jingle([523,659,784,1047]);hudDirty=true}else openPanel('lh');return}
- if(df.tur){const T=df.tur,n=Math.min(T.load,invN(T.ammo),T.cap-s.ammo);take(T.ammo,n);s.ammo+=n;sfx(500,.08);sfx(760,.05,'square',.03);ftext(s.x,groundY(s.x,s.z)+2.7,s.z,`탄약 ${s.ammo}/${T.cap}`,'#ffe08a');hudDirty=true;return}
  if(s.t==='gen'){if(!invN('fuel')){toast('발전기에는 연료(기름통)를 넣어요. 상점에서 받을 수 있어요');sfx(240,.06,'square',.03);return}const n=Math.min(invN('fuel'),Math.ceil((GEN_CAP-s.fuel)/GEN_PER));take('fuel',n);s.fuel=Math.min(GEN_CAP,s.fuel+n*GEN_PER);sfx(300,.1,'square',.04);ftext(s.x,groundY(s.x,s.z)+2.2,s.z,`연료 ${Math.ceil(s.fuel/60)}분`,'#ffe08a');hudDirty=true;return}
  if(df.loot){if(inp.actEdge&&typeof boxOpen==='function')boxOpen(s);return}   /* 36차: 보급 상자·보물 상자·벙커·특수 보급은 바로 먹지 않고 상자 창(ui.js boxOpen) */
- if(s.t==='market')openPanel('shop');else if(s.t==='ferry'){FERRY.from=s.pi|0;openPanel('ferry')}else if(s.t==='vend'){VENDAT=s.pi|0;openPanel('vend')}else if(s.t==='recycle')openPanel('recycle');else if(s.t==='bench')openPanel('bench');else if(s.t==='forge'||s.t==='blacksmith')openPanel('craft');else if(s.t==='stash')openPanel('stash');else if(s.t==='fire')openPanel('cook');
- else if(df.home)intEnter(s);else if(s.t==='int_exit')intLeave();
- else if(s.t==='mg'){const n=Math.min(40,invN('ammoS'),240-s.ammo);take('ammoS',n);s.ammo+=n;sfx(500,.08);ftext(s.x,groundY(s.x,s.z)+2.6,s.z,`탄약 ${s.ammo}`,'#ffe08a');hudDirty=true}
- else if(s.own){take('wood',1);s.hp=Math.min(s.max,s.hp+s.max*.34);sfx(300,.07,'square',.04);P.a.play('1H_Melee_Attack_Chop',{once:1,lock:.3,force:1,speed:1.7})}}
+ if(s.t==='vend'){VENDAT=s.pi|0;openPanel('vend')}else if(s.t==='recycle')openPanel('recycle');else if(s.t==='stash')openPanel('stash');else if(df.home)intEnter(s);else if(s.t==='int_exit')intLeave()}
 /* ---- building ---- */
 function setBuild(m){if(!bmode&&m){brot=0;adminBuildDegrees=0}bmode=m;if(ghost){scene.remove(ghost);ghost=null}if(m&&m!=='demo'){ghost=new THREE.Mesh(GEO[BUILDS[m].g],new THREE.MeshBasicMaterial({color:0x66dd77,transparent:true,opacity:.55,depthWrite:false}));ghost.scale.setScalar(BUILDS[m].s);scene.add(ghost)}if(typeof buildUI==='function')buildUI()}
 /* ---- 설치 금지 구역 (기획자 요청): 등대·보급지·항구 둘레에 그곳보다 조금 큰 원. 설치할 때만 빨갛게 보여요 ----
@@ -242,7 +210,6 @@ function placeBuild(){if(bmode==='demo'){let b=null,bd=3.6;for(const s of struct
 /* ---- raids ---- */
 function steer(e,tx,tz,sp,dt){const an=Math.atan2(tx-e.x,tz-e.z);for(const off of[0,.6,-.6,1.2,-1.2,1.9,-1.9]){const a=an+off*e.side,nx=e.x+Math.sin(a)*sp*dt,nz=e.z+Math.cos(a)*sp*dt,b=canStep(e,nx,nz,Math.sin(a),Math.cos(a))?walk(nx,nz,.42,e):true;
   if(b===null){e.x=nx;e.z=nz;e.rot=turn(e.rot,a,dt*10);return true}}e.side=-e.side;return false}
-const nearForge=()=>structs.some(s=>(s.t==='forge'||s.t==='blacksmith')&&dist(s.x,s.z,P.x,P.z)<9);
 
 
 /* ---- per-frame ---- */

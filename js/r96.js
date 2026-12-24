@@ -4,18 +4,10 @@
    ② 창이 화면 밖으로 잘리지 않게(위아래 여백·보이는 영역 맞춤) · 랜덤 자판기·파란 자판기에 물고기·식물 안 나옴.
    ③ 건설: 화면을 누르면 미리보기만 그 자리로, 설치·철거는 오른쪽 조이스틱(🔨)으로만. 돌리기 45°씩 8방향(텐트·집은 정면·좌우 45°),
       격자 버튼 없애고 가까이 대면 딱 붙어요(붙이는 거리 0.9m).
-   ④ 고급 작업대 [🔧 부착물] 탭: 총 칸 + 부착물 칸 → 붙이기(총마다 하나, 강화원석을 먼저 달면 전부 하나씩) · 칩을 누르면 떼기.
-      효과: 레이저 = 조준하는 동안 빨간 줄 · 손잡이 = 탄퍼짐 절반 · 소음기 = 소리 작게 + 쏘는 간격 0.8배 · 조준경 = 사거리 1.2배.
-   ⑤ 부적 없앰 · 거대 동굴게는 사냥 도감에서 빠지고, 잡을 때마다 버섯 밭 키트 · 30만 동전 · 강화원석 중 하나.
-   ⑥ 도색 작업대: 내 장식·포탑 등을 페인트로 칠하기(가장 많이 차지하는 색 부분을 그 색으로, 음영은 그대로).
    ⑦ 구조물: 맞으면 위에 남은 체력, 1분 안 맞으면 3분에 걸쳐 다시 가득.
    ⑧ 발전기 하나 = 전력 40, 작업대 창에 구역 안 발전기 수·총 전력·전기 쓰는 것 목록.
-   ⑨ 제련기 = 화로처럼 칸 셋(광석 칸 20개까지 한 종류 · 연료 칸 · 주괴 칸).
    ⑩ 새우 미끼 3분(입질 20% 빨리) · 지렁이 미끼 5분(영웅·전설 1.5배) — 가방에서 누르면 써요.
-   ⑪ 보따리 = 삼베 자루 색 · 나무·바위 더 적게, 부수면 4~8개 · 보급 상자는 다 비우거나 연 지 1분이면 사라졌다가 다시 채워질 때 나타나요.
-   ⑫ 작물은 굽지 않아요(구운 ○○ 없앰) · 딸기·칠리·아보카도·포도 삭제 · 맵의 식물 모두 없앰 · 3×3 텃밭 위에 심으면 20% 빨리 자라요.
-   ⑬ 벽 분지 특수 보급지: 안쪽 가장자리 바위 줄·보이지 않는 벽을 없애 테두리에서 바로 뛰어내려 들어가요. */
-const R96={};
+*/
 
 /* ================= ① 터치 상호작용 ================= */
 const TAP96={id:null,x:0,y:0,t:0,hintT:0};
@@ -104,39 +96,11 @@ if(ITEMS.bait_worm)ITEMS.bait_worm.d='가방에서 누르면 써요: 5분 동안
 
 /* ================= ⑪ 보따리 · 나무·바위 · 보급 상자 ================= */
 {const _ad=addDrop;addDrop=function(x,z,items){const n=drops.length;_ad.apply(this,arguments);const d=drops[drops.length-1];if(drops.length>n&&d&&GEO.r96_bundle){d.m.geometry=GEO.r96_bundle;d.m.scale.setScalar(1)}}}
-const DROP96=[4,8];
-const SV96={op:{},anim:[]};
-const sv96Crate=s=>!!(s&&s.li&&typeof r93Cd==='function'&&r93Cd(s.li));
-function sv96Gone(s,quiet){if(s.gone96)return;s.gone96=1;s.ox96=s.x;s.oz96=s.z;if(target&&target.s===s)target=null;
- if(panel==='box'&&typeof BOX!=='undefined'&&BOX.s===s){closePanel();toast('보급 상자가 사라졌어요')}
- if(quiet||!s.m){if(s.m)s.m.visible=false;s.x+=9000;return}
- const y=s.m.position.y;try{puff(s.x,y+.6,s.z,0xd9c9a4,10,.7)}catch(e){}sfx(320,.12,'sine',.03);SV96.anim=SV96.anim.filter(a=>a.s!==s);SV96.anim.push({s,t0:performance.now(),y,out:1});s.x+=9000}
-function sv96Back(s){if(!s.gone96)return;s.gone96=0;s.x=s.ox96;s.z=s.oz96;if(s.m){const a0=SV96.anim.find(a=>a.s===s);if(a0&&a0.out){s.m.position.y=a0.y}SV96.anim=SV96.anim.filter(a=>a.s!==s);s.m.visible=true;s.m.scale.setScalar(.01);SV96.anim.push({s,t0:performance.now(),y:s.m.position.y,out:0})}try{puff(s.x,groundY(s.x,s.z)+.4,s.z,0xffffff,6,.5)}catch(e){}}
-function sv96Tick(){if(mode!=='play'||!S)return;const now=Date.now();if(!S.lootT)S.lootT={};
- for(const s of structs){if(!s.li||!(s.gone96||sv96Crate(s)))continue;const li=s.li;
-  if(s.gone96){if(!S.looted||!S.looted[li])sv96Back(s);continue}
-  if(!S.looted||!S.looted[li])continue;const t0=S.lootT[li]||now,b=S.box&&S.box[li];
-  const empty=!b||typeof boxLeft==='function'&&!boxLeft(b);if(empty||now-t0>=60e3)sv96Gone(s,now-t0>90e3)}}
-setInterval(()=>{try{sv96Tick()}catch(e){console.error('96차 보급',e)}},500);
-{const _ue=updEnv;updEnv=function(dt){const r=_ue.apply(this,arguments);try{for(let i=SV96.anim.length-1;i>=0;i--){const a=SV96.anim[i],m=a.s.m;if(!m){SV96.anim.splice(i,1);continue}const k=Math.min(1,(performance.now()-a.t0)/700);
-   if(a.out){const v=1-k*k;m.scale.setScalar(Math.max(.01,v));m.position.y=a.y-k*.5;if(k>=1){m.visible=false;m.position.y=a.y;m.scale.setScalar(1);SV96.anim.splice(i,1)}}
-   else{const v=k<.7?k/.7*1.12:1.12-(k-.7)/.3*.12;m.scale.setScalar(Math.max(.01,v));if(k>=1){m.scale.setScalar(1);SV96.anim.splice(i,1)}}}}catch(e){}return r}}
-{const _sl=sLabel;sLabel=function(s){if(s&&s.gone96)return null;return _sl.apply(this,arguments)}}
 
 /* ================= 모양(보따리 · 버섯 밭 · 강화원석) ================= */
 function r96Geo(){
  {const SK=0xd4b483,SK2=0xbf9d68,TW=0x7a5530,p=[pt(new THREE.SphereGeometry(.3,16,11),SK,[0,.24,0],0,[1,.78,1]),pt(cyl(.1,.15,.13,12),SK2,[0,.45,0]),pt(new THREE.TorusGeometry(.12,.03,6,14),TW,[0,.45,0],[Math.PI/2,0,0])];
   for(let k=0;k<5;k++){const a=k*1.26;p.push(pt(new THREE.ConeGeometry(.055,.2,6),SK,[Math.cos(a)*.07,.58,Math.sin(a)*.07],[Math.sin(a)*.5,0,-Math.cos(a)*.5]))}
   p.push(pt(box(.16,.13,.02),0xc9a46e,[.12,.25,.28],[0,.35,.1]));for(let k=0;k<4;k++)p.push(pt(box(.012,.03,.012),0x8a6a40,[.06+k*.04,.25,.295],[0,.35,0]));   /* 덧댄 천 + 바늘땀 */
-  const g=mg(p);if(typeof lkSmooth==='function')lkSmooth(g,50);GEO.r96_bundle=g}
- {const W=0x8a5a36,W2=0x6e4529,SO=0x4b3426,p=[];for(const [x,z,w,d] of[[0,-.95,2.1,.18],[0,.95,2.1,.18],[-.95,0,.18,1.9],[.95,0,.18,1.9]])p.push(pt(box(w,.32,d),W,[x,.16,z]));
-  p.push(pt(box(1.75,.1,1.75),SO,[0,.22,0]));for(const x of[-.95,.95])for(const z of[-.95,.95])p.push(pt(cyl(.11,.11,.4,8),W2,[x,.2,z]));
-  for(let k=0;k<6;k++)p.push(pt(cyl(.07,.08,1.3,6),0x7b5b3a,[-.6+k*.24,.32,(k%2?.25:-.3)],[Math.PI/2,0,.3*(k%3-1)]));   /* 썩은 통나무(버섯이 자라는 곳) */
-  GEO.r96_mushbed=mg(p);
-  const q=[],C=[[0xc8452f,0xf7f0e3],[0xb98a5a,0xf0e2c8],[0x7d5cc4,0xe6d9ff]];for(let k=0;k<9;k++){const [a,b]=C[k%3],x=-.65+(k%3)*.65+((k*37)%7-3)*.04,z=-.6+((k/3)|0)*.6,h=.18+(k%4)*.05,r=.11+(k%3)*.04;
-   q.push(pt(cyl(.035,.045,h,6),0xf2e8d5,[x,.28+h/2,z]),pt(new THREE.SphereGeometry(r,10,6,0,Math.PI*2,0,Math.PI/2),a,[x,.28+h,z],0,[1,.75,1]));if(k%3===0)q.push(pt(new THREE.SphereGeometry(.025,6,4),b,[x+r*.4,.28+h+r*.55,z]))}
-  GEO.r96_mush96=mg(q);GEO.r96_mushbed_i=mg([GEO.r96_mushbed.clone(),GEO.r96_mush96.clone()])}
- {const p=[pt(new THREE.OctahedronGeometry(.3,0),0xff8a3d,[0,.38,0],0,[1,1.35,1]),pt(new THREE.OctahedronGeometry(.17,0),0xffd27a,[.22,.2,.08],[.4,.3,0],[1,1.4,1]),pt(new THREE.OctahedronGeometry(.14,0),0xff5f5f,[-.2,.17,-.05],[-.3,.5,.2],[1,1.3,1]),pt(cyl(.38,.44,.12,8),0x6c6873,[0,.06,0])];GEO.r96_stone=mg(p)}}
+  const g=mg(p);if(typeof lkSmooth==='function')lkSmooth(g,50);GEO.r96_bundle=g}}
 {const _bg=lkBuildGeo;lkBuildGeo=function(){_bg.apply(this,arguments);try{r96Geo()}catch(e){console.error('96차 모양',e)}}}
-ITEMS.kit_mushbed.ic='r96_mushbed_i';
-{const _as=addStruct;addStruct=function(o){const s=_as.apply(this,arguments);if(s&&s.t==='mushbed'&&s.m&&GEO.r96_mush96&&!s.m.getObjectByName('mush96')){const m=mesh(GEO.r96_mush96);m.name='mush96';s.m.add(m);mb96Vis(s)}return s}}

@@ -79,13 +79,6 @@ const LH_SITES=[[491,898,'남쪽 바다 등대'],[250,892,'남서 등대'],[86,2
 const LH_ISLE=[0,1,2,3,4,5,6,7];   /* 104차(기획자: 동굴 말고 모든 섬 제거): 등대 바위섬 다섯(1·2·5·6·7)도 땅째 없앰 — 남는 바위섬은 4(가운데 동굴)뿐 */   /* 55차: 바위섬 대신 새 섬(NEWISLE)이 된 등대 자리 — 바위섬 땅·바위·설치 금지 원·'등대 둘레' 규칙을 빼요 */
 const lhD=(x,z)=>{let b=1e9;for(const q of LH_SITES){if(LH_ISLE.some(i=>LH_SITES[i]===q))continue;const ex=x-q[0],ez=z-q[1];if(ex>20||ex<-20||ez>20||ez<-20)continue;const d=Math.hypot(ex,ez);if(d<b)b=d}return b};
 /* 기획자가 찍은 낚시 포인트. A=등대 앞바다(좋은 물고기), B=해안. 등대 한가운데(땅 위)에 찍힌 점은 water.js가 그 등대섬 바로 앞 물로 옮겨요 */
-const FISH_PTS_A=[[250,892,'메모2'],[928,527,'메모7'],[836,889,'메모8'],[239,892,'메모17'],[255,904,'메모19'],
- [841,899,'항구5'],[914,524,'항구7'],[937,538,'항구9'],[76,281,'항구12'],[84,288,'항구13'],[575,74,'항구14'],[554,77,'항구15'],
- ];
-const FISH_PTS_B=[[677,672],[681,669],[685,666],[727,641],[729,622],[760,622],[790,597],[804,572],[804,567],[785,508],[765,496],[719,475],[695,477],[639,536],[621,558],[599,591],
- [580,590],[586,587],[513,581],[465,557],[457,574],[445,615],[457,522],[427,478],[418,455],[404,450],[402,447],[421,438],[442,375],[534,324],[537,322],[540,319],
- [545,242],[509,197],[505,195],[456,189],[451,191],[363,218],[345,231],[345,236],[313,227],[318,227],[244,293],[217,302],[160,376],[157,379],[115,457],[127,493],
- [182,582],[181,578],[207,656],[212,660],[219,664],[279,688],[273,690],[307,707],[359,753],[393,753],[431,775],[478,785],[516,766],[514,761],[597,728],[650,695]];
 function lhRock(x,z,h,sd){for(let i=0;i<LH_SITES.length;i++){if(LH_ISLE.includes(i))continue;const q=LH_SITES[i],ex=x-q[0],ez=z-q[1];if(ex>18||ex<-18||ez>18||ez<-18)continue;const d=Math.hypot(ex,ez),an=Math.atan2(ez,ex),w=1+.12*Math.sin(an*3+i*1.7)+.07*Math.sin(an*5+i)+(noise(x*.3+i*9,z*.3,sd+70)-.5)*.2,e=d/w;
   if(e>15)continue;const t=sm(6.6,14,e),pr=LH_TOP-5*Math.pow(t,.85)+(e>6.6?(noise(x*.6,z*.6+i*5,sd+71)-.5)*.5*(1-t):0);if(pr>h)h=pr}return h}
 function rawH(x,z,sd,noVil){let land=0,bi=-1;for(let i=0;i<ISL.length;i++){const I=ISL[i],m=I.br||I.r*1.45;if(x-I.x>m||I.x-x>m||z-I.z>m||I.z-z>m)continue;const k=islK(I,x,z,sd);if(k>land){land=k;bi=i}}
@@ -256,9 +249,6 @@ function restrictedSupplyItem(id){
   return restrictedSupplyIds.has(id)||item?.eq==='hat'||id.startsWith('bar_')||
     /^plastic(?:_|$)/.test(id)||/^(?:kit_)?boat(?:_|[0-9]|$)/.test(item?.b||id)||
     (item?.ty==='gun'&&id!=='pistol'&&id!=='crossbow');
-}
-function mainlandSupply(s){
-  return (sdef(s).loot===1||sdef(s).loot===2||sdef(s).loot===4)&&islAt(s.x,s.z)===ISL[0];
 }
 const vendPool=()=>Object.keys(ITEMS).filter(k=>{const it=ITEMS[k];if(!it.p||it.nov||restrictedSupplyItem(k))return false;if(/^c?f_/.test(k)){const f=FISH.find(q=>q.id===k.replace(/^c/,''));return f&&!f.old}return true});
 function vendItems(pi,now){const hr=Math.floor((now||Date.now())/VEND.per),pool=vendPool(),out=[];let k=0;
