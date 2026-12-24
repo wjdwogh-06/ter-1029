@@ -17,16 +17,6 @@ function initRenderer(){R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powe
  R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;scene.background=new THREE.Color(0xbfe3f2);scene.fog=new THREE.Fog(0xbfe3f2,55,185);
  sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.06;Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:150});scene.add(hemi,sun,sun.target)}
 /* material: vertex colours + snow in the north */
-function snowMat(m){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
- #ifdef USE_COLOR
- vec4 wp4=vec4(transformed,1.0);vec3 wn=objectNormal;
- #ifdef USE_INSTANCING
- wp4=instanceMatrix*wp4;wn=mat3(instanceMatrix)*wn;
- #endif
- wp4=modelMatrix*wp4;wn=normalize(mat3(modelMatrix)*wn);
- float sf=smoothstep(.32,.72,wn.y);
- vColor.rgb=mix(vColor.rgb,vec3(.84,.89,.96),sf*.92);
- #endif`)};return m}
 const MAT=new THREE.MeshLambertMaterial({vertexColors:true}),MATT=new THREE.MeshLambertMaterial({vertexColors:true}),C3=new THREE.Color();
 const TERR=new THREE.MeshLambertMaterial({vertexColors:true});   /* 땅 셰이더는 nature.js */
 const mesh=(g,m=MAT,sh=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=sh;o.receiveShadow=sh;return o};
@@ -168,7 +158,6 @@ const OBJT=[{g:'tree_single_A',s:[3.4,4.4],hp:4,r:.45,drop:['wood',3],re:260,stu
  {g:'trees_A_small',s:[3.6,4.4],hp:9,r:1.5,drop:['wood',8],re:420,stump:1,lab:'베기'},{g:'rock_single_E',s:[4.6,6.6],hp:6,r:1.1,drop:['stone',3],re:420,lab:'캐기'},
  {g:'bush',s:[1,1.3],hp:1,r:0,drop:['berry',2],re:200,berry:1,lab:'따기'},{g:'scrap',s:[1.5,1.9],hp:4,r:.9,drop:['scrap',3],re:900,lab:'뒤지기'}];
 let objs=new Map(),regions=[];const POI={camps:[],wrecks:[],springs:[],guards:[],lh:[],bunk:[]};
-const okey=(x,z)=>((z/CELL)|0)*CN+((x/CELL)|0);
 function genObjects(sd){objs=new Map();
  // points of interest
  POI.lh=LHS;POI.bunk=[];POI.camps=[];POI.wrecks=[];POI.springs=[];POI.guards=[];

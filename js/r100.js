@@ -46,8 +46,6 @@ if(typeof help99==='function'){const _h=help99;help99=function(){return _h.apply
  .replace('가운데 바위섬 동굴엔 광물과 거대 동굴게가 있어요','가운데 바위섬 동굴엔 광물이 있어요'))}}
 
 /* ---------- ③ 수달섬과 다리 ---------- */
-if(typeof otBuild!=='undefined')otBuild=function(){};
-if(typeof otWorn!=='undefined')otWorn=function(){return 0};
 {const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(let i=NOB.length-1;i>=0;i--)if(NOB[i].k==='otter')NOB.splice(i,1)}}
 if(typeof PLACES!=='undefined')for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].k==='otter')PLACES.splice(i,1);
 /* 섬이 사라져 던질 땅이 없어진 낚시 포인트(옛 섬 가운데 90m 안, 둘레 9.5m 안에 마른 땅 없음)는 빼요 */

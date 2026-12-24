@@ -20,24 +20,3 @@ const R81_BASE={minebase:'minetent',fhouse:'wtent',oilbase:'wtent'};
    if(S.home&&near(S.home.x,S.home.z))S.home={x:VIL.x,z:VIL.z};if(S.px!=null&&near(S.px,S.pz)){S.px=VIL.x;S.pz=VIL.z}}
   return r}}
 
-/* ---------- ② 자판기 묶음 ---------- */
-const VS81={pi:{fish:8,plant:9,otter:10},at:{}};
-/* 한 줄: 랜덤 자판기(x) · 재활용 쓰레기통 · 일반 자판기, 앞(+z)을 zf에 맞춰요 */
-function vs81Row(x,zf){const rc=x+VEND_GAP,pv=rc+DECO.recycle.bx+.3+DECO.pvend.bx;return[['vend',x,zf-DECO.vend.bz],['recycle',rc,zf-DECO.recycle.bz],['pvend',pv,zf-DECO.pvend.bz]]}
-/* 막힘: 물·구조물, 그리고 나중에 치워지지 않을(CLEARS 밖) 나무·바위 */
-function vs81Blk(x,z,r){if(hAt(x,z)<.12)return true;const cx=(x/CELL)|0,cz=(z/CELL)|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const o=objs.get((cz+j)*CN+cx+i);if(!o||o.re>0)continue;const rr=OBJT[o.t].r;if(rr&&(x-o.x)**2+(z-o.z)**2<(rr+r)**2&&!CLEARS.some(c=>dist(o.x,o.z,c[0],c[1])<c[2]))return true}
- for(const s of structs){if(Math.abs(s.x-x)>6||Math.abs(s.z-z)>6)continue;if(inStruct(s,x,z,r))return true}return false}
-function vs81Fits(x,zf,ok){const R=vs81Row(x,zf),x0=x-DECO.vend.bx-.45,x1=R[2][1]+DECO.pvend.bx+.45,z0=zf-2.6,z1=zf+1.9;   /* 뒤로도 1.4m 넘게 비어야(뒤에 갇힌 칸이 안 생기게) */let lo=9,hi=-9;
- for(let zz=z0;zz<=z1+1e-6;zz+=.35)for(let xx=x0;xx<=x1+1e-6;xx+=.35){const h=hAt(xx,zz);if(h<.95||onDock(xx,zz)||(ok&&!ok(xx,zz)))return false;lo=Math.min(lo,h);hi=Math.max(hi,h);if(vs81Blk(xx,zz,.2))return false}
- return hi-lo<.22}
-function vs81Put(key,x,zf){const pi=VS81.pi[key],out=[];for(const [t,xx,zz] of vs81Row(x,zf))out.push(addStruct({t,x:xx,z:zz,r:0,pi,hp:1e9}));VS81.at[key]={x,zf,pi};return out}
-/* 기준점(상인·마당) 둘레를 가까운 곳부터 찾아요 */
-function vs81Find(key,ax,az,rMin,rMax,ok){const C=[];for(let r=rMin;r<=rMax;r+=.5)for(let a=0;a<24;a++){const th=a/24*Math.PI*2;C.push([ax+Math.cos(th)*r-1.8,az+Math.sin(th)*r,r])}
- for(const [x,zf] of C)if(vs81Fits(x,zf,ok))return vs81Put(key,x,zf);console.warn('81차 자판기 자리를 못 찾음',key);return null}
-function vs81Place(){
- /* 낚시섬: 캠프 마당(모닥불) 둘레, 울타리 안 */
- try{if(typeof FNPC!=='undefined'&&FNPC){let A=[FNPC.x,FNPC.z],bd=30;for(const s of structs)if(s.t==='fire'){const d=Math.hypot(s.x-FNPC.x,s.z-FNPC.z);if(d<bd){bd=d;A=[s.x,s.z]}}
-   const F=FISHISLE,cx=F.x+F.cx,cz=F.z+F.cz;vs81Find('fish',A[0],A[1],3.5,16,(x,z)=>Math.abs(x-cx)<F.rx-2&&Math.abs(z-cz)<F.rz-2)}}catch(e){console.error('81차 낚시섬 자판기',e)}
- /* 수달섬: 섬 가운데 둘레(두 상인 사이) */
- try{if(typeof OTR!=='undefined')vs81Find('otter',OTR.x,OTR.z,2,16,(x,z)=>Math.hypot(x-OTR.x,z-OTR.z)<30)}catch(e){console.error('81차 수달섬 자판기',e)}}
-{const _bp=buildPorts;buildPorts=function(){_bp.apply(this,arguments);vs81Place()}}

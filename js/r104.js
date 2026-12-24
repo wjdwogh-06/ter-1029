@@ -18,8 +18,6 @@ const r104Gone=id=>{const it=ITEMS[id];if(!it)return;R104.gone[id]=it.n;REMOVED.
 const r104OnGone=(x,z)=>R104.isl.some(c=>Math.hypot(x-c[0],z-c[1])<c[2])&&hAt(x,z)<.3;
 
 /* ---------- ② 없앤 섬 위 장소 ---------- */
-if(typeof plFishCamp!=='undefined')plFishCamp=function(){};          /* 까마귀섬: 낚시섬 철조망·문·낚시 가게 */
-if(typeof plPlantIsle!=='undefined')plPlantIsle=function(){};        /* 바람섬: 식물섬 바위 언덕·문·식물 가게 */
 /* 105차: 해달섬·띠섬·산장·돌다리는 되살렸어요(기획자) */
 if(typeof PLACES!=='undefined')for(let i=PLACES.length-1;i>=0;i--)if(['fish','pis'].includes(PLACES[i].k))PLACES.splice(i,1);
 {const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(let i=NOB.length-1;i>=0;i--)if(['fish','pis'].includes(NOB[i].k))NOB.splice(i,1)}}

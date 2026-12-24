@@ -71,12 +71,6 @@ function m74bake(g,amb){const P=g.attributes.position,N=g.attributes.normal,C=g.
   e[i*3]=C.getX(i)*(o[0]*.55+a);e[i*3+1]=C.getY(i)*(o[1]*.55+a);e[i*3+2]=C.getZ(i)*(o[2]*.55+a)}g.setAttribute('aEm',new THREE.BufferAttribute(e,3));return g}
 
 /* ---------- 바닥·바위 그림(작은 캔버스) ---------- */
-function m74tex(kind){const N=kind?128:128,cv=document.createElement('canvas');cv.width=kind?64:N;cv.height=N;const x=cv.getContext('2d');
- if(!kind){x.fillStyle='#cfcac4';x.fillRect(0,0,N,N);for(let i=0;i<900;i++){const px=hash(i,1,7)*N,py=hash(i,2,7)*N,r=.6+hash(i,3,7)*2.2;x.fillStyle=i%3?'rgba(70,62,70,.22)':'rgba(255,250,238,.35)';x.beginPath();x.ellipse(px,py,r,r*.7,hash(i,4,7)*3,0,7);x.fill()}}
- else{const B=['#d8d2cc','#c2bcc0','#cfc6bb','#b6b0b8','#d4ccc2','#bdb5ba'];let y=0,i=0;while(y<N){const h=6+hash(i,5,9)*18;x.fillStyle=B[i%B.length];x.fillRect(0,y,64,h+1);y+=h;i++}
-  for(let k=0;k<260;k++){const px=hash(k,1,3)*64,py=hash(k,2,3)*N;x.fillStyle=k%2?'rgba(60,52,64,.25)':'rgba(255,255,255,.25)';x.fillRect(px,py,2+hash(k,3,3)*8,1)}
-  x.strokeStyle='rgba(50,44,56,.35)';x.lineWidth=1;for(let k=0;k<7;k++){x.beginPath();let px=hash(k,8,3)*64,py=hash(k,9,3)*N;x.moveTo(px,py);for(let s=0;s<4;s++){px+=(hash(k,s,4)-.5)*12;py+=6+hash(k,s,5)*10;x.lineTo(px,py)}x.stroke()}}
- const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t}
 
 /* ---------- 땅(바닥 + 바위 벽 + 암반 윗면): 32m 조각으로 나눠 화면 밖은 안 그려요 ---------- */
 function m74terrain(C){const c=M74.c,W=M74.W,F=M74.F,LK=M74.LK,TH=M74.TH,HT=M74.HT,I0=M74.I0,J0=M74.J0,nI=M74.nI,nJ=M74.nJ;

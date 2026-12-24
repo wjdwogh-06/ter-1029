@@ -12,7 +12,7 @@ const MO79={W:{rock:20,coal:20,iron:20,copper:10,ti:10,silver:14,gold:6},list:[]
 const MO79_ROOMS=[[2],[3],[4],[5,6,7],[8],[9],[10,11],[12],[13,14]];   /* M74.halls 번호 묶음 = 방. 0·1(광차 기지, 들어오는 곳)은 빼요 */
 DECO.mc79={g:'mc79',s:1,bx:.72,bz:.52,loot:1,og:'mc79_open',cd:3,hp:1e9};
 function mo79Pick(r){let a=0;for(const k of ORE79_K){a+=MO79.W[k]||0;if(r*100<a)return k}return'rock'}
-const mo79L=(x,z)=>[x-INT.x-MINE.ox,z-INT.z-MINE.oz];   /* 세상 좌표 → 광산 좌표 */
+/* 세상 좌표 → 광산 좌표 */
 const mo79W=(x,z)=>[x+INT.x+MINE.ox,z+INT.z+MINE.oz];
 /* 보물 상자 모양: 닫힘·열림(안에 금화) */
 function mc79Geo(){const R=(w,h,d,c=.04,b=.02)=>lkRb(w,h,d,c,b),WD=[0x8a5632,0x7d4c2b,0x95603a],GD=0xd9a441,GD2=0xf2c94c,W=1.3,D=.86,H=.56;

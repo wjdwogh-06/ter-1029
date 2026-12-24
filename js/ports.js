@@ -89,7 +89,6 @@ function buildPorts(){buildPortGeo();let sv=0;
 function updPorts(px,pz){const dk=dark()>.3;for(const p of PORTS)if(p.g)p.g.visible=Math.abs(p.x-px)<170&&Math.abs(p.z-pz)<170;
  for(const b of PBOATS){if(!b.p.g.visible)continue;b.m.position.y=b.y+Math.sin(gt*1.25+b.ph)*.05;b.m.rotation.z=Math.sin(gt*1.05+b.ph)*.045;b.m.rotation.x=Math.sin(gt*.8+b.ph*1.7)*.02}
  if(PLAMPS.length&&PLAMPS[0].visible!==dk)for(const s of PLAMPS)s.visible=dk}
-function drawPortLabels(c,k){for(const p of PORTS){const d=dist(p.x,p.z,P.x,P.z);if(d>(p.town?60:34))continue;const s=scr(p.x-p.dx*3,groundY(p.x,p.z)+(p.town?6.5:4.2),p.z-p.dz*3);if(!s[2])continue;uiPill(c,'⚓ '+p.n,s[0],s[1],(p.town?14.5:12.5)*k,UIC.nav,'#fff','rgba(255,255,255,.18)')}}
 /* ===== 48차(규칙, 기획자 11-21 14:18): 항구마다 생선 상인 =====
    기획자: '항구마다 랜덤 자판기와 쓰레기통 옆에 정식으로 파는 상인을 하나씩. 모든 항구에서 일반·희귀 물고기를 제값에 팔아 주는 상인'.
    판매대(DECO.fbuy, 모양은 낚시섬 판매대 plStallGeo) + 그 뒤에 선 사람(DECO.fbuy_npc 보이지 않는 막이, 사람 모양은 ui.js 48차).

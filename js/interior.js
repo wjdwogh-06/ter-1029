@@ -68,4 +68,4 @@ function intOut(){INT.it.forEach(removeStruct);INT.it=[];INT.on=false;INT.dock.h
 function intLeave(){if(busy||!INT.on)return;fadeDo('밖으로…',()=>{intOut();sfx(220,.12,'sine',.05,.6)})}
 /* the door stays put at the front middle; going out is only by [나가기] there (15차) */
 function intUpd(){}
-const intDoorAt=(x,z)=>INT.on&&INT.it[0]&&dist(x,z,INT.it[0].x,INT.it[0].z)<1.7?INT.it[0]:null;   /* 문 근처를 눌렀나 */
+/* 문 근처를 눌렀나 */

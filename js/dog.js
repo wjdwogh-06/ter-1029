@@ -39,7 +39,6 @@ function dgGrad(F,x,y,z,e){const gx=F(x+e,y,z)-F(x-e,y,z),gy=F(x,y+e,z)-F(x,y-e,
 /* 광선을 따라가다 곡면에 닿는 점 */
 function dgRay(F,o,d){let t=0;for(let i=0;i<200;i++){const x=o[0]+d[0]*t,y=o[1]+d[1]*t,z=o[2]+d[2]*t,f=F(x,y,z);if(f<.0005)return [x,y,z];t+=Math.max(f*.8,.002)}return o}
 /* 점을 곡면 위로 끌어당기기(뉴턴 몇 번) */
-function dgProj(F,p,it=8){let [x,y,z]=p;for(let i=0;i<it;i++){const f=F(x,y,z),g=dgGrad(F,x,y,z,.002);x-=g[0]*f;y-=g[1]*f;z-=g[2]*f}return [x,y,z]}
 
 /* ---------- Surface Nets: 거리 함수 → 매끈한 메시 ---------- */
 function dgNets(F,C,b0,b1,cell,AO){

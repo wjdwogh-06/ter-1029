@@ -31,7 +31,6 @@ if(typeof PLACES!=='undefined')for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].k
 {const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(let i=NOB.length-1;i>=0;i--)if(NOB[i].k==='wr89')NOB.splice(i,1)}}
 
 /* ---------- ② 고래 · 보석 · 그물·스프링클러·배터리 ---------- */
-if(typeof whTick!=='undefined')whTick=function(){if(typeof WH!=='undefined'&&WH.m){scene.remove(WH.m);WH.m=null}};
 if(typeof GEM82!=='undefined'){GEM82.p=0;for(const id of GEM82.ids)r101Gone(id)}
 for(const t of['fnet','sprinkler','battery'])r101Bld(t);
 

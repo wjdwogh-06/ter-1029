@@ -67,5 +67,3 @@ mo79Build=function(){const C=INT.gr.cave;if(!C||!M74.W)return;const taken=[];MO7
 {const _ic=intCam;intCam=function(ct){if(INT.kind!=='cave')return _ic(ct);const pr=innerWidth<innerHeight?1.45:1;
  cam.position.set(ct.x,ct.y+18.6*zoomK*pr*CAMK,ct.z+16.2*zoomK*pr*CAMK);cam.lookAt(ct.x,ct.y+1,ct.z-1)}}
 /* 미니 동굴게: 9마리 중 셋은 서브 동굴 둘에(보스 길 격자는 입구 둘레로 서브와 끊겨 있어서 저절로는 안 가요) */
-if(typeof m86CaveIn==='function'){const _ci=m86CaveIn;m86CaveIn=function(){const r=_ci.apply(this,arguments);try{const C=M86.cave,W=(lx,lz)=>[lx+INT.x+MINE.ox,lz+INT.z+MINE.oz];
-  C.mini.slice(0,3).forEach((e,i)=>{const h=M74.halls[i===1?3:2];for(let k=0;k<60;k++){const lx=h[0]+rand(-h[2],h[2])*.6,lz=h[1]+rand(-h[3],h[3])*.6;if(!mineOpen(lx,lz,.45))continue;const[x,z]=W(lx,lz);e.x=x;e.z=z;if(e.a&&e.a.root)e.a.root.position.set(x,groundY(x,z),z);break}})}catch(e){console.error('90차 미니 동굴게',e)}return r}}

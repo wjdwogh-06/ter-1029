@@ -6,7 +6,6 @@
    ⑤ 가게: 들어가려면 그 도감 다 채우기 · 상인이 파는 것 · 파란 자판기(5가지 사들임) · 초록 자판기(비싸게 사들임) · 어부·사냥꾼·농부 모자
    ⑥ 몹: 자연스럽게 쓰러지고 사라짐 · 다 쓰러진 뒤 전리품 1~2개(몹마다 하나씩, 뇌조는 깃털 + 뇌조고기) · 동전 없음 */
 const r94R=(a,b)=>a+Math.random()*(b-a),r94I=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
-const r94Sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 const r94Put=(k,p,sm=40)=>{const g=mg(p);lkSmooth(g,sm);g.computeBoundingSphere();GEO[k]=g;return g};
 
 /* ================= 아이템 ================= */

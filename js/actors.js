@@ -165,7 +165,6 @@ function findNear(ox,oz,fx,fz,reach){let best=null,bs=1e9;const con=(d,o)=>{if(d
 const isTree=T=>T.drop&&T.drop[0]==='wood';
 /* 낚싯대를 들고 있으면 상호작용 없음(기획자 요청 6차): 던지기만 */
 /* 배편 자리 찾기(12차, 기획자: 낚싯대 등 무엇을 들고 있어도 배 가까이서 누르면 [배 타기]) */
-function ferryTarget(x,z,r){let b=null,bd=r;for(const s of structs){if(s.t!=='ferry')continue;const d=dist(x,z,s.x,s.z);if(d<bd){bd=d;b={k:'s',s,x:s.x,z:s.z,lab:'배 타기',rr:3.4}}}return b}
 /* 배에서 내릴 자리: 그 항구 통통배 바로 앞(부두·땅에서 걸을 수 있는 가장 가까운 곳), 배를 등지고 서요 */
 /* 28차(기획자: '배에서 내릴 때 판자와 배 사이에 걸쳐서 낄 수 있으니 판자 가운데쯤에'): 배 옆 부두가 있으면 그 판자의 가운데 줄(폭 4.4m까지는 정가운데,
    넓은 부두는 가장자리에서 1.4m 안쪽)에서 배와 가장 가까운 곳, 판자 끝에서도 0.9m 안쪽에 내려요. 걸을 수 없으면 가운데 줄을 따라 조금씩 비켜요. 없으면 예전 방식 */
