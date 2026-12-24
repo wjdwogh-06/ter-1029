@@ -8,7 +8,7 @@ function hash(x,y,s){let h=(x*374761393+y*668265263+s*982451653)|0;h=(h^(h>>>13)
 function noise(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=hash(xi,yi,s),b=hash(xi+1,yi,s),c=hash(xi,yi+1,s),d=hash(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 const fbm=(x,y,s)=>.5*noise(x,y,s)+.3*noise(x*2.1,y*2.1,s+1)+.2*noise(x*4.3,y*4.3,s+2);
 /* ===== world layout: 2 main islands, 5 mid islands, 18 islets, river channels. Same seed = same world for every client ===== */
-const VIL={x:0,z:0},OUT={x:0,z:0},ISL=[],RIV=[],RCELL=32,RGN=Math.ceil(WS/RCELL),IGS=4,IGN=WS/IGS+1;
+const VIL={x:0,z:0},ISL=[],RIV=[],RCELL=32,RGN=Math.ceil(WS/RCELL),IGS=4,IGN=WS/IGS+1;
 let HG=null,IG=null,SEED=1,RG=null,_bi=-1;
 function mkRiver(ax,az,bx,bz,amp,s,sd,w0=1,w1=5.5){const L=dist(ax,az,bx,bz),n=Math.ceil(L/2.5),px=-(bz-az)/L,pz=(bx-ax)/L,out=[];
  for(let i=0;i<=n;i++){const t=i/n,e=Math.sin(Math.min(1,t*1.15)*Math.PI),o=(noise(t*3.2+s,s*.7,sd+20)-.5)*2*amp*e+(noise(t*9+s,s,sd+21)-.5)*amp*.5*e+(noise(t*22+s,s,sd+24)-.5)*amp*.16;
@@ -29,25 +29,10 @@ function layout(sd){ISL.length=0;RIV.length=0;
 const PORT_SITES=[[438,526,1,'초승달 항구마을'],[815,352,0,'동쪽 항구',2],[293,696,0,'남서 항구',0,13],[308,229,0,'북쪽 항구',4,25]];
 const PORTS=[];
 /* supply spots (marked by hand in admin mode): cleared ground with a few supply crates */
-/* 기획자 요청(7차): 까마귀섬 낚시섬(메모1, 철조망 울타리 + 문 + 낚시섬 주인)과 물개섬 특수 보급지(항구1 메모, 네모난 바위 언덕 + 경사로).
-   땅 모양만 여기서(서버도 같은 땅), 구조물과 모델은 js/places.js. h=둘레 땅 높이(buildHeights에서 정함) */
-const FISHISLE={x:137,z:135,h:1.12,hw:8.75,hd:7.5,cx:-3,cz:-6.5,rx:23,rz:20.5};   /* cx·cz·rx·rz: 캠프 땅 다지기 직사각형(캠프 중심 기준, 9차에 넓힘) */
-/* 물개섬 특수 보급지(9차, 기획자: '올라가고 네모 안은 파여 있게' + '더 크게, 계단은 앞에서 봐도 옆모습이 보이게'): 모서리 둥근 직사각형 바위 언덕.
-   테두리 높이 h+top, 안쪽 분지 h-dig. 경사로는 앞(+z) 절벽에 붙어 x 방향으로 올라가고(서쪽 바닥 rp.x0 → rp.x1에서 테두리 높이, rp.x1~x2 꼭대기 마루),
-   계단은 분지 뒤(−z) 벽에 붙어 x 방향으로 내려가요(st.x0~x1 꼭대기 마루 → st.x2에서 바닥). 둘 다 카메라에서 옆모습이 보여요.
-   땅은 둘레를 평평하게 + 분지 안만 파고, 테두리·경사로·계단의 걷는 높이는 spSurf(모양은 places.js 메시).
-   AX/AZ/ac=바깥 반폭(x·z)·모서리, BX/BZ/bc=안쪽 반폭·모서리, rp.z0·w=경사로 띠(AZ+z0 ~ AZ+z0+w), st.w=계단 띠(−BZ ~ −BZ+w) */
-const SPSUP={x:906,z:201,h:1.12,top:2.5,dig:.6,AX:17.5,AZ:13,ac:3.6,BX:14,BZ:9.5,bc:2.4,rp:{x0:-16.4,x1:-2.6,x2:1.6,z0:.15,w:3.6},st:{x0:-11,x1:-8.2,x2:1.6,w:3.1}};   /* 82차: 바깥 35×26m · 분지 28×19m · 테두리 2.5m로 키움(예전 x718 z845, AX14 AZ11, BX10.5 BZ7.5, top1.9) */   /* 89차: 물개섬(719.5,841)을 없애며 동북섬 동쪽 (906,201)로 옮김 — 겨울 모습은 js/isle89.js */
-function rbox2(ex,ez,ax,az,c){const qx=Math.abs(ex)-(ax-c),qz=Math.abs(ez)-(az-c);return Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-c}   /* 모서리 둥근 직사각형까지 거리(안쪽 음수) */
-const spOut=(x,z)=>rbox2(x-SPSUP.x,z-SPSUP.z,SPSUP.AX,SPSUP.AZ,SPSUP.ac),spIn=(x,z)=>rbox2(x-SPSUP.x,z-SPSUP.z,SPSUP.BX,SPSUP.BZ,SPSUP.bc);
-function spSurf(x,z){const S=SPSUP,R=S.rp,T=S.st,ex=x-S.x,ez=z-S.z;if(ex>S.AX+1||ex<-S.AX-1||ez<-S.AZ-1||ez>S.AZ+R.z0+R.w+1)return null;
- const Hr=S.h+S.top,Hb=S.h-S.dig;
- if(ex>R.x0-.05&&ex<R.x2+.05&&ez<S.AZ+R.z0+R.w+.05){if(ex>=R.x1&&ez>S.AZ-.6)return Hr;if(ez>S.AZ+R.z0-.05)return S.h+(Hr-S.h)*clamp((ex-R.x0)/(R.x1-R.x0),0,1)}   /* 앞 경사로 + 꼭대기 마루 */
- if(ex>T.x0-.05&&ex<T.x2+.05&&ez>-S.BZ-.6&&ez<-S.BZ+T.w+.05){if(ex<=T.x1)return Hr;if(ez>-S.BZ-.05)return Hb+(Hr-Hb)*(1-clamp((ex-T.x1)/(T.x2-T.x1),0,1))}   /* 뒤 계단 + 꼭대기 마루 */
- return spOut(x,z)<0&&spIn(x,z)>0?Hr:null}   /* 테두리 위 */
+/* 모서리 둥근 직사각형까지 거리(안쪽 음수) */
 /* 고정 보급지 넷(번호는 예전 그대로): 6 남쪽 컨테이너 야적장(특수) · 10 서쪽 창고 · 11 북쪽 낙하 지점 · 13 동쪽 창고 */
 const SUPPLY_SITES=[];SUPPLY_SITES[6]=[464,710];SUPPLY_SITES[10]=[216,401];SUPPLY_SITES[11]=[463,263];SUPPLY_SITES[13]=[741,547];const SUPS=[],SUP_BIG={i:6,x:464,z:710};
-const SUP_SPECIAL={},SUP_WIDE={6:18,10:12.6,13:12.6};
+const SUP_WIDE={6:18,10:12.6,13:12.6};
 function findSupply(sd){SUPS.length=0;SUPPLY_SITES.forEach((q,i)=>{let x=q[0],z=q[1];if(rawH(x,z,sd,1)<1){let ok=false;for(let r=2;r<40&&!ok;r+=2)for(let a=0;a<24;a++){const X=q[0]+Math.cos(a*.262)*r,Z=q[1]+Math.sin(a*.262)*r;if(rawH(X,Z,sd,1)>1.2){x=X;z=Z;ok=true;break}}if(!ok)return}
   let h=0;for(const[ox,oz]of[[0,0],[3,0],[-3,0],[0,3],[0,-3]])h+=rawH(x+ox,z+oz,sd,1)/5;SUPS.push({i,x,z,h:Math.max(1.05,h)})})}
 const supD=(x,z)=>{let b=1e9;for(const s of SUPS){const ex=x-s.x,ez=z-s.z;if(ex>30||ex<-30||ez>30||ez<-30)continue;const d=Math.hypot(ex,ez);if(d<b)b=d}return b};
@@ -74,15 +59,8 @@ function islK(I,x,z,sd){if(I.pg)return pgK(I,x,z,sd);if(I.sp){const d=spineD(I,x
  return sm(1,.6,d0+(w-.5)*(t===2?.22:t===1?.4:.44))}
 /* land above the beach is squeezed into a narrow band (there is no jump): UH() gives back the "natural" height for colouring and plant choice */
 const FLAT=.25,UH=h=>{if(h<=1)return h;const u=(h-1)/FLAT;return u>=.998?20:1-3*Math.log(1-u)};
-/* sea lighthouses stand on rock islets raised from the seabed at the user's memo marks */
-const LH_SITES=[[491,898,'남쪽 바다 등대'],[250,892,'남서 등대'],[86,274,'서쪽 바다 등대'],[80,909,'땅끝 등대'],[563,453,'안쪽만 등대'],[563,68,'북쪽 바다 등대'],[928,527,'동쪽 바다 등대'],[836,889,'남동 등대']],LHS=LH_SITES.map(q=>({x:q[0],z:q[1],n:q[2]})),LH_TOP=1.5;
-const LH_ISLE=[0,1,2,3,4,5,6,7];   /* 104차(기획자: 동굴 말고 모든 섬 제거): 등대 바위섬 다섯(1·2·5·6·7)도 땅째 없앰 — 남는 바위섬은 4(가운데 동굴)뿐 */   /* 55차: 바위섬 대신 새 섬(NEWISLE)이 된 등대 자리 — 바위섬 땅·바위·설치 금지 원·'등대 둘레' 규칙을 빼요 */
-const lhD=(x,z)=>{let b=1e9;for(const q of LH_SITES){if(LH_ISLE.some(i=>LH_SITES[i]===q))continue;const ex=x-q[0],ez=z-q[1];if(ex>20||ex<-20||ez>20||ez<-20)continue;const d=Math.hypot(ex,ez);if(d<b)b=d}return b};
-/* 기획자가 찍은 낚시 포인트. A=등대 앞바다(좋은 물고기), B=해안. 등대 한가운데(땅 위)에 찍힌 점은 water.js가 그 등대섬 바로 앞 물로 옮겨요 */
-function lhRock(x,z,h,sd){for(let i=0;i<LH_SITES.length;i++){if(LH_ISLE.includes(i))continue;const q=LH_SITES[i],ex=x-q[0],ez=z-q[1];if(ex>18||ex<-18||ez>18||ez<-18)continue;const d=Math.hypot(ex,ez),an=Math.atan2(ez,ex),w=1+.12*Math.sin(an*3+i*1.7)+.07*Math.sin(an*5+i)+(noise(x*.3+i*9,z*.3,sd+70)-.5)*.2,e=d/w;
-  if(e>15)continue;const t=sm(6.6,14,e),pr=LH_TOP-5*Math.pow(t,.85)+(e>6.6?(noise(x*.6,z*.6+i*5,sd+71)-.5)*.5*(1-t):0);if(pr>h)h=pr}return h}
 function rawH(x,z,sd,noVil){let land=0,bi=-1;for(let i=0;i<ISL.length;i++){const I=ISL[i],m=I.br||I.r*1.45;if(x-I.x>m||I.x-x>m||z-I.z>m||I.z-z>m)continue;const k=islK(I,x,z,sd);if(k>land){land=k;bi=i}}
- _bi=bi;if(bi<0)return lhRock(x,z,-3.5,sd);const I=ISL[bi];let h=-3.5+land*4.6;
+ _bi=bi;if(bi<0)return-3.5;const I=ISL[bi];let h=-3.5+land*4.6;
  if(h>0){const inl=sm(.78,1,land);
   if(I.ty===2)h+=inl*(.25+fbm(x*.16,z*.16,sd+3)*1.3);
   else{h=h*.9+inl*(1+(fbm(x*.03,z*.03,sd+3)-.35)*3.2);const w=fbm(x*.012+3,z*.012+7,sd),m=sm(1,.25,dist(x,z,I.x+I.mx,I.z+I.mz)/I.mr+(w-.5)*.5);h+=m*inl*(1.5+fbm(x*.02+9,z*.02,sd+5)*I.mh)}}
@@ -93,18 +71,16 @@ function rawH(x,z,sd,noVil){let land=0,bi=-1;for(let i=0;i<ISL.length;i++){const
    if(al<0&&dd<p.R)h=lerp(h,1.15,(1-sm(p.R*.6,p.R,dd))*sm(-3,-6.5,al));const Lb=p.town?27:(p.L||22)+3,Wb=p.town?22:11;
    if(al>-6&&al<Lb+8&&la<Wb+6){const cap=al<-3?lerp(1.15,.5,(al+6)/3):al<1?lerp(.5,-.15,(al+3)/4):al<5?lerp(-.15,-1.6,(al-1)/4):-1.6;if(h>cap)h=lerp(h,cap,(1-sm(Wb,Wb+6,la))*(1-sm(Lb,Lb+8,al)))}}
   for(const s of SUPS){const ex=x-s.x,ez=z-s.z;if(ex>10||ex<-10||ez>10||ez<-10)continue;h=lerp(h,s.h,1-sm(4.5,9.5,Math.hypot(ex,ez)))}
-  for(const s of SUPS){const Q=SUP_SPECIAL[s.i],W=SUP_WIDE[s.i];if(!Q&&!W)continue;const ex=x-s.x,ez=z-s.z,d=Q?rbox2(ex,ez,Q.hx+1.5,Q.hz+1.5,3):Math.hypot(ex,ez)-W;if(d<6)h=lerp(h,s.h,(1-sm(0,6,d))*sm(.3,.95,h))}   /* 77차: 특수 보급지·보급 창고는 넓게(땅만) */
-  {const F=FISHISLE,ex=x-F.x-F.cx,ez=z-F.z-F.cz;if(ex<F.rx+5&&ex>-F.rx-5&&ez<F.rz+5&&ez>-F.rz-5){const d=rbox2(ex,ez,F.rx,F.rz,4);if(d<4)h=lerp(h,F.h,(1-sm(0,4,d))*sm(.3,.95,h))}}   /* 땅만 다져요(바닷가 선은 그대로) */
-  {const S=SPSUP,ex=x-S.x,ez=z-S.z;if(ex<S.AX+14&&ex>-S.AX-14&&ez<S.AZ+14&&ez>-S.AZ-14){h=lerp(h,S.h,1-sm(6,11,rbox2(ex,ez,S.AX,S.AZ,S.ac)));h=lerp(h,S.h-S.dig,1-sm(.6,1.4,rbox2(ex,ez,S.BX,S.BZ,S.bc)))}}}
- return lhRock(x,z,h,sd)}
+  for(const s of SUPS){const W=SUP_WIDE[s.i];if(!W)continue;const ex=x-s.x,ez=z-s.z,d=Math.hypot(ex,ez)-W;if(d<6)h=lerp(h,s.h,(1-sm(0,6,d))*sm(.3,.95,h))}   /* 77차: 특수 보급지·보급 창고는 넓게(땅만) */
+}
+ return h}
 function buildHeights(sd){SEED=sd;layout(sd);const A=ISL[0],B=ISL[1];
- findPorts(sd);{const p=PORTS[0];VIL.x=p.x-p.dz*1.6-p.dx*14.4;VIL.z=p.z+p.dx*1.6-p.dz*14.4;VIL.px=p.x-p.dx*13;VIL.pz=p.z-p.dz*13}OUT.x=OUT.z=-9999;   /* the hub (spawn, safe zone, merchant) is the harbour town */
- findSupply(sd);FISHISLE.h=Math.max(1.05,rawH(FISHISLE.x,FISHISLE.z,sd,1));SPSUP.h=Math.max(1.05,rawH(SPSUP.x,SPSUP.z,sd,1));mkPaths(sd);
+ findPorts(sd);{const p=PORTS[0];VIL.x=p.x-p.dz*1.6-p.dx*14.4;VIL.z=p.z+p.dx*1.6-p.dz*14.4;VIL.px=p.x-p.dx*13;VIL.pz=p.z-p.dz*13}   /* the hub (spawn, safe zone, merchant) is the harbour town */
+ findSupply(sd);mkPaths(sd);
  const N=WS+1;HG=new Float32Array(N*N);IG=new Uint8Array(IGN*IGN);for(let z=0;z<=WS;z++)for(let x=0;x<=WS;x++){HG[z*N+x]=rawH(x,z,sd);if(x%IGS===0&&z%IGS===0)IG[(z/IGS)*IGN+x/IGS]=_bi+1}}
 function hAt(x,z){x=clamp(x,0,WS-.001);z=clamp(z,0,WS-.001);const xi=x|0,zi=z|0,fx=x-xi,fz=z-zi,i=zi*(WS+1)+xi;return (HG[i]*(1-fx)+HG[i+1]*fx)*(1-fz)+(HG[i+WS+1]*(1-fx)+HG[i+WS+2]*fx)*fz}
 const islAt=(x,z)=>{const v=IG[clamp(Math.round(z/IGS),0,IGN-1)*IGN+clamp(Math.round(x/IGS),0,IGN-1)];return v?ISL[v-1]:null};
-const TUNDRA_OFF=[];   /* 82차: [x,z,반지름] 안은 마른 풀 띠 없음(수달섬처럼 고르게 푸른 곳) — 보이는 색만 */
-const tundraAt=(x,z,h)=>{for(const q of TUNDRA_OFF)if(Math.abs(x-q[0])<q[2]&&Math.abs(z-q[1])<q[2]&&Math.hypot(x-q[0],z-q[1])<q[2])return 0;return sm(.5,.68,noise(x*.03+3,z*.03+9,2))*sm(5,2.5,h)*sm(.9,1.4,h)};
+const tundraAt=(x,z,h)=>sm(.5,.68,noise(x*.03+3,z*.03+9,2))*sm(5,2.5,h)*sm(.9,1.4,h);
 /* ===== data ===== */
 const ITEMS={
  wood:{n:'나무',ic:'resource_lumber',ty:'res',p:20,d:'건설과 제작의 기본 재료'},stone:{n:'돌',ic:'resource_stone',ty:'res',p:20,d:'바위에서 캐는 재료'},
@@ -134,80 +110,34 @@ const FISH=[{id:'f_herring',n:'청어',g:0,str:1,p:50,food:18,cm:[22,36],back:0x
  {id:'f_sword',n:'황새치',g:2,k:'sword',str:4,p:700,food:48,cm:[150,320],back:0x3c5878,belly:0xdfe6ec,len:1.35,h:.3,w2:.2},
  {id:'f_hammer',n:'망치상어',g:3,k:'hammer',str:5,p:1600,food:64,cm:[220,480],back:0x7a8994,belly:0xe7ebee,len:1.5,h:.34,w2:.3}];
 FISH.forEach(f=>{const gtag=f.old?'':`[${FGRADE[f.g][0]}] `;ITEMS[f.id]={n:f.n,ic:f.id,ty:'fish',food:6,p:f.p,d:`${gtag}${f.legend?'전설의 물고기! ':''}날로 먹으면 배고픔 +6. 모닥불에 구우면 +${f.food}`};ITEMS['c'+f.id]={n:f.cn||'구운 '+f.n,ic:'c'+f.id,ty:'food',food:f.food,p:Math.round(f.p*1.5),d:`잘 익힌 ${f.n}. 배고픔 +${f.food}`}});
-/* 낚시 구역: 포인트마다 나오는 물고기와 확률(%). 같은 등급 안에서는 똑같이 나눔. R=물고기 떼가 도는 반지름 */
+/* 낚시 구역: 물고기와 나올 확률은 r94.js. R=물고기 떼가 도는 반지름 */
 const FISH_ZONES={A:{n:'등대 앞바다',R:1.05,t:[['f_tuna',71],['f_jelly',18],['f_sword',8],['f_hammer',3]]},
  B:{n:'해안',R:.85,t:[['f_trout',20.5],['f_salmon',20.5],['f_anch',20.5],['f_herring',20.5],['f_flying',18]]}};   /* 24차: 무지개송어를 빼서 희귀는 날치 혼자 18% */
 const FISH_LIST=FISH.filter(f=>!f.old).sort((a,b)=>(FISH_ZONES.A.t.some(q=>q[0]===a.id)-FISH_ZONES.A.t.some(q=>q[0]===b.id))||a.g-b.g);
-/* ===== 식물 도감 (17차, 기획자) =====
-   작물·꽃·버섯 12종. 모양은 아직 없고 글자로만 보여요(아이콘·땅 위 이름표 = 글자, 모양은 디자인 담당이 나중에).
-   자라는 곳은 PLANT_SITES(기획자가 찍어 준 좌표) 둘레에 넓게 흩어 심어요(js/plants.js). 가방 아이템은 ty:'plant'(먹거나 쓰는 기능 없음, 팔기만).
-   n1: 한 번에 얻는 수, re: 다시 자라는 시간(초, 19차 기획자: 15분=900), p: 원래 가격(임시값, 팔면 20%), cr: 부딪히는 반지름(아보카도 나무·포도 말뚝, 없으면 지나감), nov: 랜덤 자판기에 안 나옴 */
-const PCAT={crop:['작물','#5E9E3A','#E4F1D6'],flower:['꽃','#C9558A','#F8E2EC'],mush:['버섯','#9A6438','#F2E4D4']};
-const PLANTS=[
- {id:'potato',n:'감자',cat:'crop',v:'캐기',n1:2,re:900,p:20},{id:'grape',n:'포도',cat:'crop',v:'따기',n1:2,re:900,p:30,cr:.3},
- {id:'strawberry',n:'딸기',cat:'crop',v:'따기',n1:2,re:900,p:30},{id:'avocado',n:'아보카도',cat:'crop',v:'따기',n1:1,re:900,p:60,cr:.45},
- {id:'wheat',n:'밀',cat:'crop',v:'베기',n1:2,re:900,p:15},{id:'poppy',n:'양귀비',cat:'flower',v:'꺾기',n1:1,re:900,p:80},
- {id:'flower_blue',n:'수레국화',cat:'flower',v:'꺾기',n1:1,re:900,p:40,col:'파란 꽃'},{id:'flower_yellow',n:'해바라기',cat:'flower',v:'꺾기',n1:1,re:900,p:40,col:'노란 꽃'},
- {id:'flower_black',n:'검은 튤립',cat:'flower',v:'꺾기',n1:1,re:900,p:120,col:'검은 꽃'},{id:'mush_poison',n:'독버섯',cat:'mush',v:'따기',n1:1,re:900,p:50},
- {id:'mush_censer',n:'향로버섯',cat:'mush',v:'따기',n1:1,re:900,p:150},{id:'mush',n:'버섯',cat:'mush',v:'따기',n1:1,re:900,p:25}];
-for(const q of PLANTS)ITEMS[q.id]={n:q.n,ic:null,txt:1,ty:'plant',p:q.p,nov:1,d:`${PCAT[q.cat][0]}${q.col?' · '+q.col:''}. 섬에서 자라요 (식물 도감)`};
-/* 자라는 곳(19차, 기획자: '맵에서 가장 작은 섬(조약돌섬, 땅 약 1,570㎡ = 반지름 22m 원) 크기 하나에 한 종류, 초승달 본섬에만 12곳,
-   마을·보급 구조물과 겹치지 않게, 한 곳에 11포기쯤 골고루'). {p:식물 id, x, z, r:구역 반지름(m), c:포기 수}.
-   자리는 tools/plant_zones.py로 골랐어요: 본섬 땅이 97% 넘는 곳, 항구·보급지·등대의 설치 금지 원과 5m 넘게 떨어짐, 스폰 마을 광장에서 67m 넘게,
-   구역끼리 56m 넘게(섬 전체에 고르게). 스폰에 가까운 곳일수록 값싼 작물, 버섯 셋은 나무가 가장 빽빽한 세 곳(그늘). */
-const PLANT_SITES=[
- {p:'wheat',x:364,z:556,r:22,c:11},{p:'potato',x:300,z:452,r:22,c:11},{p:'grape',x:388,z:372,r:22,c:11},{p:'strawberry',x:260,z:652,r:22,c:11},
- {p:'flower_blue',x:564,z:700,r:22,c:11},{p:'flower_yellow',x:196,z:532,r:22,c:11},{p:'avocado',x:204,z:364,r:22,c:11},{p:'poppy',x:300,z:276,r:22,c:11},
- {p:'flower_black',x:772,z:572,r:22,c:11},{p:'mush',x:364,z:724,r:22,c:11},{p:'mush_poison',x:636,z:588,r:22,c:11},{p:'mush_censer',x:484,z:212,r:22,c:11}];
 ITEMS.rod={n:'낚싯대',ic:'rod',ty:'tool',p:300,d:'물고기 떼(물속 그림자)가 도는 곳에 던져요. 사거리 8m, 물 밖에서만',one:1};
 const WEAP={rod:{rod:1,dmg:0,cd:1,range:0,h1:1},fist:{melee:1,dmg:6,cd:.5,range:2},axe:{melee:1,dmg:14,cd:.5,range:2.3},
  pistol:{dmg:16,cd:.32,range:16,ammo:'ammoS',spread:.03,h1:1},rifle:{dmg:48,cd:1.0,range:27,ammo:'ammoS',spread:.008},
  smg:{dmg:10,cd:.095,range:15,ammo:'ammoS',spread:.07},shotgun:{dmg:9,pel:6,cd:.9,range:11,ammo:'ammoS',spread:.17}};
-const RECIPES=[{id:'bandage',n:1,c:{cloth:2}},   /* 30차(기획자): 탄알·낚싯대·손도끼는 만들 수 없어요 → 보급상에서 사요 */
- {id:'grenade',n:1,c:{scrap:3,powder:3},bench:1},
- {id:'pistol',n:1,c:{scrap:8,wood:2},bench:1},{id:'rifle',n:1,c:{scrap:14,wood:6},bench:1},{id:'shotgun',n:1,c:{scrap:16,wood:5},bench:1},{id:'smg',n:1,c:{scrap:24,wood:3},bench:1}];
-/* 28차(기획자: '제작칸 총 6칸, 마크 제작법처럼 3×2'): 작업대의 제작 칸 3칸×2줄에 재료를 모양대로 놓으면 만들어져요(칸마다 1개씩 써요, 좌우를 뒤집어 놓아도 돼요, 빈 줄·칸은 어디로 밀어도 됨).
-   글자: W 나무 · S 돌 · X 고철 · C 천 · P 화약 · '.' 빈칸. 모양과 재료는 임시 — 기획자가 정하면 CRAFT_PAT만 고치면 돼요. 재료 수(r.c)는 모양에서 세어요 */
-const CRAFT_KEY={W:'wood',S:'stone',X:'scrap',C:'cloth',P:'powder'};
-const CRAFT_PAT={bandage:['CC'],grenade:['XPX','PXP'],pistol:['XXX','W..'],rifle:['XXX','WWW'],shotgun:['XXX','XWW'],smg:['XXX','XXW']};
-for(const r of RECIPES){const p=CRAFT_PAT[r.id];if(!p)continue;r.pat=p;const c={};for(const row of p)for(const ch of row)if(CRAFT_KEY[ch])c[CRAFT_KEY[ch]]=(c[CRAFT_KEY[ch]]||0)+1;r.c=c}
 /* builds: g=geometry, s=scale, bx/bz=half extents, hp */
 const BUILDS={fire:{n:'모닥불',g:'firepit',s:1,bx:.8,bz:.8,hp:60,c:{wood:5,stone:3},d:'밤을 밝히고 생선을 구워요. 옆에 있으면 에너지가 조금 빨리 차요'},
- bench:{n:'작업대',g:'bench',s:1,bx:1.3,bz:.8,hp:120,c:{wood:10,stone:4},kit:'kit_bench',d:'총·수류탄·붕대를 만들고, 텐트를 집으로 업그레이드해요',indoor:1,fixR:1},   /* indoor: 텐트 안(나중에 집 안)에만 놓아요(14차, 기획자) */
 
- torch:{n:'횃불',g:'torch_lit',s:1.7,bx:.3,bz:.3,hp:30,c:{wood:2},d:'밤에 주변을 밝혀요'},
  fence:{n:'나무 울타리',g:'fence',s:1,bx:1,bz:.25,hp:70,c:{wood:2},d:'값싼 방어선',grid:1},
  wall:{n:'석벽',g:'wall_straight',s:1,bx:1,bz:.4,hp:420,c:{stone:10,wood:2},d:'가장 단단한 벽',grid:1},
  gate:{n:'성문',g:'gateB',s:1,bx:1,bz:.4,hp:380,c:{stone:8,wood:6},d:'나는 지나가고 적은 막아요',grid:1,gate:1},
- mine:{n:'지뢰',g:'mine',s:1,bx:.4,bz:.4,hp:20,c:{scrap:4,powder:4},d:'적이 밟으면 크게 터져요. 한 번 쓰면 사라져요',pass:1,trap:2},
  gen:{n:'발전기',g:'gen',s:1,bx:.8,bz:.6,hp:160,c:{scrap:15,wood:5},d:'연료(기름통)를 넣으면 전기를 만들어요. 1통에 5분, 3통까지'},
  turret:{n:'자동 포탑',g:'tbase',s:1,bx:.6,bz:.6,hp:240,c:{scrap:24,wood:5},d:'사거리 안의 적을 스스로 찾아 쏴요. 탄알을 넣어요',tur:{head:'thead',brl:'tbrl',range:14,cd:.2,dmg:10,ammo:'ammoS',cap:240,load:60,snd:'smg',bz:.4,fl:.92}},
  ptent:{n:'텐트',g:'mtent',s:1.45,bx:1.8,bz:1.9,hp:220,c:{cloth:10,wood:6},kit:'kit_tent',home:1,fixR:1,foot:[2.05,2.1],tilt:.1,upg:{to:'phouse',c:{wood:120}},d:'내 기지가 돼요. 안에 들어갈 수 있어요'},
  phouse:{n:'집',g:'phouse',s:.85,bx:1.85,bz:1.9,hp:600,c:{wood:120},kit:'kit_tent',home:1,fixR:1,foot:[2.05,2.1],tilt:.1,room:'house',hide:1,d:'텐트를 업그레이드한 통나무 집. 안이 더 넓어요'},   /* 30차(기획자: '집 크기는 텐트와 같게'): s 1 → .85(폭 4.0m, 텐트 4.3m) */   /* 15차: 작업대에서 나무 120개를 넣고 [업그레이드]로만 생겨요(hide: 건설 목록에 없음). room: 안쪽 방 모양 */
- stash:{n:'보관 상자',g:'mstash',s:1,kit:'kit_stash',fixR:1,bx:.75,bz:.6,hp:160,c:{wood:8,scrap:2},d:'물건을 맡겨요. 쓰러져도 안전하고, 모든 상자가 이어져 있어요'},
- home:{n:'오두막',g:'home_A',s:4.1,bx:1.5,bz:1.6,hp:600,c:{wood:40,stone:20},d:'기지의 중심. 근처에 있으면 따뜻하고 체력이 빨리 회복돼요'}};
+ stash:{n:'보관 상자',g:'mstash',s:1,kit:'kit_stash',fixR:1,bx:.75,bz:.6,hp:160,c:{wood:8,scrap:2},d:'물건을 맡겨요. 쓰러져도 안전하고, 모든 상자가 이어져 있어요'}};
 /* ===== 25차(기획자: '넣어봐라'): 새 아이템 15종. 모양·아이콘은 디자인 20·21·23차(look.js 'lk_'+id).
    기능·재료·가격·놓는 곳은 기획자가 아직 안 정해서 **임시값**이에요(이름 뒤 설명에 '임시'). 정해지면 여기 숫자만 고치면 돼요.
    - 손에 드는 것: 전기톱(손도끼처럼 나무를 베고 더 빨리), 석궁(화살을 쏨), 화살(석궁 탄약, 상점에서 10발 묶음), 연료(쓰는 곳 없음)
    - 설치형(건설 탭): inok:1 = 텐트·집 안에도 놓을 수 있는 가구(소파·의자·원형 테이블·꽃병·벽난로). water:1 = 물 위에만(보트 2인승, 타기는 아직 없음).
      가로등은 밤에 켜져요(lamp). 나머지는 놓아 두기만 해요. ===== */
 Object.assign(ITEMS,{
- chainsaw:{n:'전기톱',ic:'lk_chainsaw',hg:'lk_chainsaw',gh:1,hs:1.2,ty:'tool',p:1500,d:'나무를 손도끼보다 빨리 베요. 근접 18 (임시)',one:1},
  crossbow:{n:'석궁',ic:'lk_crossbow_i',hg:'lk_crossbow',hs:1.35,ty:'gun',p:1800,d:'화살을 쏴요. 피해 30, 사거리 22 (임시)',one:1},
  arrow:{n:'화살',ic:'lk_arrow',ty:'ammo',p:30,d:'석궁에 넣어 쏴요'},
  fuel:{n:'연료',ic:'lk_fuel',ty:'res',p:120,d:'발전기에 넣는 기름통. 1통에 5분 (임시)'}});
-Object.assign(BUILDS,{
- sign:{n:'표지판',g:'lk_sign',s:1,bx:.3,bz:.15,hp:40,c:{wood:3},d:'세워 두는 나무 표지판 (임시)'},
- lamp:{n:'가로등',g:'lk_lamp',s:1,bx:.25,bz:.25,hp:120,c:{scrap:6,wood:2},lamp:2.72,d:'밤이 되면 저절로 켜져요 (임시)'},
- fence_garden:{n:'정원 울타리',g:'lk_fence_garden',s:1,bx:1,bz:.2,hp:60,c:{wood:3},d:'크림색 낮은 울타리 (임시)',grid:1},
- seat_bench:{n:'벤치의자',g:'lk_seat_bench',s:1,bx:.75,bz:.3,hp:80,c:{wood:6},d:'바깥에 두는 긴 의자 (임시)'},
- oven_garden:{n:'정원화덕',g:'lk_oven_garden',s:1,bx:.69,bz:.54,hp:260,c:{stone:10,wood:3},d:'벽돌 화덕 (임시)'},
- fireplace:{n:'벽난로',g:'lk_fireplace',s:1,bx:.83,bz:.32,hp:300,c:{stone:12,wood:4},inok:1,d:'벽돌 벽난로. 텐트·집 안에도 놓아요 (임시)'},
- sofa:{n:'소파',g:'lk_sofa',s:1,bx:.95,bz:.4,hp:120,c:{wood:6,cloth:4},inok:1,d:'푹신한 소파. 텐트·집 안에도 놓아요 (임시)'},
- chair:{n:'일반의자',g:'lk_chair',s:1,bx:.27,bz:.27,hp:50,c:{wood:3},inok:1,d:'나무 의자. 텐트·집 안에도 놓아요 (임시)'},
- table_round:{n:'원형 테이블',g:'lk_table_round',s:1,bx:.52,bz:.52,hp:80,c:{wood:5},inok:1,d:'둥근 탁자. 텐트·집 안에도 놓아요 (임시)'},
- vase:{n:'꽃병',g:'lk_vase',s:1,bx:.15,bz:.15,hp:20,c:{stone:1},inok:1,d:'꽃을 꽂은 병. 텐트·집 안에도 놓아요 (임시)'},
- boat2:{n:'보트 2인승',g:'lk_boat2',s:1,bx:.68,bz:1.45,hp:200,c:{wood:14,scrap:4},water:1,flat:1,d:'바닷가 물 위에 띄워 둬요. 타기는 아직 없어요 (임시)'}});
 /* 27차: 배고픔·체온 대신 에너지 10칸 → 설명 글의 '배고픔 +N'·'체력 +N'·'구우면 +N'을 '에너지 +N칸'(10 = 1칸, 반 칸 단위)으로 */
 /* 39차(기획자 11-19 22:57: '텐트 설치할 때 텐트 중앙 기준으로 텐트보다 더 넓게 내 구역, 텐트보다 한 12배 크게, 텐트 뒤보다 앞쪽 땅이 더 길게,
    설치할 때 내 구역이 표시되게, 내 구역에는 다른 텐트가 설치되면 안 되고, 직사각형 모서리 끝에 못으로 꼭짓점 박은 것처럼 표시,
@@ -220,8 +150,7 @@ const ZONE_K={fhouse:Math.sqrt(1.3),oilbase:Math.sqrt(1.3)};   /* 78차(기획�
 /* 44차(기획자 11-20 22:25: '항구마다 표시해 둔 동그란 빨간 지역은 안전 구역. 안에 들어가면 서로 때려도 데미지를 안 입고, 거기서 누가 총을 쏘거나 근접 무기로 사람을 때리면
    투명 포탑이 데미지를 입혀. 퍼뎀 — 실수로 한 번이면 20% 한 번, 계속 때리면 계속 쌓이게'): 항구 8곳의 설치 금지 원(actors.js NOB의 항구 원과 같은 자리·반지름, 새 게임 때 계산되는 값을 적어 둠 —
    항구 소품을 옮겨 원이 바뀌면 tools/p44_check.py가 알려 줘요)이 곧 안전 구역. 서버(server.js)도 이 표로 판정해요. [x, z, 반지름] */
-const PORT_SAFE=[[438.57,524.62,33.34],[691.79,282.06,26.32],[590.75,598.75,21.68],[292.67,699.72,23.04],[306.9,222.02,26.66]];   /* 89차: 이끼섬 항구 원을 뺌(PORT_SITES와 같은 순서) */   /* 79차: 항구마다 일반 자판기(r79.js)를 더해 항구 원을 다시 잼(71·48차 값은 git 기록) */   /* 104차: 바람섬·까마귀섬 항구 원을 빼고, 항구 번호가 밀려 소품 자리가 조금 바뀐 셋(동북섬·안쪽만·강어귀)은 다시 잼 */
-/* 100차: 수달섬을 없애서 안전 구역도 뺐어요 — 예전 줄: PORT_SAFE.push([262.4,782.4,46]); */   /* 69차(디자인, 기획자 11-23): 수달섬(요리·사냥 상인 섬) 안전 구역 — 섬 가운데 원, 섬보다 조금 크게. 설치 금지 원은 js/otter.js가 같은 크기로 */
+const PORT_SAFE=[[438.57,524.62,33.34],[791.35,357.98,24.3],[295.59,696.93,22.41],[306.9,221.27,25.18]];   /* 111차: 항구 넷의 설치 금지 원(순서 = PORT_SITES) */
 const SAFE_PCT=.2;   /* 안전 구역에서 사람을 공격하면 공격한 사람이 최대 에너지의 20%씩(한 번마다, 쌓임) */
 function inSafe(x,z){for(const q of PORT_SAFE)if((x-q[0])*(x-q[0])+(z-q[1])*(z-q[1])<q[2]*q[2])return q;return null}
 
@@ -241,42 +170,8 @@ const ECON={sell:.2};
 function sellPrice(id){return Math.max(1,Math.floor(ITEMS[id].p*ECON.sell))}
 /* 랜덤 자판기: 항구마다 하나. 실제 시간으로 1시간마다(정각 기준) 모든 아이템 중 무작위 5개로 바뀌어요. 시간·항구 번호로만 정해서 누구에게나 같아요 */
 const VEND={n:5,per:3600e3,free:0,pack:{ammoS:12}};
-// 본섬 보급과 무작위 자판기가 공유하는 제한. 총기 제작용 부품 키트·석궁·광석은 별개다.
-const restrictedSupplyIds=new Set(['rod2','rod3','att_laser','att_supp','pick_adv','pick_elec',
-  'kit_bench2','charm','pcb2','kit_turret','vodka']);
-function restrictedSupplyItem(id){
-  const item=ITEMS[id];
-  return restrictedSupplyIds.has(id)||item?.eq==='hat'||id.startsWith('bar_')||
-    /^plastic(?:_|$)/.test(id)||/^(?:kit_)?boat(?:_|[0-9]|$)/.test(item?.b||id)||
-    (item?.ty==='gun'&&id!=='pistol'&&id!=='crossbow');
-}
-const vendPool=()=>Object.keys(ITEMS).filter(k=>{const it=ITEMS[k];if(!it.p||it.nov||restrictedSupplyItem(k))return false;if(/^c?f_/.test(k)){const f=FISH.find(q=>q.id===k.replace(/^c/,''));return f&&!f.old}return true});
-function vendItems(pi,now){const hr=Math.floor((now||Date.now())/VEND.per),pool=vendPool(),out=[];let k=0;
- while(out.length<Math.min(VEND.n,pool.length)){const id=pool[Math.floor(hash(hr,pi*131+k++,77)*pool.length)];if(!out.includes(id))out.push(id)}return out}
+let vendItems=()=>[];   /* 들판 랜덤 자판기 물건은 catalog.js·world111.js */
 const vendLeft=now=>VEND.per-((now||Date.now())%VEND.per);
-const SHOP={sell:['kit_tent','kit_bench','axe','rod','kit_stash'],mult:1,free:1};   /* 초승달 항구마을 상인 품목. free:1 = 아직 재화 없이 무료 */
-SHOP.sell.push('chainsaw','crossbow','arrow','fuel');VEND.pack.arrow=10;
-SHOP.sell.splice(SHOP.sell.indexOf('rod')+1,0,'ammoS');   /* 30차(기획자: '권총탄·소총탄 없애고 탄알 한 가지로, 탄알은 못 만들고 전부 살 수 있게'): 탄알 12발 묶음(VEND.pack) */   /* 25차: 새 아이템(임시). 상점은 지금 무료(SHOP.free), 화살은 10발 묶음 */
-const QUESTS=[{t:'나무 3개와 돌 2개 모으기',c:s=>s.st.wood>=3&&s.st.stone>=2,r:100},{t:'보급상에서 손도끼 사기',c:s=>(s.inv.axe||0)>0,r:100},
- {t:'건설에서 모닥불 피워 몸 녹이기',c:s=>s.st.b_fire>0,r:150},{t:'텐트를 쳐서 내 기지 정하기 (상인에게 받아요)',c:s=>s.st.b_ptent>0,r:200},{t:'낚싯대로 물고기 낚기',c:s=>s.st.fish>0,r:200},{t:'모닥불에서 생선 굽기',c:s=>s.st.cook>0,r:150},{t:'고철 모으기 (잔해, 상자, 약탈자)',c:s=>s.st.scrap>=6,r:200},
- {t:'보급상에서 탄알 사 두기',c:s=>s.st.c_ammoS+s.st.c_ammoL>0||(s.inv.ammoS||0)>36,r:250},{t:'약탈자 5명 물리치기',c:s=>s.st.kills>=5,r:400},
- {t:'첫 밤 습격 막아내기',c:s=>s.st.raids>=1,r:600},{t:'볼트액션 소총 구하기',c:s=>(s.inv.rifle||0)>0,r:500},
- {t:'자동 터렛을 세우고 탄약 넣기',c:s=>s.st.b_tur>0,r:800},{t:'바다 위 등대에 불 켜기 (헤엄쳐서 가요)',c:s=>Object.keys(s.lh||{}).length>=1,r:600},{t:'바다 등대 8곳 모두 밝히기',c:s=>Object.keys(s.lh||{}).length>=8,r:3000}];
-/* ===== 24차(기획자 결정): 없앤 아이템·설치물 = 물고기 북극곤들매기·무지개송어(+구운 것), 설치형 모래주머니·가시 함정·탐조등.
-   예전 저장을 불러올 때 dropRemoved()가 가방·보관 상자·떨어뜨린 가방·손에서 치우고, 지어 둔 설치물은 재료를 돌려줘요(ui.js boot).
-   목표 목록에서 '모래주머니'·'탐조등' 목표 둘도 뺐어요 → 예전 저장의 목표 번호를 한 번 맞춰요(S.qv). 보급지 장식 모래주머니(모델)는 그대로 ===== */
-const REMOVED={n:{f_char:'북극곤들매기',cf_char:'구운 북극곤들매기',f_rainbow:'무지개송어',cf_rainbow:'구운 무지개송어',sandbag:'모래주머니',spike:'가시 함정',slight:'탐조등'},
- c:{sandbag:{cloth:1,stone:3},spike:{wood:6,scrap:2},slight:{scrap:10,wood:4}}};
-const MERGED={ammoL:'ammoS'};   /* 30차: 없앤 아이템 → 합쳐 들어갈 아이템 */
-function dropRemoved(){const got=[],add=k=>{const n=REMOVED.n[k];if(n&&!got.includes(n))got.push(n)};
- const purge=o=>{if(!o)return;for(const k in o)if(!ITEMS[k]){if(o[k]>0)add(k);delete o[k]}};
- const merge=o=>{if(!o)return;for(const a in MERGED){if(o[a]>0)o[MERGED[a]]=(o[MERGED[a]]||0)+o[a];delete o[a]}};merge(S.inv);merge(S.stash);if(S.bag)merge(S.bag.inv);   /* 30차: 합친 아이템(소총탄 → 탄알)은 개수 그대로 옮겨요 */
- purge(S.inv);purge(S.stash);if(S.bag){purge(S.bag.inv);if(!Object.keys(S.bag.inv).some(k=>S.bag.inv[k]>0))S.bag=null}
- S.quick=(S.quick||[]).map(k=>k&&!ITEMS[k]?null:k);
- for(const k of['f_char','f_rainbow']){if(S.caught)delete S.caught[k];if(S.best)delete S.best[k]}
- S.built=(S.built||[]).filter(b=>{const c=REMOVED.c[b.t];if(!c)return true;add(b.t);got.refund=1;for(const k in c)give(k,c[k]);return false});
- if(S.qv!==1){if(S.q>14)S.q--;if(S.q>9)S.q--;S.qv=1}
- return got}
 /* ===== dev mode: god/no-clip/fast travel + map markers (kept apart from the save) ===== */
 const MTYPE=[['⚓','항구','#4fc3ff'],['🏠','마을','#ffb547'],['👹','몬스터','#ff6b5e'],['⛏','자원','#7bd88f'],['📝','메모','#d0b4ff'],['🌱','식물','#9be37a']];
 const DEV={on:false,sp:3,type:0,marks:[],mapMark:false,qty:1,q:''};
@@ -317,85 +212,15 @@ function windVol(v){if(windG)windG.gain.value=opt.snd?v:0}
 const WX={b:0,on:false,t:200+Math.random()*200};
 const jingle=a=>a.forEach((f,i)=>setTimeout(()=>sfx(f,.14),i*90));
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
-/* ===== 35차(디자인 담당이 새 줄만 덧붙임 — 기획자: '총은 전부 키트로, 상자 안에 총 그림, 이름은 총 이름 뒤에 키트. 중급·고급 낚싯대. 자판기 랜덤 목록에 다 있어야 해')
-   그림·모양은 look.js 35차(lk_gkit_*, lk_rod2·lk_rod3). p가 있어서 랜덤 자판기 목록(vendPool)에 저절로 들어가요. 가격·설명은 임시.
-   37차 기획자 결정: 키트는 열어서 총이 나오는 게 아니라 나중에 제작해서 합칠 때 쓰는 재료(석궁 키트는 없음).
-   아직 없는 것(규칙 담당·기획자): 키트를 재료로 쓰는 제작법, 중급·고급 낚싯대로 실제 낚시(지금 낚시 코드는 'rod'만 봐요)·성능 차이. ===== */
-Object.assign(ITEMS,{gkit_pistol:{n:ITEMS.pistol.n+' 키트',ic:'lk_gkit_pistol',ty:'res',p:900,d:ITEMS.pistol.n+' 부품이 든 상자. 열지 않고, 나중에 제작할 때 재료로 써요 (임시)'},
- gkit_rifle:{n:ITEMS.rifle.n+' 키트',ic:'lk_gkit_rifle',ty:'res',p:2600,d:ITEMS.rifle.n+' 부품이 든 상자. 열지 않고, 나중에 제작할 때 재료로 써요 (임시)'},
- gkit_shotgun:{n:ITEMS.shotgun.n+' 키트',ic:'lk_gkit_shotgun',ty:'res',p:3400,d:ITEMS.shotgun.n+' 부품이 든 상자. 열지 않고, 나중에 제작할 때 재료로 써요 (임시)'},
- gkit_smg:{n:ITEMS.smg.n+' 키트',ic:'lk_gkit_smg',ty:'res',p:4200,d:ITEMS.smg.n+' 부품이 든 상자. 열지 않고, 나중에 제작할 때 재료로 써요 (임시)'},
+/* 낚싯대 2·3단계 */
+Object.assign(ITEMS,{
  rod2:{n:'중급 낚싯대',ic:'lk_rod2_i',hg:'lk_rod2',ty:'tool',p:900,d:'튼튼한 철제 낚싯대. 입질이 6~12초로 빨라요 (사거리 8m)',one:1},
  rod3:{n:'고급 낚싯대',ic:'lk_rod3_i',hg:'lk_rod3',ty:'tool',p:2400,d:'밝게 빛나는 고급 철제 낚싯대. 입질이 4~8초로 가장 빨라요 (사거리 8m)',one:1}});
-/* ===== 37차(디자인 담당이 새 줄만 덧붙임 — 기획자 11-19 22:54: '아이템 중에서 금속부품, 구리 추가') ===== 
-   모양·아이콘은 look.js 37차(lk_mparts, lk_copper). p가 있어서 랜덤 자판기 목록에 저절로 들어가요. 가격·설명·쓰는 곳은 임시(기획자가 정하면 숫자만). */
-Object.assign(ITEMS,{mparts:{n:'금속부품',ic:'lk_mparts',ty:'res',p:120,d:'톱니바퀴·볼트·스프링 같은 쇠 부품. 제작 재료 (임시)'},
- copper:{n:'구리',ic:'lk_copper',ty:'res',p:90,d:'붉게 빛나는 구리 덩어리. 제작 재료 (임시)'}});
 /* ===== 46차(규칙, 기획자 11-21 13:14) =====
-   ① 낚싯대 3단계 — 입질까지 기다리는 시간(초): 기본 8~15, 중급 6~12, 고급 4~8(WEAP[id].bite, water.js가 씀). 나머지(사거리 8m·감기)는 같아요.
-   ② 등대 2곳 없앰: 맨 아래 가운데 '남쪽 바다 등대'(LH_SITES[0])와 맵 가운데 '안쪽만 등대'(LH_SITES[4]). 바위섬 땅은 그대로(서버도 같은 땅, 둘레 낚시 포인트도 그대로).
-      가운데 바위섬에는 동굴 입구(LH_CAVE, js/cave.js). LH_SITES 번호는 그대로라 예전 저장의 S.lh[i]도 그대로 맞아요. */
+   ① 낚싯대 3단계 — 입질까지 기다리는 시간(초): 기본 8~15, 중급 6~12, 고급 4~8(WEAP[id].bite, water.js가 씀). 나머지(사거리 8m·감기)는 같아요. */
 ITEMS.rod.d='물고기 떼(물속 그림자)가 도는 곳에 던져요. 사거리 8m, 물 밖에서만. 입질 8~15초';
 WEAP.rod.bite=[8,15];Object.assign(WEAP,{rod2:{rod:1,dmg:0,cd:1,range:0,h1:1,bite:[6,12]},rod3:{rod:1,dmg:0,cd:1,range:0,h1:1,bite:[4,8]}});
 const isRod=id=>!!(WEAP[id]&&WEAP[id].rod);
-const LH_GONE=[0,4,3,1,2,5,6,7],LH_CAVE=4;   /* 104차: 등대 모두 없앰 */   /* 76차: 3 '땅끝 등대'는 바람섬 남쪽 새 땅 안 → 등대·바위섬 없음 */
-/* ===== 47차(디자인 담당이 새 줄만 덧붙임 — 기획자 11-21 13:50: '전구·나무판·물병·빈병·건전지·철판·회로기판·레이저 부착물·손잡이 부착물·소음기는 이미지만,
-   버섯 뺀 모든 작물 씨앗 + 자라는 모양 3단계(씨앗·중간·다 자람), 자라는 데 전부 10분 고정, 인게임: 고급 곡괭이·전기 곡괭이·가로등(새로 하나 더)·고급 작업대·
-   그물망(물에 놓는 고기잡이 그물)·흰 울타리·철거 망치') =====
-   모양·아이콘은 look.js 47차, 움직임(심기·자라기·수확, 곡괭이, 철거 망치, 고급 작업대 창)은 새 파일 js/farm.js. 가격·피해·재료·설명은 모두 임시(기획자가 정하면 숫자만).
-   p가 있어서 모두 랜덤 자판기 목록에 저절로 들어가요. 설치물은 키트(가방에서 눌러 설치)로 놓아요. */
-Object.assign(ITEMS,{bulb:{n:'전구',ic:'lk_bulb',ty:'res',p:60,d:'불을 밝히는 전구. 제작 재료 (임시)'},plank:{n:'나무판',ic:'lk_plank',ty:'res',p:40,d:'반듯하게 다듬은 나무판. 제작 재료 (임시)'},
- wbottle:{n:'물병',ic:'lk_wbottle',ty:'res',p:50,d:'깨끗한 물이 든 병. 마시기는 아직 (임시)'},ebottle:{n:'빈병',ic:'lk_ebottle',ty:'res',p:10,d:'비어 있는 유리병. 제작 재료 (임시)'},
- aabatt:{n:'건전지',ic:'lk_aabatt',ty:'res',p:80,d:'작은 전기를 담은 건전지. 제작 재료 (임시)'},splate:{n:'철판',ic:'lk_splate',ty:'res',p:150,d:'두꺼운 쇠판. 제작 재료 (임시)'},
- pcb:{n:'회로기판',ic:'lk_pcb',ty:'res',p:300,d:'칩이 붙은 초록 기판. 제작 재료 (임시)'},att_laser:{n:'레이저 부착물',ic:'lk_att_laser',ty:'res',p:800,d:'총에 다는 레이저. 다는 기능은 아직 (임시)'},
- att_grip:{n:'손잡이 부착물',ic:'lk_att_grip',ty:'res',p:600,d:'총 아래에 다는 손잡이(그립). 다는 기능은 아직 (임시)'},att_supp:{n:'소음기',ic:'lk_att_supp',ty:'res',p:1000,d:'총소리를 줄여 줘요. 다는 기능은 아직 (임시)'},
- pick_adv:{n:'고급 곡괭이',ic:'lk_pick_adv',hg:'lk_pick_adv',ty:'tool',p:1200,d:'바위를 맨손보다 3배 빨리 캐요. 근접 16 (임시)',one:1},
- pick_elec:{n:'전기 곡괭이',ic:'lk_pick_elec',hg:'lk_pick_elec',ty:'tool',p:3000,d:'바위를 맨손보다 5배 빨리 캐요. 근접 20 (임시)',one:1},
- dhammer:{n:'철거 망치',ic:'lk_dhammer',hg:'lk_dhammer',ty:'tool',p:500,d:'손에 들고 내 설치물에 바짝 붙어 누르면 철거해요(키트로 놓은 건 키트로, 아니면 재료 절반). 근접 12',one:1},
- kit_lamp2:{n:'랜턴 가로등',ic:'lk_lamp2',ty:'kit',b:'lamp2',p:400,d:'걸이 화분이 달린 랜턴 가로등. 밤이 되면 저절로 켜져요'},
- kit_bench2:{n:'고급 작업대',ic:'lk_bench2',ty:'kit',b:'bench2',p:2000,d:'텐트·집 안에 놓아요. 작업대처럼 제작·업그레이드를 해요(고급 제작법은 아직, 임시)'},
- kit_fnet:{n:'고기잡이 그물',ic:'lk_fnet',ty:'kit',b:'fnet',p:700,d:'바닷가·강가 물 위에 쳐 둬요. 물고기 잡기는 아직 (임시)'},
- kit_fwhite:{n:'흰 울타리',ic:'lk_fence_white',ty:'kit',b:'fence_white',p:60,d:'끝이 뾰족한 흰 말뚝 울타리(한 칸 2m)'}});
-Object.assign(WEAP,{pick_adv:{melee:1,dmg:16,cd:.55,range:2.3},pick_elec:{melee:1,dmg:20,cd:.42,range:2.4},dhammer:{melee:1,dmg:12,cd:.6,range:2.2}});
-Object.assign(BUILDS,{lamp2:{n:'랜턴 가로등',g:'lk_lamp2',s:1,bx:.3,bz:.3,hp:120,c:{scrap:6,wood:2},kit:'kit_lamp2',lamp:2.42,d:'밤이 되면 저절로 켜져요 (임시)'},
- bench2:{n:'고급 작업대',g:'lk_bench2',s:1,bx:1.42,bz:.68,hp:200,c:{scrap:10,wood:12},kit:'kit_bench2',indoor:1,fixR:1,d:'작업대처럼 제작·업그레이드 (고급 제작법은 아직, 임시)'},
- fnet:{n:'고기잡이 그물',g:'lk_fnet',s:1,bx:1.3,bz:.9,hp:80,c:{cloth:4,wood:4},kit:'kit_fnet',water:1,flat:1,d:'물 위에 쳐 두는 그물. 잡기는 아직 (임시)'},
- fence_white:{n:'흰 울타리',g:'lk_fence_white',s:1,bx:1,bz:.2,hp:60,c:{wood:3},kit:'kit_fwhite',grid:1,d:'끝이 뾰족한 흰 말뚝 울타리 (임시)'}});
-const FARM={T:600,bat:w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28>0},ids:['potato','wheat','strawberry','grape','avocado','poppy','flower_blue','flower_yellow','flower_black']};   /* 씨앗 → 다 자람 10분(실제 시간). 5분까지 씨앗, 그다음 중간, 10분에 다 자람 */
-for(const id of FARM.ids){const q=PLANTS.find(o=>o.id===id);if(!q)continue;
- ITEMS['seed_'+id]={n:q.n+' 씨앗',ic:'lk_seed_'+id,ty:'kit',b:'crop_'+id,p:Math.max(10,Math.round(q.p*.5)),d:`땅에 심으면 ${FARM.T/60}분 뒤 ${q.n}${q.cat==='flower'?(FARM.bat(q.n)?'이':'가')+' 피어요':(FARM.bat(q.n)?'을':'를')+' 거둬요'}. 가방에서 눌러 심어요 (임시)`};
- BUILDS['crop_'+id]={n:q.n+' 밭',g:'pc_'+id+'_0',s:1,bx:.45,bz:.45,pass:1,hp:30,c:{['seed_'+id]:1},kit:'seed_'+id,crop:id,d:`${q.n} 씨앗을 심어요. ${FARM.T/60}분 뒤 거둬요 (임시)`}}
-/* ===== 49차(디자인 담당이 새 줄만 덧붙임 — 기획자 11-21 22:18: '소금 후추 나무개머리판 강철개머리판 장총포신 산탄총포신 뷰적(→ 부적으로 읽음) 금 금주괴 포탑키트 방수포 못
-   고급 회로기판 플라스틱 조준경스코프 시멘트 콘크리트 울타리 콘크리트 울타리문 화약 구리주괴 철 철주괴 은 은두괴(→ 은 주괴) 석탄 석탄주괴 티타늄 티타늄주괴 이렇게 추가해버려') =====
-   모양·아이콘은 look.js 49차(lkItems49). 쓰는 곳(제작법)·얻는 곳·가격·재료는 모두 임시(기획자가 정하면 숫자만). p가 있어서 모두 랜덤 자판기 목록에 저절로 들어가요.
-   화약(powder)은 이미 있어서 새로 만들지 않고 그림만 바꿔요(look.js). 구리(copper, 37차)는 '광석'으로 그림을 바꾸고 구리 주괴를 새로 넣어요.
-   포탑 키트 = 기존 자동 포탑(BUILDS.turret)을 재료 대신 키트 1개로 놓는 것(철거하면 키트가 돌아와요). 콘크리트 울타리·문 = 2m 칸 울타리(문은 사람이 가까이 오면 열려요, look.js lkGates). */
-Object.assign(ITEMS,{salt:{n:'소금',ic:'lk_salt',ty:'res',p:20,d:'하얀 소금. 요리에 쓸 예정 (임시)'},pepper:{n:'후추',ic:'lk_pepper',ty:'res',p:30,d:'통후추와 후추 갈이. 요리에 쓸 예정 (임시)'},
- gp_wstock:{n:'나무 개머리판',ic:'lk_gp_wstock',ty:'res',p:300,d:'나무로 깎은 총 개머리판. 총 제작 재료 (임시)'},gp_sstock:{n:'강철 개머리판',ic:'lk_gp_sstock',ty:'res',p:700,d:'가볍고 튼튼한 강철 개머리판. 총 제작 재료 (임시)'},
- gp_rbarrel:{n:'장총 포신',ic:'lk_gp_rbarrel',ty:'res',p:800,d:'길고 가는 소총 총열. 총 제작 재료 (임시)'},gp_sbarrel:{n:'산탄총 포신',ic:'lk_gp_sbarrel',ty:'res',p:700,d:'굵은 산탄총 총열. 총 제작 재료 (임시)'},
- charm:{n:'부적',ic:'lk_charm',ty:'res',p:500,d:'붉은 글씨가 적힌 노란 부적. 쓰는 곳은 아직 (임시)'},
- ore_gold:{n:'금',ic:'lk_ore_gold',ty:'res',p:400,d:'금 알갱이가 박힌 광석. 녹이면 금 주괴 (임시)'},bar_gold:{n:'금 주괴',ic:'lk_bar_gold',ty:'res',p:1200,d:'번쩍이는 금 덩어리 (임시)'},
- ore_silver:{n:'은',ic:'lk_ore_silver',ty:'res',p:200,d:'은 결정이 박힌 광석. 녹이면 은 주괴 (임시)'},bar_silver:{n:'은 주괴',ic:'lk_bar_silver',ty:'res',p:600,d:'하얗게 빛나는 은 덩어리 (임시)'},
- ore_iron:{n:'철',ic:'lk_ore_iron',ty:'res',p:60,d:'붉은 녹빛 철광석. 녹이면 철 주괴 (임시)'},bar_iron:{n:'철 주괴',ic:'lk_bar_iron',ty:'res',p:180,d:'단단한 쇠 덩어리 (임시)'},
- bar_copper:{n:'구리 주괴',ic:'lk_bar_copper',ty:'res',p:250,d:'붉은빛 구리 덩어리 (임시)'},
- coal:{n:'석탄',ic:'lk_coal',ty:'res',p:30,d:'까만 석탄 덩이. 연료·제련에 쓸 예정 (임시)'},bar_coal:{n:'석탄 주괴',ic:'lk_bar_coal',ty:'res',p:90,d:'석탄을 눌러 굳힌 덩어리 (임시)'},
- ore_ti:{n:'티타늄',ic:'lk_ore_ti',ty:'res',p:500,d:'푸른 결정이 박힌 티타늄 광석. 녹이면 티타늄 주괴 (임시)'},bar_ti:{n:'티타늄 주괴',ic:'lk_bar_ti',ty:'res',p:1500,d:'가볍고 아주 단단한 푸른 은빛 덩어리 (임시)'},
- tarp:{n:'방수포',ic:'lk_tarp',ty:'res',p:150,d:'접어 둔 파란 방수포. 제작 재료 (임시)'},nails:{n:'못',ic:'lk_nails',ty:'res',p:20,d:'쇠못 한 상자. 제작 재료 (임시)'},
- pcb2:{n:'고급 회로기판',ic:'lk_pcb2',ty:'res',p:900,d:'냉각 팬과 큰 칩이 붙은 남색 기판. 제작 재료 (임시)'},plastic:{n:'플라스틱',ic:'lk_plastic',ty:'res',p:60,d:'알록달록한 플라스틱 판. 제작 재료 (임시)'},
- att_scope:{n:'조준경 스코프',ic:'lk_att_scope',ty:'res',p:1200,d:'멀리 보이게 하는 총 조준경. 다는 기능은 아직 (임시)'},cement:{n:'시멘트',ic:'lk_cement',ty:'res',p:80,d:'회색 가루가 든 시멘트 포대. 콘크리트를 만들 예정 (임시)'},
- kit_turret:{n:'포탑 키트',ic:'lk_kit_turret',ty:'kit',b:'turret',p:2400,d:'자동 포탑 부품이 든 상자. 가방에서 눌러 바로 설치해요'},
- kit_fconc:{n:'콘크리트 울타리',ic:'lk_fence_conc',ty:'kit',b:'fence_conc',p:200,d:'단단한 콘크리트 판 울타리(한 칸 2m)'},
- kit_gconc:{n:'콘크리트 울타리 문',ic:'lk_gate_conc',ty:'kit',b:'gate_conc',p:300,d:'콘크리트 울타리에 다는 철문. 나는 지나가고 적은 막아요'}});
-BUILDS.turret.kit='kit_turret';
-Object.assign(BUILDS,{fence_conc:{n:'콘크리트 울타리',g:'lk_fence_conc',s:1,bx:1,bz:.25,hp:800,c:{cement:2,stone:3},kit:'kit_fconc',grid:1,d:'단단한 콘크리트 판 울타리 (임시)'},
- gate_conc:{n:'콘크리트 울타리 문',g:'lk_gate_conc',s:1,bx:1,bz:.25,hp:700,c:{cement:2,stone:2,scrap:3},kit:'kit_gconc',grid:1,gate:1,d:'나는 지나가고 적은 막아요 (임시)'}});
-ITEMS.copper.d='구리 알갱이가 박힌 초록빛 광석. 녹이면 구리 주괴 (임시)';
-/* ===== 51차(디자인 담당이 새 줄만 덧붙임 — 기획자 11-21 22:52: '페인트 아이템도 만들어 줬으면, 도색 작업대도 하나, 페인트 종류는 8종류 정도, 대중적인 색들 색감 괜찮게') =====
-   페인트 8색(ty res, 그림만 — 칠하기 기능은 기획자가 정할 때) + 도색 작업대(키트로 설치, 밖에도·텐트/집 안에도(inok), 누르면 '준비 중' 안내 — js/farm.js). 가격·재료 임시, 자판기에 저절로. */
-const PAINTS=[['red','빨간',0xe0533f],['orange','주황',0xf28c38],['yellow','노란',0xf7c948],['green','초록',0x5bae5f],['blue','파란',0x3f7fd0],['purple','보라',0x8b5cc9],['white','흰',0xf4f1ea],['black','검은',0x33363b]];
-for(const [k,n] of PAINTS)ITEMS['paint_'+k]={n:n+' 페인트',ic:'lk_paint_'+k,ty:'res',p:80,d:`${n} 페인트 한 통. 칠하기는 아직 (임시)`};
-Object.assign(ITEMS,{kit_paintbench:{n:'도색 작업대',ic:'lk_paintbench',ty:'kit',b:'paintbench',p:900,d:'페인트를 섞고 칠하는 작업대. 밖에도, 텐트·집 안에도 놓아요 (도색 기능은 아직, 임시)'}});
-Object.assign(BUILDS,{paintbench:{n:'도색 작업대',g:'lk_paintbench',s:1,bx:.92,bz:.45,hp:150,c:{wood:8,scrap:4},kit:'kit_paintbench',inok:1,fixR:1,d:'페인트를 섞고 칠하는 작업대 (도색 기능은 아직, 임시)'}});
 /* ===== 61차(디자인 담당이 새 줄만 덧붙임 — 기획자 11-22 22:09: '원래 있던 총 종류 없애 버리고 7종류 추가, 키트들도 다 이걸로 바꿔야 해.
    현대소총·점사소총·반자동소총·기관단총·저격총·쏘오프샷건·반자동권총. 권총을 제외한 모든 총은 쏘거나 조준하면서 이동속도가 50% 느려져야 해') =====
    옛 권총·볼트액션 소총·산탄총·기관단총은 없어지고 그 id 넷(pistol·rifle·shotgun·smg)을 새 총이 이어받아요 → 예전 저장·보급 상자·적·제작법·서버가 그대로 이어져요.
@@ -418,9 +243,6 @@ Object.assign(WEAP,{
  smg:{dmg:22,cd:.11,range:14,ammo:'ammoS',spread:.11,fm:'auto',use:2,slow:.5,shk:.08},
  sniper:{dmg:95,cd:1.25,range:44,ammo:'ammoS',spread:.002,fm:'semi',slow:.5,cam:2.2,shk:.42},
  shotgun:{dmg:11,pel:7,cd:.8,range:8,ammo:'ammoS',spread:.24,fm:'semi',slow:.5,shk:.34}});
-/* 총 키트 7종(35차 키트를 새 총으로): 이름 = 총 이름 + ' 키트', 가격 = 총 값(임시), 열지 않는 제작 재료 */
-for(const k of['pistol','rifle','ar','burst','smg','sniper','shotgun'])ITEMS['gkit_'+k]={n:ITEMS[k].n+' 키트',ic:'lk_gkit_'+k,ty:'res',p:ITEMS[k].p,d:ITEMS[k].n+' 부품이 든 상자. 열지 않고, 나중에 제작할 때 재료로 써요 (임시)'};
-for(const q of QUESTS)if(q.t==='볼트액션 소총 구하기')q.t='반자동 소총 구하기';
 /* ===== 91차(기획자 11-29 12:54, 디자인 대화에서 기획자 요청으로 규칙 일) =====
    ① 내 구역 넓게('지금 너무 좁아'): 12.6 → 18.9m 정사각형(한 변 1.5배, 넓이 2.25배). 뒤 6.3·앞 12.6·옆 9.45. 서버도 같은 값.
    ② 총 숫자(기획자가 정함): 한 발 피해 권총 8·저격총 30·반자동 소총 12·점사 9·기관단총 9·소드오프 40(산탄 8알 × 5 총합)·현대 소총 7.

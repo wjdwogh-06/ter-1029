@@ -86,7 +86,7 @@ function dressItems(r,ri){const out=[],x0=r.cx-REG/2,z0=r.cz-REG/2,SL=structs.fi
    else if(rd<rw+7){t=k<.3?'reed':k<.46?'peb':k<.6?'tuft':k<.68?'rk'+((k2*4)|0):k<.72?'wplant':null}
    else if(h>.3){t=k<.1?'peb':k<.19?'bgrass':k<.24?'shell':k<.265?'star':k<.3?'drift':k<.33?'rk'+((k2*2)|0):null;if(t==='shell'||t==='star')s*=1.5}
    if(!t)continue}
-  else{if(lhD(x,z)<8)continue;const rdD=PATHS.length?pathD(x,z):99;if(rdD<1.7&&k3<.93)continue;   /* 54차: 길 위는 비우고(가끔 자갈), 길가는 풀 포기 */
+  else{const rdD=PATHS.length?pathD(x,z):99;if(rdD<1.7&&k3<.93)continue;   /* 54차: 길 위는 비우고(가끔 자갈), 길가는 풀 포기 */
    const sd2=supD(x,z);if(sd2<6.5||sd2<10.5&&k3<.6)continue;if(CLEARS.some(c=>dist(x,z,c[0],c[1])<c[2]))continue;if(PORTS.some(p=>{const d=dist(x,z,p.x-p.dx*p.R*.4,p.z-p.dz*p.R*.4);return p.town?d<34:d<12&&k3<.8}))continue;
    if(rdD<1.7){t='peb';s=.55+k3*.4}else if(typeof mesaAt==='function'&&mesaAt(x,z,.7))continue;else{t=natDress(x,z,k,k2,k3);
    if(!t)continue;if(t==='log'||t==='rockS'||t==='stump')s=.9+k3*.5;if(t==='bushy'){t='shrub';s=1.5+k3*1.1}}}

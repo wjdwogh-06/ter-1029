@@ -12,7 +12,6 @@
 
 /* ---------- ② 새 보급지 테마(14~16) ---------- */
 SP_THEME[14]=3;SP_THEME[15]=0;SP_THEME[16]=6;   /* 컨테이너 야적장(71차부터 안 쓰이던 테마) · 낙하 지점 · 버려진 트럭 */
-for(const i in SUP_SPECIAL){const q=SUPPLY_SITES[i];if(q&&typeof PLACES!=='undefined')PLACES.push({k:'sx'+i,n:'특수 보급지',x:q[0],z:q[1],c:'#ff7a3d'})}
 if(typeof NOB_N!=='undefined')NOB_N.sx77='특수 보급지';
 
 /* ---------- ① 보급 창고 ---------- */

@@ -125,15 +125,14 @@ function buildTerrain(){const C4=new THREE.Color();tchunks=[];
    const nz=fbm(x*.05+20,z*.05+11,3),I=islAt(x,z),vol=I&&I.tint?1:0;
    C1.setHex(0x74b545).lerp(C2.setHex(0x4f9440),sm(.3,.8,nz)*.9).lerp(C2.setHex(0x9ad058),noise(x*.35,z*.35,7)*.25);C1.lerp(C2.setHex(0xa8cf4e),sm(.58,.78,noise(x*.06+7,z*.06+3,SEED+9))*.3);if(vol)C1.lerp(C2.setHex(0x6f7f5a),sm(.35,.75,fbm(x*.02+50,z*.02+9,4))*.6);
    const fr=sm(.5,.62,noise(x*.035+100,z*.035+100,SEED+4));C1.lerp(C2.setHex(0x3c8238),fr*.5);
-   const tp=tundraAt(x,z,h);if(tp>0)C1.lerp(C2.setHex(0xb9bf62).lerp(C3.setHex(0x93a651),nz),tp*.6);{const H=UH(h);if(H>6&&!(Math.abs(x-SPSUP.x)<21&&Math.abs(z-SPSUP.z)<20))C1.lerp(C2.setHex(0x8f9a6e),sm(6,10,H)*.5)}   /* 특수 보급 언덕 위는 잔디 그대로 */
-   const sl=Math.abs(hAt(x+1.5,z)-hAt(x-1.5,z))+Math.abs(hAt(x,z+1.5)-hAt(x,z-1.5)),spo=Math.abs(x-SPSUP.x)<32&&Math.abs(z-SPSUP.z)<30?spOut(x,z):9,spi=spo<9?spIn(x,z):9;
-   if(sl>1.1&&!(spo<1))C1.lerp(C2.setHex(vol?0x5a574f:0x7d776a),sm(1.1,2.4,sl));   /* 특수 보급 분지 안·테두리 밑(메시가 덮음)은 바위색 안 섞음 */
-   if(spo<9){if(spo>0&&spo<3.2)C1.multiplyScalar(lerp(.8,1,sm(0,3.2,spo)));if(spi<.4)C1.lerp(C2.setHex(0x6a8a42),.4).lerp(C3.setHex(0x8f7d56),.3*sm(.35,.75,noise(x*.35,z*.35,5)))}   /* 절벽 밑은 살짝 어둡게, 분지 바닥은 흙 섞인 풀 */
+   const tp=tundraAt(x,z,h);if(tp>0)C1.lerp(C2.setHex(0xb9bf62).lerp(C3.setHex(0x93a651),nz),tp*.6);{const H=UH(h);if(H>6)C1.lerp(C2.setHex(0x8f9a6e),sm(6,10,H)*.5)}
+   const sl=Math.abs(hAt(x+1.5,z)-hAt(x-1.5,z))+Math.abs(hAt(x,z+1.5)-hAt(x,z-1.5));
+   if(sl>1.1)C1.lerp(C2.setHex(vol?0x5a574f:0x7d776a),sm(1.1,2.4,sl));
    if(typeof plWornAt==='function'&&h>.75){const wn=plWornAt(x,z);if(wn>0)C1.lerp(C2.setHex(0x9a7246).lerp(C3.setHex(0xb08758),noise(x*.5,z*.5,3)),Math.min(1,wn*1.1))}   /* 낚시 캠프 닳은 흙길 */
    let dv=dist(x,z,VIL.px,VIL.pz);if(dv<27)C1.lerp(C2.setHex(0xe0cc98),(1-sm(15,27,dv))*.9);
    {const sd2=supD(x,z);if(sd2<8.5)C1.lerp(C2.setHex(0xdcc48e),(1-sm(3,8.5,sd2))*.85)}
    /* 54·56차: 길 둘레 땅 색은 그대로(길 띠의 흐린 가장자리가 풀에 섞여요, roads.js) */
-   const ld=lhD(x,z);if(ld<19){C1.setHex(0x8b8a82).lerp(C2.setHex(0x6c6b66),noise(x*.45,z*.45,9));if(h>1.3&&ld<6.5)C1.lerp(C2.setHex(0x74a04a),sm(.45,.7,noise(x*.3+4,z*.3,5))*.7);if(h<.25)C1.lerp(C2.setHex(0x55564f),sm(.25,-.6,h))}if(h<-.1)C1.lerp(C2.setHex(0x3b5560),sm(-.1,-1.6,h));C1.convertSRGBToLinear();const v=.96+hash(x,z,5)*.08;col[k*3]=C1.r*v;col[k*3+1]=C1.g*v;col[k*3+2]=C1.b*v}
+   if(h<-.1)C1.lerp(C2.setHex(0x3b5560),sm(-.1,-1.6,h));C1.convertSRGBToLinear();const v=.96+hash(x,z,5)*.08;col[k*3]=C1.r*v;col[k*3+1]=C1.g*v;col[k*3+2]=C1.b*v}
   let q=0;for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const a=j*n+i,b=a+1,c=a+n,d=c+1;idx[q++]=a;idx[q++]=c;idx[q++]=b;idx[q++]=b;idx[q++]=c;idx[q++]=d}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('normal',new THREE.BufferAttribute(nrm,3));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeBoundingSphere();
   const m=new THREE.Mesh(g,TERR);m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);tchunks.push({m,cx:x0+REG/2,cz:z0+REG/2})}
@@ -157,18 +156,9 @@ function buildTerrain(){const C4=new THREE.Color();tchunks=[];
 const OBJT=[{g:'tree_single_A',s:[3.4,4.4],hp:4,r:.45,drop:['wood',3],re:260,stump:1,lab:'베기'},{g:'tree_single_B',s:[4.2,5.2],hp:5,r:.55,drop:['wood',4],re:300,stump:1,lab:'베기'},
  {g:'trees_A_small',s:[3.6,4.4],hp:9,r:1.5,drop:['wood',8],re:420,stump:1,lab:'베기'},{g:'rock_single_E',s:[4.6,6.6],hp:6,r:1.1,drop:['stone',3],re:420,lab:'캐기'},
  {g:'bush',s:[1,1.3],hp:1,r:0,drop:['berry',2],re:200,berry:1,lab:'따기'},{g:'scrap',s:[1.5,1.9],hp:4,r:.9,drop:['scrap',3],re:900,lab:'뒤지기'}];
-let objs=new Map(),regions=[];const POI={camps:[],wrecks:[],springs:[],guards:[],lh:[],bunk:[]};
-function genObjects(sd){objs=new Map();
- // points of interest
- POI.lh=LHS;POI.bunk=[];POI.camps=[];POI.wrecks=[];POI.springs=[];POI.guards=[];
- for(let cz=1;cz<CN-1;cz++)for(let cx=1;cx<CN-1;cx++){const x=(cx+.5)*CELL+(hash(cx,cz,sd+1)-.5)*1.8,z=(cz+.5)*CELL+(hash(cx,cz,sd+2)-.5)*1.8,h0=hAt(x,z);if(h0<.85||lhD(x,z)<17)continue;const h=UH(h0),I=islAt(x,z)||ISL[0];if(I.ty===2&&dist(x,z,I.x,I.z)<3.2)continue;
-  {const sd2=supD(x,z);if(sd2<8.5||sd2<12.5&&hash(cx,cz,sd+31)<.65)continue}if(pathD(x,z)<2.6||PORTS.some(p=>dist(x,z,p.x-p.dx*p.R*.4,p.z-p.dz*p.R*.4)<p.R*(p.town?1.05:.9)))continue;if(POI.camps.some(c=>dist(x,z,c.x,c.z)<13)||POI.springs.some(c=>dist(x,z,c.x,c.z)<8)||POI.lh.some(c=>dist(x,z,c.x,c.z)<6)||POI.bunk.some(c=>dist(x,z,c.x,c.z)<7))continue;const r=hash(cx,cz,sd+9),f=noise(x*.035+100,z*.035+100,sd+4),dens=(h>9?.01:f>.57?.3:f>.45?.07:.015)*I.fo;let t=-1;
-  const nw=POI.wrecks.some(c=>dist(x,z,c.x,c.z)<7);
-  if(nw){if(r<.45)t=5}else if(r<dens){const r2=hash(cx,cz,sd+10);t=r2<.5?0:r2<.82?1:2}else if(r<dens+.05+I.ro+(h>7?.08:0))t=3;else if(r<dens+.068&&h<7)t=4;
-  if(t<0)continue;const T=OBJT[t];objs.set(cz*CN+cx,{t,x,z,hp:T.hp,re:0,sc:lerp(T.s[0],T.s[1],hash(cx,cz,sd+11)),rot:hash(cx,cz,sd+12)*6.28,sh:0,gk:objKey(t,x,z,h,I,cx,cz,sd)});const o=objs.get(cz*CN+cx),sp=['t_oak','t_maple','t_gold'].indexOf(o.gk);if(sp>=0){o.gk=sp?'t_fall':'t_leaf';o.sp=sp}}}
+let objs=new Map(),regions=[];
+let genObjects=()=>{};   /* 나무·바위 배치는 nature.js */
 /* which model an object uses: tree species grow in groves, rocks vary */
-function objKey(t,x,z,h,I,cx,cz,sd){const T=OBJT[t];if(t===3)return hash(cx,cz,sd+14)<.3?'rockB':T.g;if(t>1)return T.g;const g=noise(x*.018+40,z*.018+7,sd+15),r=hash(cx,cz,sd+14);if(h>6.5)return T.g;if(I.tint)return r<.16?'t_dead':r<.3?'t_birch':T.g;
- if(g<.4)return r<.1?'t_oak':T.g;if(g<.62)return r<.42?'t_oak':r<.6?'t_birch':r<.66?'t_maple':T.g;return r<.4?'t_birch':r<.64?'t_maple':r<.74?'t_gold':r<.92?'t_oak':T.g}
 /* after every building is placed: drop any tree, rock or bush that ended up inside one */
 function pruneObjects(){const L=structs.filter(s=>!sdef(s).pass&&s.t!=='ruin');let n=0;objs.forEach((o,k)=>{if(CLEARS.some(c=>dist(o.x,o.z,c[0],c[1])<c[2])){objs.delete(k);n++;return}const r=(OBJT[o.t].r||.5)*.75+.35;for(const s of L){if(Math.abs(s.x-o.x)>8||Math.abs(s.z-o.z)>8)continue;if(inStruct(s,o.x,o.z,r)){objs.delete(k);n++;break}}if(objs.has(k)&&onDock(o.x,o.z)){objs.delete(k);n++}});return n}
 function objMatrix(o,hide,tilt){dummy.position.set(o.x,hAt(o.x,o.z)-.05,o.z);dummy.rotation.set(0,o.rot,tilt||0);dummy.scale.setScalar(hide?1e-4:o.sc);dummy.updateMatrix();return dummy.matrix}
@@ -205,7 +195,6 @@ function addStruct(s){const d=sdef(s),g=new THREE.Group();const m=mesh(GEO[d.g])
  if(d.lamp){const gl=glow(0xffc46a,3.6,.6);gl.position.set(0,d.lamp,.48);gl.visible=false;g.add(gl);PLAMPS.push(gl);s.fl=[];lightsrc.push(s)}
  if(s.t==='fire'){s.fl=flames(g,0,1.1);lightsrc.push(s)}if(s.t==='torch'){s.fl=[];const gl=glow(0xff8a3a,3.5,.35);gl.position.y=1.8;g.add(gl);lightsrc.push(s)}
  if(s.t==='spring'){const d2=new THREE.Mesh(new THREE.CircleGeometry(4.3,24),new THREE.MeshBasicMaterial({color:new THREE.Color(.25,.85,.9),transparent:true,opacity:.82}));d2.rotation.x=-Math.PI/2;d2.position.y=.14;g.add(d2);s.steam=[];for(let i=0;i<7;i++){const sp=glow(0xffffff,4.5,.16);sp.material.blending=THREE.NormalBlending;sp.position.set(Math.cos(i*2.3)*2.4,1+i*.6,Math.sin(i*2.3)*2.4);sp.userData.p=i/7;g.add(sp);s.steam.push(sp)}warmsrc.push(s)}
- if(s.t==='lighthouse'){const b=new THREE.Mesh(new THREE.ConeGeometry(4.5,46,16,1,true),new THREE.MeshBasicMaterial({color:0xfff0b8,transparent:true,opacity:.2,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));b.geometry.translate(0,-23,0);b.rotation.z=Math.PI/2+.12;const pv=new THREE.Group();pv.position.y=11;pv.add(b);g.add(pv);const gl=glow(0xffe08a,9,.8);gl.position.y=11;g.add(gl);s.beam=pv;s.gl=gl;POI.lhS.push(s)}
  if(s.t==='slight'){s.head=mesh(GEO.slhead,MATT);s.head.position.y=2.3;g.add(s.head);const b=new THREE.Mesh(new THREE.ConeGeometry(2.6,13,14,1,true),new THREE.MeshBasicMaterial({color:0xfff2c8,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));b.geometry.translate(0,-6.5,0);b.rotation.x=-Math.PI/2+.16;b.position.set(0,.25,.45);s.head.add(b);s.beam=b;b.visible=false}
  if(s.t==='gen')s.fuel=s.fuel||0;
  if(d.tur){const T=d.tur,h=new THREE.Group();h.position.y=1.17;g.add(h);h.add(mesh(GEO[T.head],MATT));const b=mesh(GEO[T.brl],MATT);b.position.set(0,.24,T.bz);h.add(b);const L=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0x55ff77,fog:false}));L.position.set(.14,.66,.02);h.add(L);const fl=glow(0xffc46a,1.5,.95);fl.position.set(0,.24,T.bz+(T.fl||.75));fl.visible=false;h.add(fl);
@@ -219,12 +208,8 @@ function blocked(x,z,r,wm=0,pl=0){if(x<4||z<4||x>WS-4||z>WS-4)return true;const 
  const cx=(x/CELL)|0,cz=(z/CELL)|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const o=objs.get((cz+j)*CN+cx+i);if(!o||o.re>0)continue;const rr=OBJT[o.t].r;if(rr&&(x-o.x)**2+(z-o.z)**2<(rr+r)**2)return true}
  for(const s of structs){if(Math.abs(s.x-x)>6||Math.abs(s.z-z)>6)continue;if(pl&&sdef(s).gate)continue;if(inStruct(s,x,z,r))return s}return null}
 /* world structures: only what the map owner asked for (ports are in ports.js, supply drops in dress.js) */
-function villageAndPOI(){POI.lhS=[];POI.guards=[];POI.lh.forEach((c,i)=>{addStruct({t:'lighthouse',x:c.x,z:c.z,r:0}).li=i;lhIslet(c,i)});buildSupply();villageDress()}
+function villageAndPOI(){buildSupply();villageDress()}
 /* boulders and moss around a sea lighthouse, set on the islet's real slope (the front path stays clear) */
-function lhIslet(c,i){const y0=hAt(c.x,c.z),p=[];for(let a=0;a<17;a++){const an=a*.37+hash(a,i,90)*.3,far=a>9,rr=far?8.6+hash(a,i,92)*3.4:5.6+hash(a,i,91)*1.9,x=Math.cos(an)*rr,z=Math.sin(an)*rr,s=.5+hash(a,i,93)*(far?1:.55),h=hAt(c.x+x,c.z+z);if(z>0&&Math.abs(x)<2.6)continue;let wet=h<.25;for(let k=0;k<8&&!wet;k++)if(hAt(c.x+x+Math.cos(k*.785)*s*1.2,c.z+z+Math.sin(k*.785)*s*1.2)<.15)wet=true;if(wet)continue;   /* 물에 걸치는 바위는 빼요(기획자 요청) */
-  p.push(pt(new THREE.DodecahedronGeometry(s),[0x8f8e86,0x7a7972,0x6a6964][a%3],[x,h-y0+s*.22,z],[a,a*1.7,a*.6],[1,.72,1.1]))}
- for(let a=0;a<5;a++){const an=a*1.3+i+2.2,rr=3.9+hash(a,i,94)*1.5,x=Math.cos(an)*rr,z=Math.sin(an)*rr;if(z>0&&Math.abs(x)<2.6||hAt(c.x+x,c.z+z)<.3)continue;p.push(pt(ico(.5,1),a%2?0x5f9c48:0x6aa64f,[x,hAt(c.x+x,c.z+z)-y0+.03,z],0,[1.3,.2,1.1]))}
- const m=mesh(mg(p),MATT);m.position.set(c.x,y0,c.z);scene.add(m)}
 /* ===== fx ===== */
 const tracers=[],parts=[],floats=[],booms=[];let flashL=null;
 function initFx(){const tm=new THREE.MeshBasicMaterial({color:new THREE.Color(3,2.4,.9),fog:false});for(let i=0;i<20;i++){const m=new THREE.Mesh(box(.05,.05,1),tm);m.visible=false;scene.add(m);tracers.push({m,t:0})}
@@ -251,7 +236,6 @@ function updEnv(dt,px,pz){gt+=dt;const dk=dark();C1.copy(cDay).lerp(cNight,dk);i
  water.material.uniforms.uT.value=gt;water.material.uniforms.uDim.value=lerp(1,.3,dk);
  lightsrc.sort((a,b)=>((a.x-px)**2+(a.z-pz)**2)-((b.x-px)**2+(b.z-pz)**2));
  pLights.forEach((L,i)=>{const s=lightsrc[i];if(!s||dist(s.x,s.z,px,pz)>50){L.intensity=0;return}L.position.set(s.x,hAt(s.x,s.z)+(s.t==='fire'?1.2:2),s.z);L.intensity=(s.t==='fire'?2.2:1.3)*(.25+dk*.9)*(1+Math.sin(gt*9+i)*.08)});
- if(POI.lhS)for(const s of POI.lhS){const on=!!(S.lh&&S.lh[s.li]);s.beam.visible=on&&dk>.25;s.gl.visible=on;s.beam.rotation.y=gt*.7+s.li}
  for(const s of lightsrc)if(s.fl)s.fl.forEach((f,i)=>{f.scale.y=1+Math.sin(gt*(9+i*3)+s.x)*.18;f.rotation.y=gt*2});
  for(const s of warmsrc)if(s.steam&&dist(s.x,s.z,px,pz)<70)s.steam.forEach(sp=>{const u=(sp.userData.p+gt*.12)%1;sp.position.y=.6+u*6;sp.material.opacity=.2*Math.sin(u*Math.PI);sp.scale.setScalar(3+u*5)});
  const sa2=snowP.geometry.attributes.position,arr=sa2.array;for(let i=0;i<arr.length;i+=3){arr[i+1]-=dt*((.25+(i%7)*.06)+WX.b*(20+(i%5)*2));arr[i]+=dt*(.5+Math.sin(gt+i)*.5+WX.b*5);if(arr[i+1]<0){arr[i+1]=22;arr[i]=rand(-26,26);arr[i+2]=rand(-26,26)}if(arr[i]>26)arr[i]-=52}sa2.needsUpdate=true;snowP.position.set(camT.x,camT.y-1,camT.z-2);snowP.visible=!INT.on;

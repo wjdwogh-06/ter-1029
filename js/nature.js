@@ -55,15 +55,25 @@ Object.assign(OBJT[3],{s:[4.6,7.4]});
 /* 울퉁불퉁한 둥근 모양: 각도 a에서의 반지름 */
 const natBlob=(B,a)=>B.r*(1+.15*Math.sin(a*2+B.s)+.11*Math.sin(a*3+B.s*1.7)+.055*Math.sin(a*7+B.s*2.3));
 function natGap(B,x,z){const dx=(x-B.x)/(B.ax||1),dz=(z-B.z)/(B.az||1);return Math.hypot(dx,dz)-natBlob(B,Math.atan2(dz,dx))}   /* 안쪽 음수 */
+/* 나무·바위를 놓아도 되는 땅(길·항구·보급지에서 떨어진 곳) */
+function objSpotOk(x,z){return hAt(x,z)>=.85&&supD(x,z)>=8.5&&pathD(x,z)>=2.6&&!PORTS.some(p=>dist(x,z,p.x-p.dx*p.R*.4,p.z-p.dz*p.R*.4)<p.R*(p.town?1.05:.9))}
+/* 48차: 덩어리를 낱그루로 바꾼 자리 둘레에 나무로 둘러싸인 작은 빈칸(못 들어가는 칸)이 생기면 가장 가까운 나무를 하나씩 빼서 열어요(최대 3그루) */
+function objPockets(keys,wins){let cut=0;const free=(x,z)=>{if(hAt(x,z)<.12)return false;const cx=(x/CELL)|0,cz=(z/CELL)|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const o=objs.get((cz+j)*CN+cx+i);if(!o)continue;const rr=OBJT[o.t].r;if(rr&&(x-o.x)**2+(z-o.z)**2<(rr+.42)**2)return false}return true};
+ const W=[];for(const k of keys){const c=objs.get(k);if(c)W.push([c.x,c.z,4,3])}for(const w of wins||[])W.push(w);
+ for(const [wx,wz,H,TR] of W){for(let tries=0;tries<TR;tries++){const st=.5,N=Math.ceil(2*H/st)+1,x0=wx-H,z0=wz-H,G=new Uint8Array(N*N),q=[];
+   for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(free(x0+i*st,z0+j*st))G[j*N+i]=1;
+   for(let i=0;i<N;i++)for(const j of[0,N-1])for(const[a,b]of[[i,j],[j,i]]){const kk=b*N+a;if(G[kk]===1){G[kk]=2;q.push(kk)}}
+   while(q.length){const kk=q.pop(),i=kk%N,j=(kk/N)|0;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=N||b>=N)continue;const m=b*N+a;if(G[m]===1){G[m]=2;q.push(m)}}}
+   let n=0,sx=0,sz=0;{const sn=new Uint8Array(N*N);for(let k0=0;k0<N*N&&n<2;k0++){if(G[k0]!==1||sn[k0])continue;n=0;sx=sz=0;const s2=[k0];sn[k0]=1;while(s2.length){const c2=s2.pop(),i=c2%N,j=(c2/N)|0;n++;sx+=x0+i*st;sz+=z0+j*st;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=N||b>=N)continue;const m=b*N+a;if(G[m]===1&&!sn[m]){sn[m]=1;s2.push(m)}}}}}if(n<2)break;   /* 갇힌 칸 덩어리 하나씩 */
+   const px=sx/n,pz=sz/n;let bk=null,bd=1e9;objs.forEach((o,kk)=>{if(o.t>2||Math.abs(o.x-px)>4||Math.abs(o.z-pz)>4)return;const d=dist(o.x,o.z,px,pz);if(d<bd){bd=d;bk=kk}});if(bk===null)break;objs.delete(bk);cut++}}return cut}
 function natClear(x,z,r,sd,road){for(let k=0;k<12;k++){const a=k*.5236,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(!objSpotOk(X,Z,sd)||hAt(X,Z)<.97)return false;if(road&&pathD(X,Z)<road)return false}return objSpotOk(x,z,sd)}
 
-function natMesas(sd){NAT.mesas=[];const C=NAT.mesaCell,n=Math.ceil(WS/C),PL=typeof PLANT_SITES!=='undefined'?PLANT_SITES:[];
+function natMesas(sd){NAT.mesas=[];const C=NAT.mesaCell,n=Math.ceil(WS/C);
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){if(hash(i,j,sd+901)>.72)continue;
   for(let t=0;t<5;t++){const x=(i+.12+.76*hash(i,j,sd+902+t*7))*C,z=(j+.12+.76*hash(i,j,sd+903+t*7))*C,I=islAt(x,z);if(!I||I.pg&&I.n!=='동북섬 동쪽')continue;
    const B={x,z,r:lerp(5.6,9.4,hash(i,j,sd+904+t)),ax:lerp(1,1.5,hash(i,j,sd+905+t)),az:lerp(.72,.95,hash(i,j,sd+906+t)),s:hash(i,j,sd+907+t)*6.28,h:lerp(1.9,2.6,hash(i,j,sd+908+t)),win:!!I.tint||I.n==='동북섬 동쪽'},R=B.r*Math.max(B.ax,B.az)*1.25;
    if(!natClear(x,z,R+3.5,sd,5)||!natClear(x,z,R*.55,sd,5))continue;
    if(PORT_SAFE.some(q=>dist(q[0],q[1],x,z)<q[2]+R+3)||SUPS.some(q=>dist(q.x,q.z,x,z)<21+R)||dist(VIL.x,VIL.z,x,z)<48+R)continue;
-   if(Math.abs(x-SPSUP.x)<32+R&&Math.abs(z-SPSUP.z)<28+R)continue;if(PL.some(p=>p&&dist(p.x,p.z,x,z)<(p.r||20)+R))continue;
    if(NAT.mesas.some(m=>dist(m.x,m.z,x,z)<(m.r*Math.max(m.ax,m.az)*1.25)+R+4))continue;
    NAT.mesas.push(B);break}}
  NAT.mg=new Map();for(const m of NAT.mesas){const R=m.r*Math.max(m.ax,m.az)*1.4+1;for(let a=Math.floor((m.x-R)/16);a<=Math.floor((m.x+R)/16);a++)for(let b=Math.floor((m.z-R)/16);b<=Math.floor((m.z+R)/16);b++){const k=b*100+a;if(!NAT.mg.has(k))NAT.mg.set(k,[]);NAT.mg.get(k).push(m)}}}
@@ -75,7 +85,7 @@ function natPut(t,x,z,sd,gk,sc){const cx=(x/CELL)|0,cz=(z/CELL)|0,k=cz*CN+cx;if(
 /* 나무 사이로 늘 사람이 지나갈 틈(2.15m)이 남게 */
 function natRoom(x,z,d){const cx=(x/CELL)|0,cz=(z/CELL)|0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const o=objs.get((cz+j)*CN+cx+i);if(o&&dist(o.x,o.z,x,z)<(o.t===3?Math.max(d,OBJT[3].r+1.35+(d>2?0:-.4)):d))return false}return true}
 
-genObjects=function(sd){objs=new Map();POI.lh=LHS;POI.bunk=[];POI.camps=[];POI.wrecks=[];POI.springs=[];POI.guards=[];NAT.patches=[];natMesas(sd);
+genObjects=function(sd){objs=new Map();NAT.patches=[];natMesas(sd);
  const C=NAT.cell,n=Math.ceil(WS/C);
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const h=(q)=>hash(i,j,sd+920+q),x=(i+.18+.64*h(1))*C,z=(j+.18+.64*h(2))*C;if(!objSpotOk(x,z,sd))continue;const I=islAt(x,z)||ISL[0];
   const wood=noise(x*.011+30,z*.011+12,sd+931),dens=wood>.6?1:wood>.44?.72:.42;if(h(3)>dens*Math.min(1.1,I.fo+.25))continue;
@@ -174,7 +184,4 @@ function natShore(){if(NAT.rocks.length)return;const L=[],sd=WORLD_SEED;
    float foam=clamp((l1*.95+l2*.85)*step(sd,3.),0.,1.);c+=step(.978,vn(vP.xz*2.1+vec2(uT*.3,-uT*.2)))*smoothstep(.6,1.6,d)*.34;c=mix(c,vec3(.95,.98,1.),foam);`+f.slice(j);
   M.fragmentShader=f;M.uniforms.cS.value.setHex(0x4f80dc).convertSRGBToLinear();M.uniforms.cD.value.setHex(0x2a4fae).convertSRGBToLinear();M.needsUpdate=true;return r}}
 
-/* ---------- 바위 언덕 위에 예전에 지어 둔 것은 돌려줘요 ---------- */
-{const _dr=dropRemoved;dropRemoved=function(){let n=0;try{if(S&&Array.isArray(S.built)&&NAT.mesas.length)S.built=S.built.filter(b=>{const d=b&&BUILDS[b.t];if(!d||b.in||d.water||!mesaAt(b.x,b.z,.6))return true;n++;
-   const kit=[d.kit,'kit_'+b.t,/^phouse/.test(b.t)?'kit_tent':null].find(k=>k&&ITEMS[k]);if(kit)give(kit,1);else for(const k in(d.c||{}))if(ITEMS[k])give(k,d.c[k]);return false})}catch(e){console.warn('nature 정리',e)}
-  const got=_dr.apply(this,arguments);if(n&&got&&got.push){got.push('새 바위 언덕 자리에 있던 것 '+n+'개');got.refund=1}return got}}
+

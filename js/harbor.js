@@ -158,8 +158,7 @@ function hbFits(t,x,z,p){const T=HB_T[t],fx=T.fx,fz=T.fz,shore=t==='hb_shore';le
  for(const P2 of PORTS)for(const [qx,qz,qr] of P2.pp||[])if(Math.abs(qx-x)<fx+qr+1.3&&Math.abs(qz-z)<fz+qr+1.3)return false;
  for(const b of PBOATS)if(dist(b.m.position.x,b.m.position.z,x,z)<Math.max(fx,fz)+6)return false;
  for(const D of DOCKS)if(dist(D.x,D.z,x,z)<Math.max(fx,fz)+Math.max(D.hw,D.hl)+1.5)return false;
- if(typeof PLANT_SITES!=='undefined')for(const q of PLANT_SITES)if(dist(q.x,q.z,x,z)<(q.r||22)+Math.max(fx,fz)+2)return false;
- if(typeof supD==='function'&&supD(x,z)<16)return false;if(typeof lhD==='function'&&lhD(x,z)<16)return false;
+ if(typeof supD==='function'&&supD(x,z)<16)return false;
  return true}
 function hbPlace(){HB.list.length=0;HB.miss.length=0;
  for(const p of PORTS){const plan=HB_PLAN[p.i]||[],ix=-p.dx,iz=-p.dz,lx=-iz,lz=ix,snow=p.i===2;
@@ -173,6 +172,4 @@ function hbPlace(){HB.list.length=0;HB.miss.length=0;
 {const _bp=buildPorts;buildPorts=function(){_bp();try{hbPlace()}catch(e){console.error('harbor 배치',e)}}}
 /* 항구 설치 금지 원(= 안전 구역 표 PORT_SAFE)은 지형지물·수달섬 다리(nobx)를 셈에서 빼요 */
 {const _nb=buildNoBuild;buildNoBuild=function(){const hide=structs.filter(s=>s.hb||s.nobx);for(const s of hide)structs.splice(structs.indexOf(s),1);try{_nb()}finally{structs.push(...hide)}}}
-/* 72차(기획자 11-23 20:08: '등대 주변에 가운데 기준으로 원형 설치 금지 구역'): 등대 원(예전엔 바위섬 땅 끝 + 3m = 13~14m)을 등대 가운데에서 반지름 LH_NOB_R로 넓혀요(땅·물 위 설치 모두 막힘, 설치 모드에서 빨간 원) */
-const LH_NOB_R=30;
-{const _nb=buildNoBuild;buildNoBuild=function(){_nb();for(const n of NOB)if(n.k==='lh'){const s=structs.find(q=>q.t==='lighthouse'&&Math.hypot(q.x-n.x,q.z-n.z)<6);if(s){n.x=s.x;n.z=s.z}n.r=Math.max(n.r,LH_NOB_R)}}}
+

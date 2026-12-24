@@ -36,7 +36,7 @@ ITEMS.kit_house={n:'집 짓기 키트',ic:'h82_kit_floor2',ty:'res',p:3000,d:'�
  for(const k in ITEMS)if(ITEMS[k].d)ITEMS[k].d=ITEMS[k].d.replace(/\s*\([^()]*(임시|특수 보급|필요|예정)[^()]*\)/g,'').trim();
  for(const k in BUILDS){const b=BUILDS[k],kit=b.kit||(k==='phouse'||k==='phouse2'?'kit_house':null);b.c=kit?{[kit]:1}:{};const it=ITEMS[b.kit];if(it&&it.d)b.d=it.d}
  BUILDS.ptent.upg={to:'phouse',c:{kit_house:1}};
- RECIPES.length=0;PV79.items=CAT.shop}
+ PV79.items=CAT.shop}
 
 /* ---------- 뽑기 ---------- */
 const catPick=(L,w=1)=>{let t=0;for(const q of L)t+=q[w];let r=Math.random()*t;for(const q of L){r-=q[w];if(r<=0)return q}return L[0]};

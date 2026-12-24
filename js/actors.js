@@ -1,7 +1,7 @@
 'use strict';
 /* ===== actors: 캐릭터, 플레이어, 쏘기, 줍기, 설치, 포탑 ===== */
 const inp={mx:0,mz:0,ax:0,az:1,aiming:false,fire:false,act:false,actEdge:false,roll:false};
-const CH={},CLIPS={},CMAT={},CMATN={};let shots=[],drops=[],nades=[],target=null,bmode=null,brot=0,ghost=null,ring=null,merchant=null,bagM=null;
+const CH={},CLIPS={},CMAT={},CMATN={};let shots=[],drops=[],nades=[],target=null,bmode=null,brot=0,ghost=null,ring=null,bagM=null;
 const P={a:null,x:0,z:0,rot:0,cd:0,inv:0,rollT:0,rollCd:0,rdx:0,rdz:1,adx:0,adz:1,dead:false,hitT:0,lastHurt:9,firing:false,auto:null,side:1,autoT:0,stepT:0,pl:1,fireWas:false};
 const depSet=new Set();let busy=false;
 function recolor(map,fn){const im=map.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const k=c.getContext('2d');k.drawImage(im,0,0);const d=k.getImageData(0,0,c.width,c.height),a=d.data;
@@ -35,7 +35,7 @@ class Actor{constructor(kind){this.kind=kind;const src=kind==='hero'?CH.hero:(ki
 const DOCKS=[],DOCKG={};
 function addDock(x,z,r,hw,hl,y=.76){const d={x,z,c:Math.cos(r),s:Math.sin(r),hw,hl,y},R=Math.hypot(hw,hl);DOCKS.push(d);for(let cz=((z-R)/16)|0;cz<=((z+R)/16)|0;cz++)for(let cx=((x-R)/16)|0;cx<=((x+R)/16)|0;cx++){const k=cz*64+cx;(DOCKG[k]=DOCKG[k]||[]).push(d)}return d}
 function onDock(x,z){const L=DOCKG[((z/16)|0)*64+((x/16)|0)];if(!L)return null;for(const d of L){const ex=x-d.x,ez=z-d.z,lx=ex*d.c-ez*d.s,lz=ex*d.s+ez*d.c;if(lx>-d.hw&&lx<d.hw&&lz>-d.hl&&lz<d.hl)return d}return null}
-const groundY=(x,z)=>{const sp=spSurf(x,z);if(sp!==null)return sp;   /* 특수 보급지 테두리·경사로·계단(core.js) */
+const groundY=(x,z)=>{
  const d=onDock(x,z);return d?Math.max(hAt(x,z),d.y):DEV.on?Math.max(hAt(x,z),.02):hAt(x,z)};
 const walk=(x,z,r,e)=>{if(INT.on&&e===P)return intWalk(x,z,r);if(DEV.on&&e===P)return x<4||z<4||x>WS-4||z>WS-4?true:null;if(onDock(x,z))return null;return blocked(x,z,r,e?(e.pl?2:1):0,e&&e.pl)};
 /* 높낮이(13차, 기획자: '높낮이 차이가 나면 못 올라가게. 바다에 빠졌을 때 부두 나무판에 순간이동하듯 올라가면 안 됨'):
@@ -43,7 +43,7 @@ const walk=(x,z,r,e)=>{if(INT.on&&e===P)return intWalk(x,z,r);if(DEV.on&&e===P)r
    땅은 가장 가파른 곳도 0.2m 걸음에 0.34m라 막히지 않고, 부두·데크 가장자리처럼 뚝 끊긴 곳만 막혀요. 개발자 모드(벽 통과)·텐트 안은 그대로. */
 /* 30차(기획자: '항구와 일반 땅 사이를 못 지나가고 걸린다, 저 정도는 지나가져야'): 센터 콘크리트 부두 옆 모래가 부두보다 0.46m 낮아서 .45에 막혔어요 → .55.
    물에서 부두(0.64m 넘게)·특수 보급지 절벽은 그대로 막혀요. */
-const STEP_UP=.55,STEP_WL=-.2,stepY=(x,z)=>Math.max(groundY(x,z),STEP_WL),canStep=(e,x,z,fx=0,fz=0)=>{if(e===P&&(DEV.on||INT.on))return true;const y0=stepY(e.x,e.z),k=e===P&&WTR.st==='swim'?1.35:.38,px=x+fx*k,pz=z+fz*k;if(stepY(x,z)-y0>STEP_UP)return false;return !(fx||fz)||!(onDock(px,pz)||spSurf(px,pz)!==null)||stepY(px,pz)-y0<=STEP_UP};   /* 앞쪽 끝은 부두·특수 보급지 같은 '끊긴 바닥'만 봐요(땅 비탈은 막지 않게) */   /* 헤엄칠 땐 머리가 앞으로 나와 있어서 더 앞까지 봐요 */   /* fx·fz: 가는 방향(몸 앞쪽 끝도 봐서 부두 가장자리에 몸이 겹치지 않게) */
+const STEP_UP=.55,STEP_WL=-.2,stepY=(x,z)=>Math.max(groundY(x,z),STEP_WL),canStep=(e,x,z,fx=0,fz=0)=>{if(e===P&&(DEV.on||INT.on))return true;const y0=stepY(e.x,e.z),k=e===P&&WTR.st==='swim'?1.35:.38,px=x+fx*k,pz=z+fz*k;if(stepY(x,z)-y0>STEP_UP)return false;return !(fx||fz)||!onDock(px,pz)||stepY(px,pz)-y0<=STEP_UP};   /* 앞쪽 끝은 부두·특수 보급지 같은 '끊긴 바닥'만 봐요(땅 비탈은 막지 않게) */   /* 헤엄칠 땐 머리가 앞으로 나와 있어서 더 앞까지 봐요 */   /* fx·fz: 가는 방향(몸 앞쪽 끝도 봐서 부두 가장자리에 몸이 겹치지 않게) */
 function moveEnt(e,dx,dz,r=.42){let m=false;if(walk(e.x+dx,e.z,r,e)===null&&canStep(e,e.x+dx,e.z,Math.sign(dx),0)){e.x+=dx;m=true}if(walk(e.x,e.z+dz,r,e)===null&&canStep(e,e.x,e.z+dz,0,Math.sign(dz))){e.z+=dz;m=true}return m}
 /* 보이는 높이: 내려갈 땐 중력으로 떨어지고(물이면 첨벙, 땅이면 먼지), 작은 계단은 부드럽게 올라가요. 순간이동(3m 넘게)은 바로 맞춰요 */
 function plFall(dt){const g=groundY(P.x,P.z),tg=WTR.st==='swim'?-.6:g;   /* 헤엄칠 땐 몸이 물에 잠긴 높이(-.6)까지 선 채로 떨어진 뒤 헤엄 자세로(waterPose) */if(P.yv===undefined||Math.hypot(P.x-P.ylx,P.z-P.ylz)>3){P.yv=tg;P.vy=0}P.ylx=P.x;P.ylz=P.z;
@@ -135,13 +135,12 @@ function setBuild(m){if(!bmode&&m){brot=0;adminBuildDegrees=0}bmode=m;if(ghost){
 /* ---- 설치 금지 구역 (기획자 요청): 등대·보급지·항구 둘레에 그곳보다 조금 큰 원. 설치할 때만 빨갛게 보여요 ----
    크기는 그 자리에 실제로 놓인 것(등대섬 땅, 보급 상자·모래주머니·철조망, 부두·배·가게·소품)의 가장 먼 곳 + 여유(NOB_PAD)로 정해요.
    새 게임 시작 때 한 번(buildNoBuild), 플레이어가 지은 건 빼고 월드 구조물만 봐요 */
-const NOB=[],NOB_PAD={lh:3,sup:3.5,port:4},NOB_N={lh:'등대',sup:'보급지',port:'항구'};let nobG=null;
+const NOB=[],NOB_PAD={sup:3.5,port:4},NOB_N={sup:'보급지',port:'항구'};let nobG=null;
 function buildNoBuild(){NOB.length=0;
- for(const L of LHS){if(LH_ISLE.includes(LHS.indexOf(L)))continue;let e=0;for(let a=0;a<48;a++){const an=a/48*Math.PI*2;for(let r=0;r<26;r+=.5)if(hAt(L.x+Math.cos(an)*r,L.z+Math.sin(an)*r)>0)e=Math.max(e,r)}NOB.push({k:'lh',x:L.x,z:L.z,r:Math.max(12,e+NOB_PAD.lh)})}
  const supT={supply:1,chest:1,blk:1,suplamp:1,cfence:1};
  for(const s of SUPS){let e=6;for(const q of structs)if(!q.own&&supT[q.t]){const d=dist(q.x,q.z,s.x,s.z);if(d<14)e=Math.max(e,d+Math.max(sdef(q).bx,sdef(q).bz))}NOB.push({k:'sup',x:s.x,z:s.z,r:e+NOB_PAD.sup})}
  for(const p of PORTS){const pts=[];if(p.g)p.g.children.forEach(m=>{if(!m.geometry)return;if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();const bs=m.geometry.boundingSphere,sc=m.scale.x;pts.push([m.position.x,m.position.z,Math.min(bs.radius*sc,14)])});
-  for(const q of structs){if(q.own||q.t==='lighthouse'||supT[q.t]&&q.t!=='cfence')continue;if(dist(q.x,q.z,p.x,p.z)>44||SUPS.some(s=>dist(q.x,q.z,s.x,s.z)<14))continue;pts.push([q.x,q.z,Math.max(sdef(q).bx,sdef(q).bz)])}
+  for(const q of structs){if(q.own||supT[q.t]&&q.t!=='cfence')continue;if(dist(q.x,q.z,p.x,p.z)>44||SUPS.some(s=>dist(q.x,q.z,s.x,s.z)<14))continue;pts.push([q.x,q.z,Math.max(sdef(q).bx,sdef(q).bz)])}
   if(!pts.length)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const[x,z,r]of pts){x0=Math.min(x0,x-r);x1=Math.max(x1,x+r);z0=Math.min(z0,z-r);z1=Math.max(z1,z+r)}
   const cx=(x0+x1)/2,cz=(z0+z1)/2;let e=0;for(const[x,z,r]of pts)e=Math.max(e,dist(x,z,cx,cz)+r);NOB.push({k:'port',x:cx,z:cz,r:e+NOB_PAD.port,n:p.n})}}
 const nobAt=(x,z,r=0)=>{for(const n of NOB)if(dist(x,z,n.x,n.z)<n.r+r)return n;return null};
@@ -257,34 +256,3 @@ function updStats(dt){const dk=dark(),nw=nearWarm(),h=hAt(P.x,P.z);S.time+=dt/DA
  else if(P.lastHurt>5&&!P.dead&&!(typeof COLD!=='undefined'&&COLD.on))S.hp=Math.min(100,S.hp+dt*(INT.on&&INT.kind!=='cave'?NRG.rest:nw?NRG.fire:NRG.idle))}   /* 79차: 겨울 땅 밖(추위, r79.js COLD)에서는 쉬어도 안 차요 */
 const NRG={deep:2,swim:2,idle:.25,fire:.8,rest:2.5};   /* 78차: deep = 깊은 바다(seaDeep) 헤엄 배율. 에너지(0~100)가 1초에 줄거나 차는 양: 헤엄 1칸/5초, 쉬기(밖) 1칸/40초, 불 옆 1칸/12초, 텐트·집 안 1칸/4초 */
 function hurtSoft(d){if(P.dead)return;S.hp-=d;if(S.hp<=0)die()}
-/* ===== 46차(규칙, 기획자 11-21 13:14) 나무·바위 더 단단하게 · 뭉친 나무 따로따로 =====
-   - 체력(OBJT_HP): 나무 7·8, 바위 9. 손도끼·맨손은 한 번에 1(0.42초마다) → 나무 7~8번, 바위 9번. 전기톱은 한 번에 2(0.3초마다) → 나무 4번(약 1초).
-   - 예전엔 나무 3~4그루가 한 덩어리 모델(OBJT[2] 'trees_A_small')이라 한 번 베면 여러 그루가 같이 사라졌어요.
-     이제 그 덩어리는 만들지 않고, 그 자리에 낱그루 하나 + 바로 옆 빈 칸에 낱그루 0~2그루를 따로 심어요(splitClusters, 해시로 정해서 누구에게나 같음). */
-const OBJT_HP=[7,8,9,9];OBJT_HP.forEach((h,i)=>{if(OBJT[i])OBJT[i].hp=h});
-function objSpotOk(x,z,sd){const h0=hAt(x,z);if(h0<.85||lhD(x,z)<17)return false;const I=islAt(x,z)||ISL[0];if(I.ty===2&&dist(x,z,I.x,I.z)<3.2)return false;
- if(supD(x,z)<8.5||pathD(x,z)<2.6||PORTS.some(p=>dist(x,z,p.x-p.dx*p.R*.4,p.z-p.dz*p.R*.4)<p.R*(p.town?1.05:.9)))return false;if(POI.lh.some(c=>dist(x,z,c.x,c.z)<6))return false;return true}
-function objSingle(t,x,z,cx,cz,sd){const T=OBJT[t],I=islAt(x,z)||ISL[0],o={t,x,z,hp:T.hp,re:0,sc:lerp(T.s[0],T.s[1],hash(cx,cz,sd+11)),rot:hash(cx,cz,sd+12)*6.28,sh:0,gk:objKey(t,x,z,UH(hAt(x,z)),I,cx,cz,sd)};
- const sp=['t_oak','t_maple','t_gold'].indexOf(o.gk);if(sp>=0){o.gk=sp?'t_fall':'t_leaf';o.sp=sp}return o}
-/* 48차: 새로 심는 나무는 둘레 나무·바위와 사람이 지나갈 틈(나무 사이 2.1m, 바위는 반지름 + 1.5m)을 남겨요 → 나무로 둘러싸여 갇히는 작은 칸이 안 생겨요 */
-function objRoom(x,z,ci,cj,add){for(let j=cj-2;j<=cj+2;j++)for(let i=ci-2;i<=ci+2;i++){const k=j*CN+i,o=add.get(k)||objs.get(k);if(!o||o.t>3)continue;const d=dist(o.x,o.z,x,z);if(o.t===3?d<OBJT[3].r*o.sc/5.6+1.5:d<2.1)return false}return true}
-function splitClusters(sd){const add=new Map(),NB=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]];let n=0;
- objs.forEach((o,k)=>{if(o.t!==2)return;n++;const cx=k%CN,cz=(k/CN)|0;objs.set(k,objSingle(hash(cx,cz,sd+51)<.5?0:1,o.x,o.z,cx,cz,sd));
-  const want=hash(cx,cz,sd+52)<.35?1:2,st=(hash(cx,cz,sd+53)*8)|0;let got=0;
-  for(let q=0;q<8&&got<want;q++){const d=NB[(st+q)%8],i=cx+d[0],j=cz+d[1],key=j*CN+i;if(i<1||j<1||i>=CN-1||j>=CN-1||objs.has(key)||add.has(key))continue;
-   const x=(i+.5)*CELL+(hash(i,j,sd+1)-.5)*1.8,z=(j+.5)*CELL+(hash(i,j,sd+2)-.5)*1.8;if(!objSpotOk(x,z,sd)||!objRoom(x,z,i,j,add))continue;add.set(key,objSingle(hash(i,j,sd+54)<.5?0:1,x,z,i,j,sd));got++}});
- add.forEach((o,k)=>objs.set(k,o));return {clusters:n,added:add.size}}
-/* 48차: 덩어리를 낱그루로 바꾼 자리 둘레에 나무로 둘러싸인 작은 빈칸(못 들어가는 칸)이 생기면 가장 가까운 나무를 하나씩 빼서 열어요(최대 3그루) */
-function objPockets(keys,wins){let cut=0;const free=(x,z)=>{if(hAt(x,z)<.12)return false;const cx=(x/CELL)|0,cz=(z/CELL)|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const o=objs.get((cz+j)*CN+cx+i);if(!o)continue;const rr=OBJT[o.t].r;if(rr&&(x-o.x)**2+(z-o.z)**2<(rr+.42)**2)return false}return true};
- const W=[];for(const k of keys){const c=objs.get(k);if(c)W.push([c.x,c.z,4,3])}for(const w of wins||[])W.push(w);
- for(const [wx,wz,H,TR] of W){for(let tries=0;tries<TR;tries++){const st=.5,N=Math.ceil(2*H/st)+1,x0=wx-H,z0=wz-H,G=new Uint8Array(N*N),q=[];
-   for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(free(x0+i*st,z0+j*st))G[j*N+i]=1;
-   for(let i=0;i<N;i++)for(const j of[0,N-1])for(const[a,b]of[[i,j],[j,i]]){const kk=b*N+a;if(G[kk]===1){G[kk]=2;q.push(kk)}}
-   while(q.length){const kk=q.pop(),i=kk%N,j=(kk/N)|0;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=N||b>=N)continue;const m=b*N+a;if(G[m]===1){G[m]=2;q.push(m)}}}
-   let n=0,sx=0,sz=0;{const sn=new Uint8Array(N*N);for(let k0=0;k0<N*N&&n<2;k0++){if(G[k0]!==1||sn[k0])continue;n=0;sx=sz=0;const s2=[k0];sn[k0]=1;while(s2.length){const c2=s2.pop(),i=c2%N,j=(c2/N)|0;n++;sx+=x0+i*st;sz+=z0+j*st;for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=N||b>=N)continue;const m=b*N+a;if(G[m]===1&&!sn[m]){sn[m]=1;s2.push(m)}}}}}if(n<2)break;   /* 갇힌 칸 덩어리 하나씩 */
-   const px=sx/n,pz=sz/n;let bk=null,bd=1e9;objs.forEach((o,kk)=>{if(o.t>2||Math.abs(o.x-px)>4||Math.abs(o.z-pz)>4)return;const d=dist(o.x,o.z,px,pz);if(d<bd){bd=d;bk=kk}});if(bk===null)break;objs.delete(bk);cut++}}return cut}
-{const _go=genObjects;genObjects=function(sd){_go(sd);const keys=[];objs.forEach((o,k)=>{if(o.t===2)keys.push(k)});genObjects.split=splitClusters(sd);genObjects.split.opened=objPockets(keys,[...PORT_SAFE.map(q=>[q[0],q[1],q[2]+6,12]),...SUPS.map(q=>[q.x,q.z,20,6])])}}   /* 항구·보급지 둘레(갇힌 칸 검사 자리)도 한 번 더 */
-
-// Northeastern island wildlife. Uses ordinary enemy damage, disposal and hunting records.
-/* 55차(규칙): 새 섬이 된 등대 자리(LH_ISLE, core.js)는 바위섬 바위·이끼(lhIslet)를 놓지 않아요 */
-{const _li=lhIslet;lhIslet=function(c,i){if(LH_ISLE.includes(i))return;return _li(c,i)}}

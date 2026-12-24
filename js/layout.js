@@ -120,7 +120,7 @@ devInit=async function(){
     function detachStruct(s){
       if(!s||!structs.includes(s))return;
       detach(s.m);detach(s.zg);
-      for(const list of [structs,lightsrc,warmsrc,POI.lhS])drop(list,s);
+      for(const list of [structs,lightsrc,warmsrc])drop(list,s);
     }
     if(e.s?.own&&isZoneT(e.s.t)){
       const hk=homeKey(e.s);

@@ -77,7 +77,6 @@ const GRID95=[0,.5,1,2];let grid95=0;try{grid95=+localStorage.getItem('frontisle
 $('bbar').addEventListener('click',e=>{const t=e.target.closest('[data-b="grid95"]');if(!t)return;e.stopPropagation();const i=GRID95.indexOf(grid95);grid95=GRID95[(i+1)%GRID95.length];try{localStorage.setItem('frontisle_grid95',grid95)}catch(x){}sfx(560,.04);toast(grid95?`▦ ${grid95}m 칸에 맞춰 놓아요`:'▦ 격자 없이 놓아요');buildUI()},true);
 
 /* ========== ⑧ 철거 망치 없앰 · 가방 [🔨 철거] · 철거하면 보따리 ========== */
-if(ITEMS.dhammer){delete ITEMS.dhammer;REMOVED.n.dhammer='철거 망치'}delete WEAP.dhammer;
 $('ptabs').addEventListener('click',e=>{const t=e.target.closest('[data-a="demo95"]');if(!t||panel!=='bag')return;e.stopPropagation();closePanel();setBuild('demo');sfx(420,.05);toast('🔨 철거: 내 물건을 누르면 그 자리에 보따리로 바뀌어요')},true);
 {const _pb=placeBuild;placeBuild=function(){if(bmode!=='demo'||INT.on)return _pb.apply(this,arguments);
   const got={},_g=give,_r=removeStruct;let rem=null;R95.demo=1;

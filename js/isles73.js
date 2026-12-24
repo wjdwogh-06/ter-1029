@@ -24,13 +24,11 @@ function sea73EDT(g,N){const f=new Float64Array(N),d=new Float64Array(N),v=new I
  for(let x=0;x<N;x++){for(let y=0;y<N;y++)f[y]=g[y*N+x];sea73EDT1(f,N,d,v,zz);for(let y=0;y<N;y++)g[y*N+x]=d[y]}
  for(let y=0;y<N;y++){const o=y*N;for(let x=0;x<N;x++)f[x]=g[o+x];sea73EDT1(f,N,d,v,zz);for(let x=0;x<N;x++)g[o+x]=d[x]}}
 function sea73Build(){const N=SEA73.N,c=WS/N,INF=1e20,NN=N*N,g=new Float64Array(NN),land=new Uint8Array(NN);
- /* 등대가 서 있는 바위섬(등대 가운데 LHR 안의 땅)은 따로: 둘레 10m만, 나머지 섬 해안은 30m */
- const LH=LH_SITES.map((L,i)=>i).filter(i=>!LH_GONE.includes(i)&&!LH_ISLE.includes(i)).map(i=>LH_SITES[i]),lhr2=SEA73.LHR**2,lhl=new Uint8Array(NN);
- for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=(i+.5)*c,z=(j+.5)*c;land[k]=hAt(x,z)>0?1:0;if(land[k])for(const L of LH)if((x-L[0])**2+(z-L[1])**2<lhr2){lhl[k]=1;break}}
- const gl=new Float64Array(NN);for(let k=0;k<NN;k++){g[k]=land[k]?0:INF;gl[k]=lhl[k]?0:INF}sea73EDT(g,N);sea73EDT(gl,N);
- const gm=new Float64Array(NN);for(let k=0;k<NN;k++)gm[k]=land[k]&&!lhl[k]?0:INF;sea73EDT(gm,N);
- const d=new Uint8Array(NN),deep0=new Uint8Array(NN),R2=(SEA73.R/c)**2,RL2=(SEA73.RL/c)**2;let n0=0;
- for(let k=0;k<NN;k++){const v=Math.sqrt(g[k]);d[k]=Math.min(255,Math.round(v*c));if(!land[k]&&gm[k]>R2&&gl[k]>RL2){deep0[k]=1;n0++}}
+ 
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=(i+.5)*c,z=(j+.5)*c;land[k]=hAt(x,z)>0?1:0;}
+ for(let k=0;k<NN;k++)g[k]=land[k]?0:INF;sea73EDT(g,N);
+ const d=new Uint8Array(NN),deep0=new Uint8Array(NN),R2=(SEA73.R/c)**2;let n0=0;
+ for(let k=0;k<NN;k++){const v=Math.sqrt(g[k]);d[k]=Math.min(255,Math.round(v*c));if(!land[k]&&g[k]>R2){deep0[k]=1;n0++}}
  /* 얕은 바다 후하게: 깊은 띠 중 폭이 좁은 것(반지름 open 원이 안 들어가는 곳)은 얕은 바다로 */
  const r2=(SEA73.open/c)**2;for(let k=0;k<NN;k++)g[k]=deep0[k]?INF:0;sea73EDT(g,N);
  for(let k=0;k<NN;k++)g[k]=g[k]>r2?0:INF;sea73EDT(g,N);
