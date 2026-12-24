@@ -141,18 +141,6 @@ function sx77Special(s){if(!GEO.pl_spcrate&&typeof plGeoParts==='function')plGeo
 {const _sb=spBuild;spBuild=function(s){if(SUP_SPECIAL[s.i])return sx77Special(s);if(s.i>=14)CLEARS.push([s.x,s.z,10.5]);return _sb.apply(this,arguments)}}   /* 새 보통 보급지(14~16)는 울타리 안 바위·나무 비우기 */
 /* 특수 보급지 설치 금지 이름 */
 {const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(const n of NOB)if(n.k==='sup'&&SUPS.some(s=>SUP_SPECIAL[s.i]&&Math.abs(s.x-n.x)<.5&&Math.abs(s.z-n.z)<.5))n.k='sx77'}}
-
-/* ---------- ③ 길 ---------- */
-const SX77_ROADS=[   /* tools/road_route77.py 결과(갈림길 J<번호> = 이미 있던 P3-S13 길 위 점 → 보급지 문) */
- ['J14-S14','621.5,618.7 621.4,620.7 621.3,622.7 621.2,624.7 621.1,626.7 621.1,628.7 621.1,630.7 621.1,632.7 621,634.7 620.9,636.7 620.9,638.7 620.7,640.7 620.5,642.7 620.3,644.7 620.1,646.7 620,648.7 619.9,650.7 619.8,652.7 619.7,654.7 619.6,656.7 619.5,658.6 619.4,660.6 619.3,662.5'],
- ['J15-S15','719.6,553.5 719.6,551.5 719.6,549.5 719.7,547.5 719.7,545.5 719.8,543.5 719.9,541.5 720.1,539.5 720.2,537.5 720.4,535.5 720.6,533.5 720.5,531.5 720.4,529.5 720.2,527.5 720.1,525.5 720,523.5 719.9,521.5 719.9,519.5 719.9,517.5 719.9,515.5 720,514.5']];
-const SX77_GATE={"14": 3.091, "15": -0.009},SX77_NODES={"J14": [621.5, 618.7], "J15": [719.6, 553.5]};
-{for(const k in SX77_GATE)ROAD_GATE[k]=SX77_GATE[k];Object.assign(ROAD_NODES,SX77_NODES);
- for(const [k,s] of SX77_ROADS)ROADS.push({k,a:k.split('-')[0],b:k.split('-')[1],p:s.split(' ').map(t=>t.split(',').map(Number))});
- /* 보급 창고 문 안으로 들어가던 길 끝은 문 앞에서 끝나요(창고 바닥 위에 길이 깔리지 않게) */
- for(const i in SP_THEME){if(SP_THEME[i]!==7||ROAD_GATE[i]===undefined||!SUPPLY_SITES[i])continue;const D=sx77WhDims(+i),th=ROAD_GATE[i],c=Math.cos(th),sn=Math.sin(th),[sx,sz]=SUPPLY_SITES[i];
-  for(const r of ROADS){const keep=r.p.filter(([x,z])=>{const dx=x-sx,dz=z-sz,lx=dx*c-dz*sn,lz=dx*sn+dz*c;return!(Math.abs(lx)<D.hx+.6&&Math.abs(lz)<D.hz+.6)});if(keep.length!==r.p.length&&keep.length>1)r.p=keep}}}
-
-/* ---------- ④ 칠리 들판 옮기기 ---------- */
-const SX77_CHILI=[687,534];   /* tools/road_route77.py가 고른 자리(예전 710,500에서 41 m) */
-{const c=PLANT_SITES.find(p=>p.p==='chili');if(c&&SX77_CHILI&&Math.hypot(c.x-720,c.z-509)<45){c.x=SX77_CHILI[0];c.z=SX77_CHILI[1]}}
+/* 길 끝은 창고 문 앞에서 끝나요(창고 바닥 위에 길이 깔리지 않게) */
+for(const i in SP_THEME){if(SP_THEME[i]!==7||ROAD_GATE[i]===undefined||!SUPPLY_SITES[i])continue;const D=sx77WhDims(+i),th=ROAD_GATE[i],c=Math.cos(th),sn=Math.sin(th),[sx,sz]=SUPPLY_SITES[i];
+ for(const r of ROADS){const keep=r.p.filter(([x,z])=>{const dx=x-sx,dz=z-sz,lx=dx*c-dz*sn,lz=dx*sn+dz*c;return!(Math.abs(lx)<D.hx+.6&&Math.abs(lz)<D.hz+.6)});if(keep.length!==r.p.length&&keep.length>1)r.p=keep}}
