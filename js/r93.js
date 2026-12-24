@@ -5,8 +5,9 @@
 
 /* ① 구역 겹침 */
 {const _zw=zoneWhy;zoneWhy=function(t,x,z,r,R0){
-  if(isZoneT(t)){for(const s of structs){if(!isZoneT(s.t)||s.in)continue;if(zoneClash(t,x,z,r,s,!!s.own))
-    return s.own?'내 구역과 너무 붙어 있어요. 내 집끼리는 조금만 겹칠 수 있어요':'다른 사람 구역과 너무 가까워요. 다 지은 집 구역끼리 4m 넘게 떨어져야 해요'}return''}
+  if(isZoneT(t)){if(structs.some(s=>s.own&&!s.in&&isZoneT(s.t)))return'텐트·집은 한 사람에 하나만이에요. 옮기려면 먼저 걷어요';
+   for(const s of structs){if(!isZoneT(s.t)||s.in)continue;if(zoneClash(t,x,z,r,s,!!s.own))
+    return'다른 사람 구역과 너무 가까워요. 다 지은 집 구역끼리 4m 넘게 떨어져야 해요'}return''}
   const w=_zw.apply(this,arguments);if(w)return w;
   if(t==='turret')return turret93Why(x,z);return''}}
 

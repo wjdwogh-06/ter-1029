@@ -279,3 +279,14 @@ const FISH_ZK=['B','A'];
 /* 95차(기획자 11-29 18:39: '총 쏘는 발사 속도나 DPS가 너무 빠름'): 피해는 그대로, 쏘는 간격만 늘려 DPS를 약 절반으로 — 순서는 그대로(기관단총 > 현대 소총 ≈ 점사 > 반자동 소총 > 권총 > 소드오프 ≈ 저격총) */
 Object.assign(WEAP.pistol,{cd:.55});Object.assign(WEAP.rifle,{cd:.5});Object.assign(WEAP.ar,{cd:.17});Object.assign(WEAP.burst,{cd:.1,bp:.45});
 Object.assign(WEAP.smg,{cd:.15});Object.assign(WEAP.sniper,{cd:2.6});Object.assign(WEAP.shotgun,{cd:3.0});
+/* 111차(기획자 12-24 22:06 '총 7가지 적당히 밸런스 맞게'): 체력 100인 사람을 쓰러뜨리는 시간으로 다시 맞췄어요(가운데 조준, tools 없이 흉내 계산).
+   권총 4.5초(기본) · 반자동 3.0초(멀리까지 고르게) · 현대 소총 2.2초(멀면 2.7) · 점사 2.4초(멀어도 정확) · 기관단총 1.5초(가까이만, 탄알 두 배) ·
+   소드오프 1.9초(코앞 두 방, 7m면 5초) · 저격총 4.2초(세 방, 혼자만 44m). 설명 글도 여기서. */
+{const R=d=>d*Math.PI/360,G=(k,o,d)=>{Object.assign(WEAP[k],o);ITEMS[k].d=d},S=' · 조준·쏘는 동안 50% 느려져요';
+ G('pistol',{dmg:10,cd:.5},'한 발씩. 들고 쏴도 느려지지 않아요. 피해 10 · 사거리 16m');
+ G('rifle',{dmg:15,cd:.5},'한 발씩, 멀리까지 고르게 정확해요. 피해 15 · 사거리 26m'+S);
+ G('ar',{dmg:7,cd:.16,range:21,sp1:7.5},'계속 쏴요. 쏠수록 조금씩 퍼져요. 피해 7 · 사거리 21m'+S);
+ G('burst',{dmg:9,cd:.1,bp:.55,range:23},'3발씩 끊어서. 멀어도 잘 맞아요. 피해 9×3 · 사거리 23m'+S);
+ G('smg',{dmg:9,cd:.14,range:13,sp0:4,sp1:16},'가까이에서 가장 세요. 탄알을 두 배로 쓰고 많이 퍼져요. 피해 9 · 사거리 13m'+S);
+ G('sniper',{dmg:45,cd:2.1},'아주 멀리 한 방. 세 방이면 쓰러져요. 피해 45 · 사거리 44m'+S);
+ G('shotgun',{dmg:7,pel:8,cd:1.9,range:9,spread:R(24)},'코앞에서 두 방. 멀면 약해요. 피해 7×8 · 사거리 9m'+S)}

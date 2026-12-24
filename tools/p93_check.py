@@ -20,7 +20,7 @@ async def steps(pg):
     # 실제 zoneWhy 문구 + 텐트끼리 지금 크기로는 안 겹쳐도 막힘
     r=await pg.evaluate('''()=>{const x=P.x+60,z=P.z;const h=addStruct({t:'ptent',x,z,r:0,own:1});const o={};
      o.own18=zoneWhy('ptent',x+18,z,0,1);o.own16=zoneWhy('ptent',x+16,z,0,1);h.own=0;o.oth22=zoneWhy('ptent',x+22,z,0,1);o.oth26=zoneWhy('ptent',x+26,z,0,1);removeStruct(h);return o}''')
-    ok('zoneWhy',r['own18']=='' and '너무' in r['own16'] and '다른 사람' in r['oth22'] and r['oth26']=='',r)
+    ok('zoneWhy','하나만' in r['own18'] and '하나만' in r['own16'] and '다른 사람' in r['oth22'] and r['oth26']=='',r)
     # 포탑: 집 구역 안만
     r=await pg.evaluate('''()=>{let sp=null;const clear=(x,z)=>{for(const o of objs.values())if(dist(o.x,o.z,x,z)<11)return false;return !mesaAt(x,z,11)&&!structs.some(s=>dist(s.x,s.z,x,z)<12)};for(let a=0;a<4000&&!sp;a++){const x=200+(a*37.7)%600,z=200+(a*53.3)%600;if(hAt(x,z)>.6&&clear(x,z)&&!nobAt(x,z,3)&&Math.abs(hAt(x+5,z)-hAt(x,z))<.1)sp={x,z}}
      const o={sp};const t=addStruct({t:'ptent',x:sp.x,z:sp.z,r:0,own:1});o.tent=turret93Why(sp.x,sp.z+5);removeStruct(t);
