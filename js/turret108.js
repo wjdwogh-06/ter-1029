@@ -1,3 +1,6 @@
+/* 110차(기획자 12-05 '색이 미래 느낌이라 별로, 20세기 느낌', 12-24 '포탑도 개편'): 모양·색을 20세기 군용으로 바꿨어요 —
+   나무 팔레트 위 가는 쇠 삼발이 + 네모난 올리브색 철 머리(리벳·흰 별·놋쇠 테 호박색 외눈) + 구멍 뚫린 총열 + 채찍 안테나 + 바늘 계기 축전지.
+   움직임(꺼짐·켜짐·살피기·조준·기절)은 아래 108차 그대로예요. */
 /* 108차(기획자 12-05 16:51): 자동 포탑 새 모양 + 상태마다 움직임
    기획자: '포탑 디자인을 다시 만들어 봐. 꺼져서 시들어졌을 때랑 활성화되어서 자연스럽게 경계 태세하는 거까지, 지금보다 살짝 더 크게. 지금 것도 나쁘지 않은데 너무 투박해'
    - 모양: 둥근 금속 삼발이(크림 덮개·고무 발) + 가운데 축 + 발치 노란 배터리 상자와 전선 → 주름 목 → 둥근 머리(크림·청록, 큰 외눈 렌즈, 귀 원판, 뒤 방열판) + 청록 눈썹 판 + 턱 밑 총 + 안테나(끝이 상태등)
@@ -10,8 +13,8 @@
    - 규칙(전기·사거리·체력·기절·누가 쏘는지)은 그대로. 내 포탑이 같이 하기 중 다른 사람을 쏘는 건 맞는 사람 화면이 판정(107차) — 내 화면엔 같은 조건으로 총알 줄만 보여요
    - 움직임은 updEnv 맨 끝(모든 규칙 다음)에 한 번에 정해요. actors.js가 바꾼 머리 방향·상태등 색은 여기서 덮어써요 */
 const T108={K:1.1,H0:1.1,NB:.36,HY:.235,EZ:.282,GUN:[0,-.012,.16],MUZ:.6,VIS:[0,.443,.2],ANT:[-.15,.43,-.115],ANTL:.455,R:.58,
- C:{cr:0xf3ecdc,cr2:0xddd1b8,tl:0x3aa6b0,tl2:0x2b8790,dk:0x3a3f47,dk2:0x262a30,mt:0xa7b0b9,yl:0xe9c046,rb:0x2f3338,rb2:0x41464d},
- LC:{on:new THREE.Color(0x4fe8d0),al:new THREE.Color(0xff3324),se:new THREE.Color(0xffa62e),st:new THREE.Color(0xffd23a),off:new THREE.Color(0x142020)},
+ C:{cr:0x7f8452,cr2:0x686c42,tl:0xc79c42,tl2:0x9d7830,dk:0x43464b,dk2:0x2d2f33,mt:0xb9b3a4,yl:0x5e6239,rb:0x33312e,rb2:0x4a4742,wd:0xd3a566,wd2:0xb98a4e,ow:0xf1ead6},
+ LC:{on:new THREE.Color(0xffb34a),al:new THREE.Color(0xff3324),se:new THREE.Color(0xffa62e),st:new THREE.Color(0xffd23a),off:new THREE.Color(0x201a12)},
  L:[],old:null,c0:new THREE.Color(),v0:new THREE.Vector3(),star:null};
 
 /* ---------- 모양 ---------- */
@@ -24,37 +27,38 @@ function t108Ring(a,b,t,r,tube,col){const g=new THREE.TorusGeometry(r,tube,4,12)
 function t108Fin(p,deg){const g=mg(p);lkSmooth(g,deg||50);if(typeof LK_MOOD!=='undefined'&&LK_MOOD)try{lkAO(g,.5)}catch(e){}g.computeBoundingSphere();return g}
 function t108Bolt(col){const s=new THREE.Shape(),P=[[-.022,.062],[.03,.062],[.004,.012],[.036,.012],[-.026,-.068],[-.002,-.014],[-.034,-.014]];s.moveTo(P[0][0],P[0][1]);for(const v of P.slice(1))s.lineTo(v[0],v[1]);
  return pt(new THREE.ExtrudeGeometry(s,{depth:.012,bevelEnabled:false}),col)}
-function t108Base(){const C=T108.C,p=[],R=T108.R,F=[],T=[];
- [Math.PI,Math.PI/3,-Math.PI/3].forEach((a,i)=>{const sx=Math.sin(a),cz=Math.cos(a);F[i]=[sx*R,.1,cz*R];T[i]=[sx*.115,.9,cz*.115];const m=lkMix(F[i],T[i],.5);
-  p.push(t108Rod(F[i],m,.036,.042,C.dk,8),t108Rod(m,T[i],.056,.064,C.cr,10),t108Ring(F[i],T[i],.5,.058,.012,C.tl),
-   t108Sph(.05,C.dk2,m,0,8,5),pt(cyl(.098,.108,.05,12),C.rb,[sx*R,.025,cz*R]),pt(cyl(.07,.09,.03,10),C.rb2,[sx*R,.062,cz*R]),t108Sph(.05,C.cr2,[sx*R,.1,cz*R],0,8,5))});
- for(let i=0;i<3;i++)p.push(t108Rod(lkMix(F[i],T[i],.28),lkMix(F[(i+1)%3],T[(i+1)%3],.28),.014,.014,C.dk2,6));
- /* 가운데 축: 크림 몸통 + 청록 띠 + 위 돌림 고리(머리가 여기서 돌아요) */
- p.push(pt(cyl(.13,.1,.06,12),C.dk,[0,.86,0]),pt(cyl(.2,.165,.2,18),C.cr,[0,.98,0]),pt(cyl(.205,.205,.045,18),C.tl,[0,1.005,0]),pt(cyl(.168,.19,.035,18),C.dk,[0,1.085,0]),
-  ...[0,1,2,3,4,5].map(i=>t108Sph(.014,C.mt,[Math.sin(i*1.047)*.186,1.06,Math.cos(i*1.047)*.186],0,5,3)),pt(box(.09,.07,.05),C.dk,[0,.95,-.19]));
- /* 발치 배터리 상자(전기를 쓰는 포탑) + 뒷다리를 타고 올라가는 전선 */
- {const C2=C,bp=[pt(t108Rb(.36,.24,.26,.05,.03),C2.yl,[0,.13,0]),pt(box(.366,.05,.266),C2.dk,[0,.235,0]),pt(new THREE.TorusGeometry(.05,.014,4,8,Math.PI),C2.dk,[0,.26,0]),
-   pt(t108Bolt(C2.dk2),null,[0,.13,.131]),...[-1,1].flatMap(sx=>[-1,1].map(sz=>pt(box(.05,.03,.05),C2.dk,[sx*.14,.015,sz*.09]))),t108Sph(.018,0x6a7a52,[.12,.255,.08],0,5,3)];
-  p.push(pt(mg(bp),null,[-.42,0,-.3],[0,.42,0]))}
- {const L=[[-.35,.25,-.4],[-.2,.2,-.55],[-.03,.2,-.6],[.05,.4,-.47],[.05,.62,-.32],[.04,.82,-.2],[0,.95,-.21]];for(let i=0;i<L.length-1;i++)p.push(t108Rod(L[i],L[i+1],.015,.015,C.dk2,5),t108Sph(.015,C.dk2,L[i+1],0,5,3));
-  p.push(pt(cyl(.05,.05,.03,8),C.cr2,[.035,.5,-.4],[.75,0,0]),pt(cyl(.05,.05,.03,8),C.cr2,[.03,.72,-.26],[.75,0,0]))}
- return t108Fin(p,52)}
+function t108Base(){const C=T108.C,p=[],R=.52,Y=.17,F=[],T=[];
+ /* 나무 팔레트 */
+ for(const x of[-.56,0,.56])p.push(pt(t108Rb(.14,.1,1.24,.02,.015),C.wd2,[x,.05,0]));for(let i=0;i<6;i++)p.push(pt(t108Rb(1.28,.055,.17,.02,.015),i%2?C.wd:0xc99a5a,[0,.128,-.53+i*.212],[0,(i%3-1)*.012,0]));
+ /* 가는 쇠 삼발이 */
+ [Math.PI,Math.PI/3,-Math.PI/3].forEach((a,i)=>{const sx=Math.sin(a),cz=Math.cos(a);F[i]=[sx*R,Y+.03,cz*R];T[i]=[sx*.1,.93,cz*.1];const m=lkMix(F[i],T[i],.52);
+  p.push(t108Rod(F[i],m,.03,.03,C.dk,8),t108Rod(m,T[i],.045,.05,C.cr,10),t108Ring(F[i],T[i],.52,.048,.014,C.tl),pt(cyl(.075,.085,.04,10),C.dk2,[sx*R,Y+.01,cz*R]),t108Sph(.022,C.mt,[sx*R,Y+.05,cz*R],0,6,4))});
+ for(let i=0;i<3;i++)p.push(t108Rod(lkMix(F[i],T[i],.36),lkMix(F[(i+1)%3],T[(i+1)%3],.36),.012,.012,C.dk2,6));
+ p.push(pt(cyl(.12,.1,.08,12),C.dk,[0,.89,0]),pt(cyl(.17,.15,.17,16),C.cr2,[0,.99,0]),pt(cyl(.178,.178,.04,16),C.tl,[0,1.02,0]),pt(cyl(.15,.17,.035,16),C.dk,[0,1.085,0]),...[0,1,2,3,4,5].map(i=>t108Sph(.014,C.mt,[Math.sin(i*1.047)*.172,.95,Math.cos(i*1.047)*.172],0,5,3)));
+ /* 발치 축전지 상자(바늘 계기) + 탄통 + 천 감은 전선 */
+ {const bp=[pt(t108Rb(.36,.25,.24,.03,.02),C.cr2,[0,.125,0]),pt(t108Rb(.38,.05,.26,.02,.015),C.cr,[0,.255,0]),pt(cyl(.065,.065,.02,16),C.tl,[-.07,.14,.125],[Math.PI/2,0,0]),pt(cyl(.052,.052,.024,16),C.ow,[-.07,.14,.126],[Math.PI/2,0,0]),pt(box(.008,.05,.006),0xb03a2c,[-.06,.155,.14],[0,0,-.5]),
+   pt(cyl(.03,.03,.05,8),0xb03a2c,[.08,.3,0]),pt(cyl(.03,.03,.05,8),C.dk2,[-.08,.3,0]),pt(box(.1,.1,.006),C.ow,[.09,.13,.122]),pt(t108Bolt(C.dk2),null,[.09,.13,.124],0,[.7,.7,.6])];p.push(pt(mg(bp),null,[-.36,Y-.01,.3],[0,.32,0]))}
+ p.push(pt(mg([pt(t108Rb(.3,.24,.17,.02,.015),C.yl,[0,.12,0]),pt(box(.31,.03,.18),C.cr2,[0,.235,0]),pt(new THREE.TorusGeometry(.05,.012,4,8,Math.PI),C.dk,[0,.25,0]),pt(box(.16,.05,.004),C.ow,[0,.13,.087])]),null,[.4,Y-.01,.36],[0,-.5,0]));
+ {const L=[[-.34,.46,.27],[-.25,.52,.1],[-.12,.62,-.02],[-.09,.8,-.08],[-.06,.96,-.14]];for(let i=0;i<L.length-1;i++)p.push(t108Rod(L[i],L[i+1],.015,.015,C.rb,5),t108Sph(.015,C.rb,L[i+1],0,5,3))}
+ return t108Fin(p,48)}
 function t108Neck(){const C=T108.C,p=[t108Sph(.095,C.dk,[0,0,0],0,10,6),pt(cyl(.058,.058,.3,10),C.rb2,[0,.17,0])];
  for(let i=0;i<5;i++)p.push(pt(new THREE.TorusGeometry(.07,.024,5,14),C.rb,[0,.05+i*.056,0],[Math.PI/2,0,0]));
  p.push(pt(cyl(.112,.098,.06,16),C.cr,[0,.325,0]),pt(cyl(.115,.115,.02,16),C.tl,[0,.33,0]));return t108Fin(p,55)}
-function t108Head(){const C=T108.C,Y=T108.HY,p=[pt(lkRb(.58,.42,.46,.16,.075),C.cr,[0,Y,0]),pt(t108Rb(.592,.13,.472,.06,.04),C.cr2,[0,Y-.148,0]),
-  pt(cyl(.186,.186,.05,28),C.dk2,[0,Y,.216],[Math.PI/2,0,0]),pt(new THREE.TorusGeometry(.186,.022,6,28),C.tl,[0,Y,.243]),pt(new THREE.TorusGeometry(.138,.014,4,24),C.mt,[0,Y,.252]),
-  t108Sph(.021,0xffffff,[-.05,Y+.056,.27],[1,1,.3],8,6)];
- for(const sx of[-1,1])p.push(pt(cyl(.1,.1,.05,18),C.tl,[sx*.3,Y+.01,-.02],[0,0,Math.PI/2]),pt(cyl(.064,.064,.056,14),C.cr2,[sx*.304,Y+.01,-.02],[0,0,Math.PI/2]),pt(cyl(.024,.024,.062,8),C.dk,[sx*.307,Y+.01,-.02],[0,0,Math.PI/2]),
-  pt(box(.07,.02,.02),C.dk,[sx*.205,Y-.118,.234]));
- for(const x of[-.12,-.04,.04,.12])p.push(pt(box(.026,.24,.07),C.dk,[x,Y+.01,-.232]));
- const A=T108.ANT;p.push(t108Sph(.036,C.cr2,A,0,8,5),pt(cyl(.03,.042,.03,8),C.dk,[A[0],A[1]-.016,A[2]]),pt(t108Rb(.2,.08,.26,.04,.03),C.dk,[0,.022,.11]));
- return t108Fin(p,50)}
-function t108Visor(){const C=T108.C,g=mg([pt(lkRb(.46,.042,.13,.05,.018),C.tl,[0,0,.04]),pt(box(.44,.018,.022),C.cr,[0,-.011,.1]),pt(box(.22,.012,.06),C.tl2,[0,.024,.02])]);g.rotateX(.1);return t108Fin([pt(g,null)],55)}
-function t108Gun(){const C=T108.C;return t108Fin([pt(t108Rb(.15,.12,.26,.04,.03),C.dk,[0,0,0]),pt(box(.05,.02,.2),C.dk2,[0,.07,0]),pt(cyl(.052,.052,.22,12),C.cr,[0,0,.22],[Math.PI/2,0,0]),
-  pt(cyl(.056,.056,.03,12),C.tl,[0,0,.29],[Math.PI/2,0,0]),pt(cyl(.054,.054,.012,12),C.dk,[0,0,.17],[Math.PI/2,0,0]),pt(cyl(.054,.054,.012,12),C.dk,[0,0,.23],[Math.PI/2,0,0]),
-  pt(cyl(.028,.028,.2,8),C.dk2,[0,0,.42],[Math.PI/2,0,0]),pt(cyl(.045,.045,.07,10),C.dk,[0,0,.53],[Math.PI/2,0,0]),pt(box(.1,.012,.03),C.dk2,[0,0,.53]),
-  pt(box(.06,.08,.12),C.yl,[.1,-.01,-.03]),pt(box(.062,.02,.122),C.dk,[.1,.03,-.03])],50)}
+function t108Head(){const C=T108.C,Y=T108.HY,p=[pt(lkRb(.66,.4,.5,.09,.05),C.cr,[0,Y,-.01]),pt(t108Rb(.68,.07,.52,.05,.03),C.cr2,[0,Y-.17,-.01]),pt(t108Rb(.6,.05,.44,.06,.03),C.cr2,[0,Y+.2,-.02]),
+  pt(cyl(.186,.19,.06,24),C.dk2,[0,Y,.216],[Math.PI/2,0,0]),pt(new THREE.TorusGeometry(.19,.026,6,24),C.tl,[0,Y,.245]),pt(new THREE.TorusGeometry(.138,.012,4,20),C.dk,[0,Y,.252]),t108Sph(.02,0xffffff,[-.05,Y+.056,.27],[1,1,.3],8,6)];
+ for(let k=0;k<8;k++){const a=k*.785+.39;p.push(t108Sph(.013,C.mt,[Math.cos(a)*.19,Y+Math.sin(a)*.19,.268],0,5,3))}
+ /* 모서리 리벳 */
+ for(const sx of[-1,1])for(const sy of[-1,1])p.push(t108Sph(.014,C.mt,[sx*.27,Y+sy*.13,.242],0,5,3));
+ /* 옆: 흰 별 + 귀마개 같은 청음기 */
+ {const st=new THREE.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.042:.1;st[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}for(const sx of[-1,1]){const g=new THREE.ExtrudeGeometry(st,{depth:.008,bevelEnabled:false});g.rotateY(sx*Math.PI/2);p.push(pt(g,C.ow,[sx*.33,Y+.01,-.06]))}}
+ /* 뒤 방열 틈 + 위 손잡이 + 앞 아래 총 받침 */
+ for(const x of[-.15,-.05,.05,.15])p.push(pt(box(.03,.2,.05),C.dk2,[x,Y,-.262]));p.push(pt(new THREE.TorusGeometry(.09,.016,5,10,Math.PI),C.dk,[.12,Y+.215,-.08],[0,.3,0]));
+ const A=T108.ANT;p.push(t108Sph(.036,C.tl,A,0,8,5),pt(cyl(.034,.046,.05,8),C.rb,[A[0],A[1]-.02,A[2]]),pt(t108Rb(.24,.08,.28,.03,.02),C.dk,[0,.02,.1]));
+ return t108Fin(p,46)}
+function t108Visor(){const C=T108.C,g=mg([pt(lkRb(.5,.035,.16,.04,.015),C.cr2,[0,0,.05]),pt(t108Rb(.5,.03,.02,.01,.008),C.dk,[0,-.012,.128]),...[-.2,.2].map(x=>t108Sph(.014,C.mt,[x,.02,.03],0,5,3))]);g.rotateX(.1);return t108Fin([pt(g,null)],55)}
+function t108Gun(){const C=T108.C,p=[pt(t108Rb(.14,.13,.3,.025,.02),C.dk,[0,0,-.02]),pt(box(.06,.02,.22),C.dk2,[0,.075,-.02]),pt(cyl(.05,.05,.3,12),C.rb2,[0,0,.27],[Math.PI/2,0,0]),pt(cyl(.024,.024,.16,8),C.dk2,[0,0,.47],[Math.PI/2,0,0]),pt(cyl(.045,.032,.08,10),C.dk,[0,0,.555],[Math.PI/2,0,0]),pt(cyl(.054,.054,.02,12),C.tl,[0,0,.41],[Math.PI/2,0,0]),pt(cyl(.054,.054,.02,12),C.tl,[0,0,.13],[Math.PI/2,0,0])];
+ for(let r=0;r<3;r++)for(let k=0;k<6;k++){const a=k*1.047+r*.52;p.push(t108Sph(.011,0x141210,[Math.cos(a)*.047,Math.sin(a)*.047,.19+r*.08],0,5,3))}
+ p.push(pt(t108Rb(.09,.15,.15,.015,.012),C.yl,[.13,-.02,-.03]),pt(box(.095,.02,.155),C.cr,[.13,.06,-.03]));for(let k=0;k<4;k++)p.push(pt(cyl(.011,.011,.07,6),C.tl,[.085-.012*k,.055+.012*k,-.03],[Math.PI/2,0,0]));return t108Fin(p,48)}
 function t108Ant(){const C=T108.C,L=T108.ANTL;return t108Fin([pt(cyl(.011,.015,L-.03,6),C.dk,[0,(L-.03)/2,0]),pt(cyl(.022,.022,.03,8),C.tl,[0,L*.45,0]),pt(cyl(.027,.02,.032,8),C.dk,[0,L-.02,0])],60)}
 function t108Lens(){/* 살짝 볼록한 렌즈: 가운데 눈동자는 어둡게(꼭짓점 색), 바깥 고리는 밝게 → 재질 색이 렌즈 빛이 돼요 */
  const g=new THREE.SphereGeometry(.215,24,8,0,Math.PI*2,0,Math.PI*.2);g.rotateX(Math.PI/2);const n=g.toNonIndexed(),P=n.attributes.position,c=new Float32Array(P.count*3);
