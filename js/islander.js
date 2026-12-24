@@ -9,7 +9,7 @@ const ISL_COL={
  isl_y:{n:'노랑',dot:'#eab12f',coat:0xeab12f,coat2:0xc98d1d,hat:0xc9483a,hat2:0xf3ead6,hair:0x241d1c,pant:0x4a5a6b,boot:0x5a4034,pack:0x3a8088,mitt:0xc9483a},
  isl_b:{n:'파랑',dot:'#2f68bf',coat:0x2f68bf,coat2:0x224f98,hat:0xeaa23a,hat2:0xf3ead6,hair:0xc77a2f,pant:0x3b3f4c,boot:0x7a4a2c,pack:0xcf5f3c,mitt:0xeaa23a},
  isl_g:{n:'초록',dot:'#3f8f58',coat:0x3f8f58,coat2:0x2c6f42,hat:0xf0e4c8,hat2:0xd9763a,hair:0xe0b45c,pant:0x6b5138,boot:0x4b3a30,pack:0xd9763a,mitt:0xf0e4c8}};
-for(const k in ISL_COL){DGV[k]=Object.assign({n:'섬사람',col:k},ISLV);DGV[k+'_lo']=Object.assign({n:'섬사람',col:k,lo:1.75},ISLV)}   /* _lo = 같이 하는 다른 사람용(조각 약 1/3) */
+for(const k in ISL_COL){DGV[k]=Object.assign({n:'섬사람',col:k,lo:1.3},ISLV);DGV[k+'_lo']=Object.assign({n:'섬사람',col:k,lo:1.75},ISLV)}   /* _lo = 같이 하는 다른 사람용(조각 약 1/3) */
 
 function islShapes(V){const S={},Q=V.lo||1,e2=.018*Q,mixE=(a,b,v)=>dgMix(a,b,dgSm(-e2,e2,v)),K=ISL_COL[V.col],c=h=>dgC(h),HY=V.hy,sh=V.sh,X=V.lx,A=V.ax,CO=c(K.coat),CO2=c(K.coat2),HA=c(K.hat),HA2=c(K.hat2),HR=c(K.hair),PA=c(K.pant),BO=c(K.boot),PK=c(K.pack),MI=c(K.mitt),SK=c(0xf2bd92),SK2=c(0xe58f70),CRM=c(0xf5ead2),DK=c(0x2a2320),SO=c(0xe9dcc2);
  const sq=(x,z)=>z*1.1;
@@ -49,7 +49,7 @@ function islShapes(V){const S={},Q=V.lo||1,e2=.018*Q,mixE=(a,b,v)=>dgMix(a,b,dgS
  S.eyes=[1,-1].map(s=>{const p=R0(s*.175,HY-.03),n=dgGrad(headM,p[0],p[1],p[2],.003);return{p,n}});
  /* 털실 모자(진짜 모자를 쓰면 숨겨요) */
  const tl=.16,hatY=(y,z)=>(y-HY-.235)+z*tl;
- S.beanie={F:(x,y,z)=>{const Y=y-HY,h=hatY(y,z),an=Math.atan2(x,z+.03),rb=.006*Math.cos(an*30)*(V.lo?0:1);let d=dgE(x,Y,z,0,.1,-.04,.555,.52,.515);d=dgX(d,-h+.02,.04)+rb;
+ S.beanie={F:(x,y,z)=>{const Y=y-HY,h=hatY(y,z),an=Math.atan2(x,z+.03),rb=.006*Math.cos(an*30)*(V.lo>1.5?0:1);let d=dgE(x,Y,z,0,.1,-.04,.555,.52,.515);d=dgX(d,-h+.02,.04)+rb;
    const R=Math.hypot(x/.545,(z+.045)/.505),br=Math.hypot((R-1)*.52,Math.max(0,Math.abs(h-.03)-.055))-.05;d=dgS(d,br+rb*1.6,.02);return dgS(d,Math.hypot(x,Y-.7,z+.12)-.125+dgNz(x,y,z,20,.05),.02)},
   b0:[-.68,HY+.02,-.66],b1:[.68,HY+.9,.62],cell:.04*Q,bone:'head',grp:'c',C:(x,y,z)=>{const Y=y-HY,h=hatY(y,z);if(Math.hypot(x,Y-.7,z+.12)<.165)return dgFur(HA2,x,y,z,1);return mixE(HA2,mixE(HA2,HA,Math.abs(h-.24)-.04),h-.115)}};
  S.all=(x,y,z)=>Math.min(coat0(x,y,z),headM(x,y,z),hair(x,y,z),S.beanie.F(x,y,z),S.boot.F(x,y,z),S.leg.F(x,y,z),S.pack.F(x,y,z));S.neckY=1.15;return S}

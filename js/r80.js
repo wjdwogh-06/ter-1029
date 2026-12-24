@@ -35,19 +35,21 @@ function cull80Undo(){const h=CULL80.hid;for(let i=0;i<h.length;i++)h[i].visible
 {const _cr=cullRegions;cullRegions=function(x,z){_cr.apply(this,arguments);cull80Undo();if(!CULL80.on||typeof structs==='undefined')return;const ax=REG*.5+118,az=REG*.5+128,h=CULL80.hid;CULL80.x=x;CULL80.z=z;
   for(let i=0;i<structs.length;i++){const s=structs[i],m=s.m;if(!m||!m.visible)continue;if(Math.abs(s.x-x)>ax||Math.abs(s.z-z)>az){m.visible=false;h.push(m)}}CULL80.n=h.length}}
 {const _df=drawFx;drawFx=function(){cull80Undo();return _df.apply(this,arguments)}}
-/* ⓓ 화면이 버거우면 3D 그림 해상도만 조금씩 낮춰요(글자·버튼은 그대로): 2초마다 장면 시간을 보고 평균 26ms(약 38fps)보다 느리면 한 단계 낮추고,
-      14ms보다 빠른 게 6초 이어지면 한 단계 올려요. 화소 1:1(기기 화소 비율 1)보다는 안 낮춰요 → 컴퓨터·검사 화면은 그대로.
-      그래도 느리면 마지막으로 그림자 지도만 2048 → 1024(그림자는 그대로 보여요). 설정의 '그래픽 품질'은 그대로 따라요. */
-const AQ80={on:!(navigator&&navigator.webdriver),k:[1,.86,.74,.64,.56,.5],lv:0,sh:0,acc:0,sq:0,n:0,t:0,good:0,last:0};
+/* ⓓ 화면이 버거우면 한 단계씩 가볍게(글자·버튼은 그대로): 1.2초마다 장면 시간을 재서 평균 21ms(약 48fps)보다 느리면 다음 단계.
+      1 화면 위아래 흐림 끄기 → 2 그림자 지도 1024 → 3~ 3D 해상도 .86·.74·.64·.56. 13ms보다 빠른 게 8초 이어지면 한 단계 되돌려요.
+      두 단계를 내려도 안 빨라지면 화면이 아니라 다른 까닭(절전 30fps 등)이니 멈춰요. 찾은 단계는 기억해서 다음에 켤 때 바로 그 단계로 시작해요.
+   ⓔ 그림자는 두 장면에 한 번만 다시 그려요(그림자 그리기가 삼각형의 절반이라 가장 크게 줄어요. 눈으로는 같아 보여요). */
+const AQ80={on:!(navigator&&navigator.webdriver),k:[1,1,1,.86,.74,.64,.56],lv:0,acc:0,n:0,t:0,good:0,last:0,f:0,from:0,fell:0,lock:0};
+try{AQ80.lv=clamp(+localStorage.getItem('frontisle_aq')||0,0,6)|0}catch(e){}
 function aq80Apply(){if(typeof R==='undefined'||!R)return;const base=typeof DPR==='number'?DPR:1,want=Math.max(Math.min(1,base),base*AQ80.k[AQ80.lv]);if(Math.abs(R.getPixelRatio()-want)>.001)R.setPixelRatio(want);
- if(opt.gfx===1&&typeof sun!=='undefined'){const S2=AQ80.sh?1024:2048;if(sun.shadow.mapSize.x!==S2){sun.shadow.mapSize.set(S2,S2);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}sun.shadow.needsUpdate=true}}}
+ for(const id of['tsT','tsB'])$(id).classList.toggle('hide',!opt.gfx||AQ80.lv>0);
+ if(opt.gfx===1&&typeof sun!=='undefined'){const S2=AQ80.lv>1?1024:2048;if(sun.shadow.mapSize.x!==S2){sun.shadow.mapSize.set(S2,S2);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}}
+function aq80Set(lv){AQ80.lv=lv;try{localStorage.setItem('frontisle_aq',lv)}catch(e){}aq80Apply()}
 {const _rs=resize;resize=function(){_rs.apply(this,arguments);aq80Apply()}}
-{const _tk=tick;tick=function(dt){const now=performance.now(),d=now-(AQ80.last||now);AQ80.last=now;const r=_tk.apply(this,arguments);
-  if(AQ80.on&&mode==='play'&&d>0&&d<250){AQ80.acc+=d;AQ80.sq+=d*d;AQ80.n++;AQ80.t+=d;
-   if(AQ80.t>2000){const avg=AQ80.acc/AQ80.n,sd=Math.sqrt(Math.max(0,AQ80.sq/AQ80.n-avg*avg)),base=typeof DPR==='number'?DPR:1;AQ80.acc=AQ80.sq=AQ80.n=AQ80.t=0;
-    /* 105차: 예전엔 33ms로 고른 기기(절전 30fps)를 그냥 뒀는데, 그림이 무거워 30fps에 걸린 폰도 똑같이 33ms라 렉이 그대로였어요.
-       이제는 한 단계 낮춰 보고(시험), 다음 2초가 2.5ms 넘게 빨라지지 않으면 되돌리고 그 뒤로는 안 낮춰요(lock). */
-    if(AQ80.tr){const T=AQ80.tr;AQ80.tr=null;if(avg>T.avg-2.5){if(T.k==='sh')AQ80.sh=0;else AQ80.lv--;aq80Apply();AQ80.lock=1;AQ80.good=0;return r}}
-    if(avg>26){AQ80.good=0;if(AQ80.lock){}else if(AQ80.lv<AQ80.k.length-1&&base*AQ80.k[AQ80.lv]>1.001){AQ80.lv++;AQ80.tr={k:'lv',avg};aq80Apply()}else if(!AQ80.sh&&opt.gfx===1){AQ80.sh=1;AQ80.tr={k:'sh',avg};aq80Apply()}}
-    else if(avg<14){if(++AQ80.good>=3){AQ80.good=0;if(AQ80.sh){AQ80.sh=0;aq80Apply()}else if(AQ80.lv>0){AQ80.lv--;aq80Apply()}}}else AQ80.good=0}}
+{const _tk=tick;tick=function(dt){const now=performance.now(),d=now-(AQ80.last||now);AQ80.last=now;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=(++AQ80.f&1)===0||AQ80.f<3;const r=_tk.apply(this,arguments);
+  if(AQ80.on&&mode==='play'&&d>0&&d<250){AQ80.acc+=d;AQ80.n++;AQ80.t+=d;
+   if(AQ80.t>1200){const avg=AQ80.acc/AQ80.n;AQ80.acc=AQ80.n=AQ80.t=0;
+    if(avg>21){AQ80.good=0;if(!AQ80.fell)AQ80.from=avg;
+     if(!AQ80.lock&&AQ80.lv<6){if(AQ80.fell>=3&&avg>AQ80.from-2){AQ80.lock=1;aq80Set(Math.max(1,AQ80.lv-AQ80.fell))}else{AQ80.fell++;aq80Set(AQ80.lv+1)}}}
+    else{AQ80.fell=0;if(avg<13&&AQ80.lv>0){if(++AQ80.good>=7){AQ80.good=0;aq80Set(AQ80.lv-1)}}else AQ80.good=0}}}
   return r}}

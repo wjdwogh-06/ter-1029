@@ -138,8 +138,8 @@ function buildTerrain(){const C4=new THREE.Color();tchunks=[];
    #include <encodings_fragment>
   }`}));water.position.set(WS/2,0,WS/2);water.renderOrder=2;scene.add(water)}
 /* ===== resource objects (instanced per region) ===== */
-const OBJT=[{g:'tree_single_A',s:[3.4,4.4],hp:4,r:.45,drop:['wood',3],re:260,stump:1,lab:'베기'},{g:'tree_single_B',s:[4.2,5.2],hp:5,r:.55,drop:['wood',4],re:300,stump:1,lab:'베기'},
- {g:'trees_A_small',s:[3.6,4.4],hp:9,r:1.5,drop:['wood',8],re:420,stump:1,lab:'베기'},{g:'rock_single_E',s:[4.6,6.6],hp:6,r:1.1,drop:['stone',3],re:420,lab:'캐기'},
+const OBJT=[{g:'tree_single_A',s:[3.4,4.4],hp:4,r:.45,drop:['wood',3],re:260,lab:'베기'},{g:'tree_single_B',s:[4.2,5.2],hp:5,r:.55,drop:['wood',4],re:300,lab:'베기'},
+ {g:'trees_A_small',s:[3.6,4.4],hp:9,r:1.5,drop:['wood',8],re:420,lab:'베기'},{g:'rock_single_E',s:[4.6,6.6],hp:6,r:1.1,drop:['stone',3],re:420,lab:'캐기'},
  {g:'bush',s:[1,1.3],hp:1,r:0,drop:['berry',2],re:200,berry:1,lab:'따기'},{g:'scrap',s:[1.5,1.9],hp:4,r:.9,drop:['scrap',3],re:900,lab:'뒤지기'}];
 let objs=new Map(),regions=[];
 let genObjects=()=>{};   /* 나무·바위 배치는 nature.js */
@@ -148,12 +148,11 @@ let genObjects=()=>{};   /* 나무·바위 배치는 nature.js */
 function pruneObjects(){const L=structs.filter(s=>!sdef(s).pass&&s.t!=='ruin');let n=0;objs.forEach((o,k)=>{if(CLEARS.some(c=>dist(o.x,o.z,c[0],c[1])<c[2])){objs.delete(k);n++;return}const r=(OBJT[o.t].r||.5)*.75+.35;for(const s of L){if(Math.abs(s.x-o.x)>8||Math.abs(s.z-o.z)>8)continue;if(inStruct(s,o.x,o.z,r)){objs.delete(k);n++;break}}if(objs.has(k)&&onDock(o.x,o.z)){objs.delete(k);n++}});return n}
 function objMatrix(o,hide,tilt){dummy.position.set(o.x,hAt(o.x,o.z)-.05,o.z);dummy.rotation.set(0,o.rot,tilt||0);dummy.scale.setScalar(hide?1e-4:o.sc);dummy.updateMatrix();return dummy.matrix}
 function refreshObj(o){const rg=regions[o.rg],T=OBJT[o.t],gone=o.re>0;if(T.berry){rg.m.berries.setMatrixAt(o.bi,objMatrix(o,gone));rg.m.berries.instanceMatrix.needsUpdate=true;return}
- rg.m[o.gk].setMatrixAt(o.ii,objMatrix(o,gone,o.sh>0?Math.sin(o.sh*40)*o.sh*.5:0));rg.m[o.gk].instanceMatrix.needsUpdate=true;
- if(T.stump){dummy.position.set(o.x,hAt(o.x,o.z)-.03,o.z);dummy.rotation.set(0,o.rot,0);dummy.scale.setScalar(gone?o.sc*.5:1e-4);dummy.updateMatrix();rg.m.stump.setMatrixAt(o.si,dummy.matrix);rg.m.stump.instanceMatrix.needsUpdate=true}}
+ rg.m[o.gk].setMatrixAt(o.ii,objMatrix(o,gone,o.sh>0?Math.sin(o.sh*40)*o.sh*.5:0));rg.m[o.gk].instanceMatrix.needsUpdate=true;}
 const LEAFC=[[0x4e9a3c,0x5fae48,0x438a36],[0xe0872d,0xd9652a,0xe89a34],[0xe9c63c,0xd9b02e,0xf0cf4a]];
 function buildRegions(){regions.forEach(r=>{scene.remove(r.g);if(r.d){scene.remove(r.d);r.d.geometry.dispose()}});regions=[];for(let i=0;i<RN*RN;i++)regions.push({g:new THREE.Group(),m:{},cnt:{},cx:(i%RN+.5)*REG,cz:((i/RN|0)+.5)*REG});
- objs.forEach(o=>{o.rg=clamp((o.z/REG)|0,0,RN-1)*RN+clamp((o.x/REG)|0,0,RN-1);const c=regions[o.rg].cnt,T=OBJT[o.t];o.ii=c[o.gk]=(c[o.gk]||0);c[o.gk]++;if(T.stump){o.si=c.stump=(c.stump||0);c.stump++}if(T.berry){o.bi=c.berries=(c.berries||0);c.berries++}});
- regions.forEach(r=>{for(const k in r.cnt){const im=new THREE.InstancedMesh(k==='stump'?GEO.tree_single_A_cut:GEO[k],MAT,r.cnt[k]);im.castShadow=k!=='berries';im.receiveShadow=true;im.frustumCulled=false;C1.setRGB(1,1,1);for(let q=0;q<r.cnt[k];q++)im.setColorAt(q,C1);r.m[k]=im;r.g.add(im)}scene.add(r.g)});
+ objs.forEach(o=>{o.rg=clamp((o.z/REG)|0,0,RN-1)*RN+clamp((o.x/REG)|0,0,RN-1);const c=regions[o.rg].cnt,T=OBJT[o.t];o.ii=c[o.gk]=(c[o.gk]||0);c[o.gk]++;if(T.berry){o.bi=c.berries=(c.berries||0);c.berries++}});
+ regions.forEach(r=>{for(const k in r.cnt){const im=new THREE.InstancedMesh(GEO[k],MAT,r.cnt[k]);im.castShadow=k!=='berries';im.receiveShadow=true;im.frustumCulled=false;C1.setRGB(1,1,1);for(let q=0;q<r.cnt[k];q++)im.setColorAt(q,C1);r.m[k]=im;r.g.add(im)}scene.add(r.g)});
  objs.forEach(o=>{const T=OBJT[o.t];if(T.berry){regions[o.rg].m.bush.setMatrixAt(o.ii,objMatrix(o));refreshObj(o)}else{refreshObj(o);const k=hash(o.x*7|0,o.z*7|0,3),k2=hash(o.x*5|0,o.z*9|0,4),b=.84+k*.28;if(o.sp!==undefined){C1.setHex(LEAFC[o.sp][(k2*3)|0]).convertSRGBToLinear().multiplyScalar(.9+k*.22)}else C1.setRGB(b*(1+(k2-.5)*.16),b,b*(1-(k2-.5)*.12));regions[o.rg].m[o.gk].setColorAt(o.ii,C1)}});
  regions.forEach(r=>{for(const k in r.m)if(r.m[k].instanceColor)r.m[k].instanceColor.needsUpdate=true});}
 const _fr=new THREE.Frustum(),_pm=new THREE.Matrix4(),_sp=new THREE.Sphere();

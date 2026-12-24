@@ -36,15 +36,15 @@ function natModels(){const fin=(k,p,deg)=>{const g=mg(p);lkSmooth(g,deg||50);g.c
  /* 잎나무: 둥근 잎 덩어리 넷. 잎은 회색(인스턴스 색으로 참나무·단풍), 줄기는 그 색으로 미리 나눈 값 */
  const leaf=(tr,cols,band)=>{const p=[sh(pt(cyl(.034,.058,.74,7),tr,[.01,.33,0],[0,0,-.05]),.85,1.05)];
   if(band)for(const y of[.12,.27,.41,.52])p.push(pt(cyl(.05,.053,.02,6),0x3a3a36,[.012,y,0],[0,y*9,0],[1.02,1,.8]));
-  [[0,.9,0,.25],[.2,.74,.06,.2],[-.19,.78,-.07,.19],[.03,.68,.17,.17],[-.03,.7,-.18,.16]].forEach((b,i)=>p.push(sh(pt(new THREE.IcosahedronGeometry(b[3],i?2:3),cols[i%cols.length],[b[0],b[1],b[2]],[0,i,0],[1,.82,1]),.7,1.14)));return p};
+  [[0,.9,0,.25],[.2,.74,.06,.2],[-.19,.78,-.07,.19],[.03,.68,.17,.17],[-.03,.7,-.18,.16]].forEach((b,i)=>p.push(sh(pt(new THREE.IcosahedronGeometry(b[3],i>2?1:2),cols[i%cols.length],[b[0],b[1],b[2]],[0,i,0],[1,.82,1]),.7,1.14)));return p};
  for(const[k,tc]of[['t_leaf',[2.4,.25,.7]],['t_fall',[.25,.2,.9]]]){const g=mg(leaf(0xff00ff,[0xffffff,0xe2e2e2,0xcccccc,0xf0f0f0])),c=g.attributes.color.array;
   for(let i=0;i<c.length;i+=3)if(c[i+2]>.5&&c[i]>c[i+1]*3){const q=c[i+2];c[i]=tc[0]*q;c[i+1]=tc[1]*q;c[i+2]=tc[2]*q}lkSmooth(g,85);g.computeBoundingSphere();GEO[k]=g}
  fin('t_birch',leaf(0xf2eee2,[0xbdd544,0xaac834,0xcbe052,0xb2cf3a],1),85);
  /* 바위: 큼직한 면이 살아 있는 둥근 돌 */
- const R=(r,c,s,pos,sy)=>{const g=new THREE.DodecahedronGeometry(r,1),P=g.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i)/r,y=P.getY(i)/r,z=P.getZ(i)/r;const f=1+.13*Math.sin(x*2.6+s)+.1*Math.sin(y*3.4+s*2.1)+.1*Math.sin(z*2.9+s*3.3);y=Math.max(y*f*sy,-.32);P.setXYZ(i,x*f*r,(y+.3)*r,z*f*r)}return sh(pt(g,c,pos,[0,s,0]),.72,1.16)};NAT.R=R;
+ const R=(r,c,s,pos,sy,lo)=>{const g=lo===1?new THREE.IcosahedronGeometry(r,1):new THREE.DodecahedronGeometry(r,lo===2?0:1),P=g.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i)/r,y=P.getY(i)/r,z=P.getZ(i)/r;const f=1+.13*Math.sin(x*2.6+s)+.1*Math.sin(y*3.4+s*2.1)+.1*Math.sin(z*2.9+s*3.3);y=Math.max(y*f*sy,-.32);P.setXYZ(i,x*f*r,(y+.3)*r,z*f*r)}return sh(pt(g,c,pos,[0,s,0]),.72,1.16)};NAT.R=R;
  fin('rock_single_E',[R(.19,NATC.rock[0],1,[-.02,0,0],.82),R(.09,NATC.rock[2],4,[.2,0,.1],.8)],34);
  fin('rockB',[R(.21,NATC.rock[1],2,[0,0,0],1),R(.15,NATC.rock[0],5,[.27,0,.13],.85),R(.09,NATC.rock[2],8,[-.2,0,.21],.8)],34);
- for(let i=0;i<4;i++)lkDT('rk'+i,mg([R(.5+i*.1,NATC.rock[i%3],i*2+1,[0,0,0],.75+i*.06),R(.24,NATC.rock[2],i+11,[.6+i*.08,0,.2],.8)]));
+ for(let i=0;i<4;i++)lkDT('rk'+i,mg([R(.5+i*.1,NATC.rock[i%3],i*2+1,[0,0,0],.75+i*.06,1),R(.24,NATC.rock[2],i+11,[.6+i*.08,0,.2],.8,2)]));
  lkDT('rockS',mg([R(.26,NATC.rock[0],3,[0,0,0],.8),R(.16,NATC.rock[1],6,[.32,0,.12],.8),R(.11,NATC.rock[2],9,[-.2,0,.26],.8)]))}
 {const _bd=buildDressGeo;buildDressGeo=function(){const r=_bd.apply(this,arguments);natModels();return r}}
 
