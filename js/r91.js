@@ -20,15 +20,18 @@ const BL91={h:0,t:9,w:null};
 const TUR91={hp:120,stun:60,range:8,elec:30};
 if(BUILDS.turret){const B=BUILDS.turret;B.hp=TUR91.hp;B.elec=TUR91.elec;B.tur.range=TUR91.range;B.d=`전기 ${TUR91.elec}을 써서 사거리 ${TUR91.range}m 안의 적을 쏴요(탄알 필요 없음). 체력 ${TUR91.hp} · 다 맞으면 1분 기절했다가 다시 지켜요`}
 if(ITEMS.turret_auto)ITEMS.turret_auto.d=BUILDS.turret.d;
+/* 전투 기지 구역 안의 포탑은 체력·공격력 1.2배(112차) */
+const turFort=s=>{const n=performance.now();if(!(n-s.ftT<1000)){s.ftT=n;s.ft=structs.some(h=>h.t==='pfort'&&!h.in&&!!h.own===!!s.own&&h.r107===s.r107&&zoneIn(zoneRect(h.x,h.z,h.r,h.t),s.x,s.z,0))}return s.ft};
+const turHp=s=>TUR91.hp*(turFort(s)?1.2:1),turDmg=s=>9*(turFort(s)?1.2:1);
 const isTur91=s=>s&&BUILDS[s.t]&&BUILDS[s.t].tur&&s.t==='turret';
 {const _pb=placeBuild;placeBuild=function(){TUR91.rm=bmode==='demo';try{return _pb.apply(this,arguments)}finally{TUR91.rm=false}}}
 {const _rs=removeStruct;removeStruct=function(s){if(isTur91(s)&&(s.hp<=0||s.stun>0)&&!TUR91.rm){if(!(s.stun>0)){s.stun=TUR91.stun;s.hp=0;if(dist(s.x,s.z,P.x,P.z)<40)toast('💫 포탑이 기절했어요 · 1분 뒤 다시 일어나요');sfx(220,.25,'square',.03,.5)}return}return _rs.apply(this,arguments)}}
-function tur91Tick(dt){for(const s of structs){if(!isTur91(s))continue;if(s.max!==TUR91.hp){s.max=TUR91.hp;s.hp=Math.min(s.hp,TUR91.hp)}
+function tur91Tick(dt){for(const s of structs){if(!isTur91(s))continue;{const M=turHp(s);if(s.max!==M){s.hp=s.max?Math.min(M,s.hp*M/s.max):Math.min(s.hp,M);s.max=M}}
   if(s.stun>0){s.stun-=dt;s.ammo=0;if(s.head){s.head.rotation.x=lerp(s.head.rotation.x,.55,Math.min(1,dt*4))}
-   if(s.stun<=0){s.stun=0;s.hp=TUR91.hp;if(dist(s.x,s.z,P.x,P.z)<40)toast('🛡 포탑이 다시 일어났어요');sfx(700,.08,'square',.03)}continue}
+   if(s.stun<=0){s.stun=0;s.hp=turHp(s);if(dist(s.x,s.z,P.x,P.z)<40)toast('🛡 포탑이 다시 일어났어요');sfx(700,.08,'square',.03)}continue}
   s.ammo=s.pw?999:0}}
 {const _sl=sLabel;sLabel=function(s){if(isTur91(s)){if(s.stun>0)return'💫 기절 '+Math.ceil(s.stun)+'초';return s.pw?null:'⚡ 전기 필요'}return _sl.apply(this,arguments)}}
-{const _ia=interact;interact=function(){const t=target;if(t&&t.k==='s'&&isTur91(t.s)){if(inp.actEdge)toast(t.s.stun>0?`💫 기절했어요 · ${Math.ceil(t.s.stun)}초 뒤 다시 지켜요`:t.s.pw?`🛡 작동 중 · 사거리 ${TUR91.range}m · 전기 ${TUR91.elec}`:`⚡ 전기 ${TUR91.elec}이 필요해요(전기 배선한 집 구역 + 기름 든 발전기)`);return}return _ia.apply(this,arguments)}}
+{const _ia=interact;interact=function(){const t=target;if(t&&t.k==='s'&&isTur91(t.s)){if(inp.actEdge)toast(t.s.stun>0?`💫 기절했어요 · ${Math.ceil(t.s.stun)}초 뒤 다시 지켜요`:t.s.pw?`🛡 작동 중 · 체력 ${Math.round(t.s.hp)} · 공격력 ${turDmg(t.s).toFixed(1).replace('.0','')} · 사거리 ${TUR91.range}m · 전기 ${TUR91.elec}`:`⚡ 전기 ${TUR91.elec}이 필요해요(내 구역 안 기름 든 발전기)`);return}return _ia.apply(this,arguments)}}
 /* 놓을 때 사거리 원 */
 let tur91Ring=null;
 function tur91RingUpd(){const on=bmode==='turret'&&ghost;if(!on){if(tur91Ring)tur91Ring.visible=false;return}
@@ -45,7 +48,7 @@ const pw91House=s=>s&&isHouseT(s.t);
 function pw91Get(s){const hk=homeKey(s);S.hpw=S.hpw||{};if(s.pw91)return{pw:s.pw91,v:s.pwv91||1};   /* 멀티: 남의 집은 서버가 넣어 줄 자리 */
  if(!S.hpw[hk]&&s.own)S.hpw[hk]={pw:String(Math.floor(Math.random()*1e6)).padStart(6,'0'),v:1};return S.hpw[hk]||null}
 function pw91Ok(s){if(!s||s.own||DEV.on)return true;if(!pw91House(s))return false;const g=pw91Get(s);if(!g)return false;S.pwOk=S.pwOk||{};return S.pwOk[homeKey(s)]===g.v}
-{const _ie=intEnter;intEnter=function(s){if(s&&isZoneT(s.t)&&!pw91Ok(s)&&!(typeof door111Open==='function'&&door111Open(s))){if(!pw91House(s)){toast('⛺ 텐트를 총으로 찢어야 들어갈 수 있어요');return}PW91.mode='in';PW91.s=s;PW91.buf='';openPanel('pw91');return}
+{const _ie=intEnter;intEnter=function(s){if(s&&isZoneT(s.t)&&!pw91Ok(s)&&!(typeof door111Open==='function'&&door111Open(s))){PW91.mode='in';PW91.s=s;PW91.buf='';openPanel('pw91');return}
  if(s&&!s.own&&isZoneT(s.t)){const h0=S.home;let n=0;const k=setInterval(()=>{if(INT.on&&INT.s===s){S.home=h0;clearInterval(k)}else if(++n>40)clearInterval(k)},100)}   /* 남의 집에 들어가도 내 기지는 그대로 */
  return _ie.apply(this,arguments)}}
 {const _sl=sLabel;sLabel=function(s){const df=sdef(s);if(df&&df.home&&!s.own&&!INT.on)return pw91House(s)?(pw91Ok(s)?'들어가기':'🔒 들어가기'):null;return _sl.apply(this,arguments)}}

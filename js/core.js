@@ -91,7 +91,7 @@ const ITEMS={
  ammoS:{n:'탄알',ic:'ammoS',ty:'ammo',p:15,d:'모든 총·포탑·기관총 진지에 써요. 보급상에서 12발씩 사요'},
  grenade:{n:'수류탄',ic:'grenade',ty:'throw',p:280,d:'던지면 주변에 큰 피해'},
  axe:{n:'손도끼',ic:'axe_m',ty:'tool',p:200,d:'나무와 바위를 빨리 캐요. 근접 14',one:1},
- kit_tent:{n:'텐트',ic:'mtent',ty:'kit',b:'ptent',p:600,d:'어디든 펴면 내 기지가 돼요. 안에 들어갈 수 있어요'},kit_stash:{n:'보관 상자',ic:'mstash',ty:'kit',b:'stash',p:400,d:'튼튼한 보관함. 모든 상자가 이어져 있어요'},kit_bench:{n:'작업대',ic:'bench',ty:'kit',b:'bench',p:500,d:'텐트 안에 놓아요. 무기·탄약을 만들고, 텐트를 집으로 업그레이드해요'},
+ kit_stash:{n:'보관 상자',ic:'mstash',ty:'kit',b:'stash',p:400,d:'튼튼한 보관함. 모든 상자가 이어져 있어요'},kit_bench:{n:'작업대',ic:'bench',ty:'kit',b:'bench',p:500,d:'텐트 안에 놓아요. 무기·탄약을 만들고, 텐트를 집으로 업그레이드해요'},
  pistol:{n:'권총',ic:'pistol',ty:'gun',p:900,d:'가볍고 빠른 기본 총. 피해 16',one:1},rifle:{n:'볼트액션 소총',ic:'rifle',ty:'gun',p:2600,d:'멀리서 한 발씩 강하게. 피해 48',one:1},
  smg:{n:'기관단총',ic:'smg',ty:'gun',p:4200,d:'빠르게 쏟아붓는 연사. 피해 10',one:1},shotgun:{n:'산탄총',ic:'shotgun',ty:'gun',p:3400,d:'가까울수록 강해요. 피해 9×6',one:1}};
 /* 물고기. g=등급(FGRADE), k=생김새(water.js fishGeoK). old:1은 예전 물고기: 더 이상 낚이지 않고 저장 호환용으로 아이템만 남김 */
@@ -126,8 +126,10 @@ const BUILDS={fire:{n:'모닥불',g:'firepit',s:1,bx:.8,bz:.8,hp:60,c:{wood:5,st
  gate:{n:'성문',g:'gateB',s:1,bx:1,bz:.4,hp:380,c:{stone:8,wood:6},d:'나는 지나가고 적은 막아요',grid:1,gate:1},
  gen:{n:'발전기',g:'gen',s:1,bx:.8,bz:.6,hp:160,c:{scrap:15,wood:5},d:'연료(기름통)를 넣으면 전기를 만들어요. 1통에 5분, 3통까지'},
  turret:{n:'자동 포탑',g:'tbase',s:1,bx:.6,bz:.6,hp:240,c:{scrap:24,wood:5},d:'사거리 안의 적을 스스로 찾아 쏴요. 탄알을 넣어요',tur:{head:'thead',brl:'tbrl',range:14,cd:.2,dmg:10,ammo:'ammoS',cap:240,load:60,snd:'smg',bz:.4,fl:.92}},
- ptent:{n:'텐트',g:'mtent',s:1.45,bx:1.8,bz:1.9,hp:220,c:{cloth:10,wood:6},kit:'kit_tent',home:1,fixR:1,foot:[2.05,2.1],tilt:.1,upg:{to:'phouse',c:{wood:120}},d:'내 기지가 돼요. 안에 들어갈 수 있어요'},
- phouse:{n:'집',g:'phouse',s:.85,bx:1.85,bz:1.9,hp:600,c:{wood:120},kit:'kit_tent',home:1,fixR:1,foot:[2.05,2.1],tilt:.1,room:'house',hide:1,d:'텐트를 업그레이드한 통나무 집. 안이 더 넓어요'},   /* 30차(기획자: '집 크기는 텐트와 같게'): s 1 → .85(폭 4.0m, 텐트 4.3m) */   /* 15차: 작업대에서 나무 120개를 넣고 [업그레이드]로만 생겨요(hide: 건설 목록에 없음). room: 안쪽 방 모양 */
+/* 내 땅 셋(112차, 기획자 12-24 22:27): 땅문서로 놓으면 바로 다 지은 집이 서요. 크기·구역은 셋 다 같고 하는 일만 달라요. 유지비(fee, 하루)를 못 내면 허물어져요 */
+ phouse:{n:'일반 집',g:'phouse',s:.85,bx:1.85,bz:1.9,hp:600,c:{},kit:'land_home',home:1,fixR:1,foot:[2.05,2.1],tilt:.1,room:'house',fee:600,d:'유지비가 가장 싼 집'},
+ pfarm:{n:'농사 기지',g:'pfarm',s:.85,bx:1.85,bz:1.9,hp:600,c:{},kit:'land_farm',home:1,fixR:1,foot:[2.05,2.1],tilt:.1,room:'house',fee:900,d:'내 구역 전체가 밭이에요. 작물이 2배 빨리 자라요'},
+ pfort:{n:'전투 기지',g:'pfort',s:.85,bx:1.85,bz:1.9,hp:600,c:{},kit:'land_fort',home:1,fixR:1,foot:[2.05,2.1],tilt:.1,room:'house',fee:900,d:'자동 포탑의 체력과 공격력이 1.2배예요'},
  stash:{n:'보관 상자',g:'mstash',s:1,kit:'kit_stash',fixR:1,bx:.75,bz:.6,hp:160,c:{wood:8,scrap:2},d:'물건을 맡겨요. 쓰러져도 안전하고, 모든 상자가 이어져 있어요'}};
 /* ===== 25차(기획자: '넣어봐라'): 새 아이템 15종. 모양·아이콘은 디자인 20·21·23차(look.js 'lk_'+id).
    기능·재료·가격·놓는 곳은 기획자가 아직 안 정해서 **임시값**이에요(이름 뒤 설명에 '임시'). 정해지면 여기 숫자만 고치면 돼요.
@@ -144,9 +146,9 @@ Object.assign(ITEMS,{
    집으로 업그레이드해도 구역 크기는 그대로. 텐트일 때는 남도 내 구역에 물건을 설치하거나 없앨 수 있고, 집이면 남이 설치·철거 못 해')
    구역 = 텐트·집(ptent·phouse) 가운데 기준 직사각형. 텐트를 돌리면 같이 돌아요(지금 텐트는 fixR이라 늘 정면 +z). 숫자만 고치면 크기가 바뀌어요(임시). */
 const ZONE={hw:6.3,back:4.2,front:8.4};   /* 40차(기획자 11-20: '텐트보다 아홉 배 큰 정도, 딱 정사각형'): 12.6×12.6m 정사각형 = 텐트 한 변(4.2m)의 3배 → 깔개(4.1×4.2m)의 약 9배. 텐트는 뒤에서 4.2m, 앞은 8.4m(앞이 더 길게). 39차엔 15×16m */
-const isZoneT=t=>t==='ptent'||t==='phouse'||t==='phouse2'||t==='wtent'||t==='minetent'||t==='minebase'||t==='fhouse'||t==='oilbase';   /* 74차: 수상 텐트·채굴 텐트·채굴 기지도 내 기지(구역) */
-const isHouseT=t=>t==='phouse'||t==='phouse2'||t==='minebase'||t==='fhouse'||t==='oilbase';   /* 78차: 집 구역 규칙(남이 설치·철거 못 함) = 집·채굴 기지·낚시집·석유 시추 기지 */
-const ZONE_K={fhouse:Math.sqrt(1.3),oilbase:Math.sqrt(1.3)};   /* 78차(기획자: '집 바깥 구역 넓이도 1.3배'): 낚시집·석유 시추 기지는 구역 넓이 1.3배(한 변 √1.3배) */
+const isZoneT=t=>t==='phouse'||t==='pfarm'||t==='pfort';   /* 112차: 내 땅 셋 */
+const isHouseT=isZoneT;
+const ZONE_K={};
 /* 44차(기획자 11-20 22:25: '항구마다 표시해 둔 동그란 빨간 지역은 안전 구역. 안에 들어가면 서로 때려도 데미지를 안 입고, 거기서 누가 총을 쏘거나 근접 무기로 사람을 때리면
    투명 포탑이 데미지를 입혀. 퍼뎀 — 실수로 한 번이면 20% 한 번, 계속 때리면 계속 쌓이게'): 항구 8곳의 설치 금지 원(actors.js NOB의 항구 원과 같은 자리·반지름, 새 게임 때 계산되는 값을 적어 둠 —
    항구 소품을 옮겨 원이 바뀌면 tools/p44_check.py가 알려 줘요)이 곧 안전 구역. 서버(server.js)도 이 표로 판정해요. [x, z, 반지름] */
@@ -188,7 +190,7 @@ function readPreferences(){
 }
 function storePreferences(){try{localStorage.setItem(PREF_KEY,JSON.stringify(opt))}catch{}}
 
-function freshState(seed){return{seed,px:null,pz:null,hp:100,hunger:100,warm:100,time:.3,day:1,coins:300,cx:1,inv:{rod:1,kit_tent:1},quick:[null,null,null,null,null,null],sel:0,
+function freshState(seed){return{seed,px:null,pz:null,hp:100,hunger:100,warm:100,time:.3,day:1,coins:300,cx:1,lv112:1,inv:{rod:1},quick:[null,null,null,null,null,null],sel:0,
  home:null,q:0,qv:1,st:{wood:0,stone:0,scrap:0,kills:0,raids:0,camps:0,boss:0,c_ammoS:0,c_ammoL:0,b_fire:0,b_ptent:0,b_sandbag:0,b_mg:0,b_tur:0,b_slight:0,bunk:0,fish:0,cook:0},caught:{},best:{},
  built:[],dep:{},looted:{},lh:{},campDay:{},bag:null,raidDone:0,stash:{}}}
 const invN=id=>S.inv[id]||0;
@@ -262,17 +264,12 @@ Object.assign(ZONE,{hw:9.45,back:6.3,front:12.6});
 /* 93차(기획자 11-29 14:09: '집 구역 살짝만 줄여', '텐트일 때랑 다 업글됐을 때 크기까지 계산해서 겹치면 안 돼, 내 집 둘은 살짝 겹치는 건 오케이지만 붙여서는 못 짓고,
    내 집이랑 남의 집은 조금도 겹치면 안 되고 어느 정도 거리가 있어야 해, 텐트 때부터 막아'). 서버도 같은 계산(server.js b가 zoneClash를 씀) */
 Object.assign(ZONE,{hw:8.4,back:5.6,front:11.2});   /* 18.9 → 16.8×16.8m(넓이 약 79%) */
-ZONE_K.phouse2=Math.sqrt(1.5);   /* 82차 2층 집(r82.js에도 같은 줄) — 서버도 알게 여기에도 */
 const ZONE_GAP=4,ZONE_OWN=1.5;   /* 남과는 다 지은 구역 사이 4m 넘게 / 내 것끼리는 한 변에서 1.5m씩 안쪽(= 최대 3m까지 겹침 됨) */
-/* 다 올렸을 때 종류: 땅 텐트·집 → 2층 집 */
-const zoneMaxT=t=>(t==='ptent'||t==='phouse'||t==='phouse2')?(ZONE_K.phouse2?'phouse2':t):t;   /* 94차: 물 위 집(낚시집·석유 시추 기지)은 없어요 — 땅 텐트·집만 */
-const zoneMaxRect=(x,z,r,t)=>{const a=zoneRect(x,z,r,t),b=zoneRect(x,z,r,zoneMaxT(t));return b.hw>a.hw?b:a};
+const zoneMaxRect=zoneRect;
 const zoneGrow=(q,m)=>({x:q.x,z:q.z,r:q.r,hw:Math.max(.1,q.hw+m),b:Math.max(.1,q.b+m),f:Math.max(.1,q.f+m)});
 /* 새 구역(t,x,z,r)이 이미 있는 구역 o와 부딪히나: same = 같은 주인 */
 function zoneClash(t,x,z,r,o,same){const a=zoneMaxRect(x,z,r,t),b=zoneMaxRect(o.x,o.z,o.r,o.t);return same?zoneOverlap(zoneGrow(a,-ZONE_OWN),zoneGrow(b,-ZONE_OWN)):zoneOverlap(zoneGrow(a,ZONE_GAP/2),zoneGrow(b,ZONE_GAP/2))}
 
-/* 94차(기획자 11-29 15:29): 물 위 집(낚시집·석유 시추 기지) 개념 없음 → 구역 배율도 지움(81차에 건물은 이미 없앰) */
-delete ZONE_K.fhouse;delete ZONE_K.oilbase;
 /* 94차: 특수 보급지 셋 = 투기장(보급지 6, 본섬 457·704 — 옛 큰 보급 기지 자리) · 설원 창고(보급지 3, 동북섬 683·175) · 겨울 분지(SPSUP). 둘레 땅을 넓게 다져요(서버도 같은 땅) */
 /* 94차: 물고기 도감·메뉴에서 보이는 낚시 구역 순서(r94.js가 겨울·공작새 섬·가을 구역을 더해요) */
 const FISH_ZK=['B','A'];

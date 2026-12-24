@@ -1,10 +1,10 @@
 'use strict';
 /* ===== 집 털기 (111차, 기획자 12-24: '계속 집털고 낚시하고 약탈하고 난장판 24시간 서버') =====
-   남의 텐트·집은 문에 체력이 있어요. 총·석궁·수류탄으로 부수면 10분 동안 누구나 들어가 보관함을 털 수 있어요.
+   남의 집은 문에 체력이 있어요. 총·석궁·수류탄으로 부수면 10분 동안 누구나 들어가 보관함을 털 수 있어요.
    한 번 털리기 시작하면 10분 뒤 닫히고 4시간 동안 보호돼요. 물건 종류마다 절반까지만 가져가요 → 하루 자고 와도 다 잃지는 않아요.
    처음 시작한 사람은 1시간 보호(남의 집을 털거나 부수면 바로 끝). 주인이 꺼져 있어도 똑같아요.
    기록은 r107의 acts('o' = 문 부숨, 't' = 꺼내 감), 주인이 들어오면 자기 기지 문서(rd)에 옮겨 적어요. */
-const RAID={hp:{ptent:200,phouse:600,phouse2:800},open:10*60e3,shield:4*3600e3,start:3600e3,half:.5,dmg:new Map()};
+const RAID={hp:{phouse:600,pfarm:600,pfort:600},open:10*60e3,shield:4*3600e3,start:3600e3,half:.5,dmg:new Map()};
 const raidDoorKey=s=>homeKey(s);
 /* 남의 기지 상태: {open: 문별 열린 끝 시각, rs: 이번 약탈이 시작된 시각, np: 새내기 보호 끝, tk: 이번에 이미 빠진 물건} */
 function raidState(uid){const B=R107.bases.get(uid),now=Date.now(),o={open:{},rs:0,np:0,tk:{}};if(!B)return o;const rd=B.rd&&typeof B.rd==='object'?B.rd:{};

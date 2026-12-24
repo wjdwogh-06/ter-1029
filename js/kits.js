@@ -2,8 +2,8 @@
 /* ===== 내 집 구축에 쓰는 설치물 · 가방 (111차: 제작·꾸미기를 없애고 남긴 것) =====
    설치물은 모두 자판기에서 키트로 사고, 가방에서 눌러 놓아요. 철거하면 키트가 돌아와요. */
 BUILDS.gate_wood=lkDefOf('gate_wood');Object.assign(BUILDS.wall,{n:'돌 울타리'});Object.assign(BUILDS.gate,{n:'돌 울타리 문'});
-const KIT_OF={kit_fence:['fence','나무 울타리'],kit_gwood:['gate_wood','나무 울타리 문'],kit_wall:['wall','돌 울타리'],kit_gate:['gate','돌 울타리 문'],kit_fire:['fire','모닥불'],kit_gen:['gen','발전기'],turret_auto:['turret','자동 포탑']};
-for(const k in KIT_OF){const [b,n]=KIT_OF[k];ITEMS[k]={n,ic:'',ty:'kit',b,d:''};BUILDS[b].kit=k;BUILDS[b].n=n}
+const KIT_OF={land_home:['phouse','일반 집 땅문서'],land_farm:['pfarm','농사 기지 땅문서'],land_fort:['pfort','전투 기지 땅문서'],kit_field:['field','밭'],kit_fence:['fence','나무 울타리'],kit_gwood:['gate_wood','나무 울타리 문'],kit_wall:['wall','돌 울타리'],kit_gate:['gate','돌 울타리 문'],kit_fire:['fire','모닥불'],kit_gen:['gen','발전기'],turret_auto:['turret','자동 포탑']};
+for(const k in KIT_OF){const [b,n]=KIT_OF[k];ITEMS[k]={n,ic:'',ty:'kit',b,d:''};BUILDS[b].kit=k;if(!isZoneT(b))BUILDS[b].n=n}
 {const _mi=makeIcons;makeIcons=function(){for(const k in KIT_OF){const b=BUILDS[KIT_OF[k][0]];ITEMS[k].ic=b.ic||b.g}return _mi.apply(this,arguments)}}
 ITEMS.bag_travel={n:'여행용 가방',ic:'dc_bag_travel',ty:'res',eq:'bag',one:1,p:2500,d:'가방 칸에 끼면 10칸 늘어나요(20 → 30칸)'};
 

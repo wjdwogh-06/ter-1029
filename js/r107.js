@@ -22,7 +22,7 @@ const R107={on:false,db:null,user:null,uid:null,dbOk:null,canW:null,err:'',
  bSig:'',wB:false,nextB:0,nextT:0,nextP:0,
  dirty:true,rdirty:true,cx:null,cz:null,R:150,
  raid:0,sync:0,pwc:new Map(),lost:new Map(),st:null,tries:new Map(),ackMerged:false,b106clr:false,warnW:0,
- IT:60000,TDMG:9,TCD:.5,turWarn:0,MAXL:1800};
+ IT:60000,TCD:.5,turWarn:0,MAXL:1800};
 DECO.r107bag={g:'sack',s:9,bx:.45,bz:.45,pass:1,n:'가방'};
 
 const r107Hex=u=>Array.from(u,b=>b.toString(16).padStart(2,'0')).join('');
@@ -51,15 +51,15 @@ async function r107Start(db,user){if(R107.on||window.MP)return;let uid=null;try{
  setTimeout(()=>{if(!R107.lb||!R107.la){R107.lb=R107.la=true;R107.dirty=true;if(!R107.logInit){R107.logInit=true;R107.logDirty=R107.log.length>0}}},10000)}   /* 10초 안에 답이 없으면 있는 것으로 시작 */
 function r107Stop(code){if(!R107.on)return;R107.on=false;R107.err=code||'';for(const uid of [...R107.rend.keys()])r107Drop(uid);for(const uid of [...R107.bags.keys()])r107BagRm(uid)}
 function r107Snap(sn,which){const M=which==='b'?R107.bases:R107.acts;M.clear();if(which==='a')R107.pidx=null;
- for(const d of sn.docs||[]){if(!d||!d.exists)continue;const v=d.data();if(v&&typeof v==='object'&&v.v===2)M.set(d.id,v)}
+ for(const d of sn.docs||[]){if(!d||!d.exists)continue;const v=d.data();if(v&&typeof v==='object'&&v.v===3)M.set(d.id,v)}
  const fin=!(sn.metadata&&sn.metadata.fromCache);
  if(which==='b'){if(fin)R107.lb=true}
  else{if(fin)R107.la=true;if(!R107.logInit&&(fin||M.has(R107.uid))){R107.logInit=true;const A=M.get(R107.uid),have=new Set(R107.log.map(e=>e[0]));
    if(A&&Array.isArray(A.L))for(const e of A.L)if(r107Ent(e)&&!have.has(e[0]))R107.log.push(e.slice());R107.log.sort((a,b)=>a[0]-b[0]);for(const e of R107.log)R107.lastSeq=Math.max(R107.lastSeq,e[0]);
-   R107.aSig=A?JSON.stringify({v:2,n:A.n,L:A.L}):'';R107.logDirty=true}}
+   R107.aSig=A?JSON.stringify({v:3,n:A.n,L:A.L}):'';R107.logDirty=true}}
  R107.dirty=true}
 /* 약탈 한 줄: [번호(시각 ms), 시각(초), 주인 id, 주인 기지 세대, 종류 'x'|'t'|'g', a, b] */
-function r107Ent(e){return Array.isArray(e)&&e.length>=6&&e.length<=7&&typeof e[0]==='number'&&isFinite(e[0])&&typeof e[2]==='string'&&typeof e[3]==='string'&&('xtgocv'.includes(e[4]))}
+function r107Ent(e){return Array.isArray(e)&&e.length>=6&&e.length<=7&&typeof e[0]==='number'&&isFinite(e[0])&&typeof e[2]==='string'&&typeof e[3]==='string'&&('xtgocvh'.includes(e[4]))}
 
 /* ---------- 아직 주인이 받지 않은 약탈 ---------- */
 function r107Index(){const I=new Map();for(const[aid,A]of R107.acts){if(aid===R107.uid||!A||!Array.isArray(A.L))continue;let n=0;
@@ -82,14 +82,15 @@ function r107Rm(s){const was=typeof TUR91!=='undefined'?TUR91.rm:0;R107.sync++;t
 function r107ApplyMine(){r107Born();S.r107ack=S.r107ack||{};
  if(!R107.ackMerged){R107.ackMerged=true;const B=R107.bases.get(R107.uid);if(B&&B.b===S.r107born&&B.ack)for(const k in B.ack){const v=+B.ack[k];if(v>(S.r107ack[k]||0))S.r107ack[k]=v}}
  const L=r107Pend(R107.uid,null);if(!L.length)return;let ch=false;
- for(const[aid,e,A]of L){const nm=r106Clean(A&&A.n,12)||'누군가',lo=R107.lost.get(nm)||{x:0,t:0,g:0,o:0};if(e[4]==='o'||e[4]==='t')raidMine(e);if(e[4]==='o')lo.o++;
+ for(const[aid,e,A]of L){const nm=r106Clean(A&&A.n,12)||'누군가',lo=R107.lost.get(nm)||{x:0,t:0,g:0,o:0,h:0};if(e[4]==='o'||e[4]==='t')raidMine(e);if(e[4]==='o')lo.o++;
   if(e[4]==='x'){const s=r107FindMine(String(e[5]));if(s&&typeof r95Breakable==='function'&&r95Breakable(s)){r107Rm(s);lo.x++}}
   else if(e[4]==='t'){const o=r107Items(e[5]);S.stash=S.stash||{};for(const k in o){const n=Math.min(o[k],S.stash[k]||0);if(n>0){S.stash[k]-=n;if(S.stash[k]<=0)delete S.stash[k];lo.t+=n}}}
+  else if(e[4]==='h')lo.h+=cropLost(e);
   else if(e[4]==='g'){if(S.bag&&S.bag.inv&&S.bag.at===e[5]){const o=r107Items(e[6]);for(const k in o){const n=Math.min(o[k],S.bag.inv[k]||0);if(n>0){S.bag.inv[k]-=n;if(S.bag.inv[k]<=0)delete S.bag.inv[k];lo.g+=n}}
     if(!Object.keys(S.bag.inv).some(k=>S.bag.inv[k]>0)){S.bag=null;try{placeBag()}catch(_){}}}}
   if(e[0]>(S.r107ack[aid]||0))S.r107ack[aid]=e[0];R107.lost.set(nm,lo);ch=true}
  if(ch){save();hudDirty=true;if(panel==='stash')renderPanel();r107LostSay()}}
-function r107LostSay(){for(const[nm,lo]of R107.lost){const p=[];if(lo.o)p.push('문을 부쉈어요');if(lo.x)p.push(`설치물 ${lo.x}개를 부쉈어요`);if(lo.t)p.push(`보관함에서 ${lo.t}개를 가져갔어요`);if(lo.g)p.push(`가방에서 ${lo.g}개를 주워 갔어요`);
+function r107LostSay(){for(const[nm,lo]of R107.lost){const p=[];if(lo.o)p.push('문을 부쉈어요');if(lo.x)p.push(`설치물 ${lo.x}개를 부쉈어요`);if(lo.t)p.push(`보관함에서 ${lo.t}개를 가져갔어요`);if(lo.h)p.push(`밭에서 작물 ${lo.h}개를 훔쳐 갔어요`);if(lo.g)p.push(`가방에서 ${lo.g}개를 주워 갔어요`);
   if(!p.length)continue;const s=`🏚 ${nm} 님이 ${p.join(' · ')}`;toast(s);if(typeof R106!=='undefined'&&R106.on)r106Say(s,'#ffb38a')}R107.lost.clear()}
 
 /* ---------- 남의 기지 그리기(내 둘레 150m 안만) ---------- */
@@ -101,16 +102,16 @@ function r107Render(){const c={x:R107.cx,z:R107.cz},RR=R107.R,now=Date.now(),see
    const x=Math.round(+q[1]),z=Math.round(+q[2]),r=+q[3],f=(+q[4])|0;if(!isFinite(x)||!isFinite(z)||!isFinite(r)||x<0||z<0||x>WS*10||z>WS*10)continue;
    const inr=!!(f&2),hk=inr?String(q[5]||''):'';if(inr&&!/^\d{1,5}:\d{1,5}$/.test(hk))continue;
    const key=t+'@'+x+'@'+z+(inr?'@'+hk:'');if(gone.has(key))continue;
-   const at=+q[7]||0;if(t==='ptent'&&at>0&&now-at>TENT_LIFE)continue;   /* 텐트는 친 지 12시간이 지나면(주인이 꺼져 있어도) 사라져요 */
+   const at=+q[7]||0;if(isZoneT(t)&&at>0&&now>at)continue;   /* 유지비가 끝난 집은 주인이 꺼져 있어도 허물어져요(112차) */
    let px=x/10,pz=z/10;if(inr){const h=hk.split(':');px=+h[0]/10;pz=+h[1]/10}if(dist(px,pz,c.x,c.z)>RR)continue;
-   want.set(key,{t,x:x/10,z:z/10,r:r106Num(r,-700,700)/100,open:f&1,inr,hk,yo:inr?r106Num(q[6],-20000,20000)/100:0,at:at>0?at:0,pe:r106Num(q[8],0,1e10)*1000})}
+   want.set(key,{t,x:x/10,z:z/10,r:r106Num(r,-700,700)/100,open:f&1,inr,hk,yo:inr?r106Num(q[6],-20000,20000)/100:0,at:at>0?at:0,pe:r106Num(q[8],0,1e10)*1000,cr:q[9]})}
   let M=R107.rend.get(uid);if(!M){M=new Map();R107.rend.set(uid,M)}
   for(const[k,s]of M){const w=want.get(k);if(!w||!structs.includes(s)&&!(s.stun>0)||Math.abs((s.r||0)-w.r)>.02){r106BsRm2(s);M.delete(k)}}
   for(const[k,w]of want){let s=M.get(k);
    if(!s){try{s=addStruct({t:w.t,x:w.x,z:w.z,r:w.r,own:0,by:nm,r106:'u:'+uid,in:w.inr?1:undefined,hk:w.inr?w.hk:undefined,yo:w.yo||undefined,at:w.at||undefined,hp:BUILDS[w.t].hp||100})}catch(e){console.error('107차 기지 놓기',e);continue}
     s.r106='u:'+uid;s.r107=uid;s.own=0;s.by=nm;M.set(k,s);
     if(s.in){if(s.m)s.m.visible=INT.on&&s.hk===curHK()}else{try{r106ObjHide(s)}catch(e){}if(!INT.on&&!sdef(s).pass&&inStruct(s,P.x,P.z,.3))try{unstuck()}catch(e){}}}
-   s.by=nm;if(BUILDS[w.t].gate)s.open=w.open;if(w.t==='turret'){s.pe107=w.pe;R107.turs.push(s)}
+   if(cropHost(s))cropRecv(s,w.cr,pend,k);s.by=nm;if(BUILDS[w.t].gate)s.open=w.open;if(w.t==='turret'){s.pe107=w.pe;R107.turs.push(s)}
    if(isHouseT(w.t)&&!w.inr){const pw=B.pw&&B.pw[homeKey(s)];if(Array.isArray(pw)&&/^[0-9a-f]{16}$/.test(pw[0])&&/^[0-9a-f]{32}$/.test(pw[1])){s.pws107=pw[0];s.pw91='h:'+pw[1];s.pwv91=Math.max(1,Math.floor(+pw[2])||1)}else{s.pw91=undefined;s.pws107=undefined}}}
   r107BagUpd(uid,B,pend,nm,c)}
  for(const uid of [...R107.rend.keys()])if(!seen.has(uid))r107Drop(uid);
@@ -140,17 +141,17 @@ function r107BaseDoc(){r107Born();const T=[],ix={},L=[];
  const hx=S.home?S.home.x:P.x,hz=S.home?S.home.z:P.z;own.sort((a,b)=>(isZoneT(b.t)?1:0)-(isZoneT(a.t)?1:0)||dist(a.x,a.z,hx,hz)-dist(b.x,b.z,hx,hz));
  for(const s of own){if(L.length>=R107.MAXL)break;let f=s.open?1:0,hk=0,yo=0;if(s.in){if(!tents.has(s.hk))continue;f|=2;hk=s.hk;yo=Math.round((s.yo||0)*100)}
   if(!(s.t in ix)){ix[s.t]=T.length;T.push(s.t)}
-  L.push([ix[s.t],Math.round(s.x*10),Math.round(s.z*10),Math.round((s.r||0)*100),f,hk,yo,s.t==='ptent'&&s.at?s.at:0,s.t==='turret'&&!s.in&&s.pw?r107TurPe(s):0])}
+  L.push([ix[s.t],Math.round(s.x*10),Math.round(s.z*10),Math.round((s.r||0)*100),f,hk,yo,isZoneT(s.t)&&s.at?s.at:0,s.t==='turret'&&!s.in&&s.pw?r107TurPe(s):0]);if(s.cr&&Object.keys(s.cr).length)L[L.length-1].push(cropEnc(s))}
  const st={};for(const k in S.stash||{})if(S.stash[k]>0&&ITEMS[k])st[k]=Math.floor(S.stash[k]);
  let bag=null;if(S.bag&&S.bag.inv){const i=r107Items(S.bag.inv);if(Object.keys(i).length){if(!S.bag.at)S.bag.at=Date.now();bag={x:Math.round(S.bag.x*10),z:Math.round(S.bag.z*10),at:S.bag.at,i}}}
  const pw={};if(window.crypto&&crypto.subtle)for(const[hk,h]of homes){const g=typeof pw91Get==='function'?pw91Get(h):null;if(!g||!/^\d{6}$/.test(String(g.pw)))continue;const c=R107.pwc.get(hk);
   if(!c||c.pw!==g.pw||c.v!==g.v){r107Hash(hk,g);continue}if(c.hash)pw[hk]=[c.salt,c.hash,g.v]}
- return{v:2,b:S.r107born,n:r107Name(),c:typeof DOG!=='undefined'&&DGV[DOG.sel]?DOG.sel:'hero',T,L,st,bag,pw,ack:Object.assign({},S.r107ack||{}),rd:raidMineDoc()}}
+ return{v:3,b:S.r107born,n:r107Name(),c:typeof DOG!=='undefined'&&DGV[DOG.sel]?DOG.sel:'hero',T,L,st,bag,pw,ack:Object.assign({},S.r107ack||{}),rd:raidMineDoc()}}
 function r107WriteBase(){R107.nextB=performance.now()+2000;if(R107.wB||R107.dbOk===false)return;const doc=r107BaseDoc(),sig=JSON.stringify(doc);if(sig===R107.bSig)return;
  doc.at=Date.now();R107.wB=true;
  R107.db.doc('bases/'+R107.uid).set(doc).then(()=>{R107.bSig=sig;if(R107.dbOk!==true){R107.dbOk=true;R107.last106=0}},e=>{const c=e&&e.code;
    if(c==='invalid_argument'||c==='not_granted'||c==='revoked'||c==='capability_disabled'){R107.dbOk=false;console.warn('107차: 기지를 저장할 수 없어요(보기 권한?)',c)}else R107.nextB=performance.now()+10000}).finally(()=>{R107.wB=false})}
-function r107WriteActs(){if(R107.wA||!R107.logDirty||R107.dbOk===false)return;r107Prune();const doc={v:2,n:r107Name(),L:R107.log.map(e=>e.slice())},sig=JSON.stringify(doc);
+function r107WriteActs(){if(R107.wA||!R107.logDirty||R107.dbOk===false)return;r107Prune();const doc={v:3,n:r107Name(),L:R107.log.map(e=>e.slice())},sig=JSON.stringify(doc);
  if(sig===R107.aSig){R107.logDirty=false;return}R107.wA=true;R107.logDirty=false;
  R107.db.doc('acts/'+R107.uid).set(doc).then(()=>{R107.aSig=sig},e=>{R107.logDirty=true;const c=e&&e.code;if(c==='invalid_argument'||c==='not_granted'){R107.dbOk=false}else R107.nextA=performance.now()+8000}).finally(()=>{R107.wA=false;R107.nextA=Math.max(R107.nextA,performance.now()+500)})}
 
@@ -183,7 +184,7 @@ if(typeof r95HitStruct==='function'){const _h=r95HitStruct;r95HitStruct=function
   if(R107.dbOk===false){try{puff(x,(s.m?s.m.position.y:hAt(x,z))+1,z,0xb9a27a,4,.5)}catch(e){}r107NoW();return}
   if(isZoneT(s.t)){raidHit(s,dmg,x,z);return}
   if(typeof isTur91==='function'&&isTur91(s)){try{puff(x,(s.m?s.m.position.y:hAt(x,z))+1,z,0xb9a27a,4,.5)}catch(e){}if(!(typeof R95!=='undefined'&&R95.shooting)||s.stun>0)return;
-   s.hp=(s.hp>0?s.hp:TUR91.hp)-dmg;ftext(x,(s.m?s.m.position.y:hAt(x,z))+1.6,z,'-'+Math.round(dmg),'#ffd2a0');if(s.hp<=0)removeStruct(s);return}   /* 남의 포탑은 맞히면 기절(91차) — 내 화면에서만 */
+   s.hp=(s.hp>0?s.hp:turHp(s))-dmg;ftext(x,(s.m?s.m.position.y:hAt(x,z))+1.6,z,'-'+Math.round(dmg),'#ffd2a0');if(s.hp<=0)removeStruct(s);return}   /* 남의 포탑은 맞히면 기절(91차) — 내 화면에서만 */
   const k=s.r106;s.r106=null;R107.raid++;try{return _h.apply(this,arguments)}finally{R107.raid--;s.r106=k}}}
 {const _sl=sLabel;sLabel=function(s){if(s&&s.t==='r107bag')return INT.on?null:`🎒 ${s.nm107||'누군가'}의 가방 줍기`;
   if(s&&s.r107){if(s.in&&s.hk!==curHK())return null;
@@ -194,8 +195,8 @@ if(typeof r95HitStruct==='function'){const _h=r95HitStruct;r95HitStruct=function
    return null}
   return _sl.apply(this,arguments)}}
 {const _ia=interact;interact=function(){const t=target;if(t&&t.k==='s'&&t.s){const s=t.s;
-  if(s.t==='r107bag'){if(inp.actEdge)r107TakeBag(s);return}
-  if(s.r107&&s.t==='stash'){if(inp.actEdge){if(r107StashOk(s)){R107.st={s,uid:s.r107};openPanel('r107st')}else if(R107.dbOk===false)r107NoW()}return}}
+  if(s.t==='r107bag'){if(inp.actEdge)lease112('b-'+s.u107,()=>r107TakeBag(s));return}
+  if(s.r107&&s.t==='stash'){if(inp.actEdge){if(r107StashOk(s))lease112('s-'+s.r107,()=>{R107.st={s,uid:s.r107};openPanel('r107st')},()=>panel==='r107st'&&R107.st&&R107.st.s===s);else if(R107.dbOk===false)r107NoW()}return}}
  return _ia.apply(this,arguments)}}
 /* 남의 집 안에서는 아무것도 못 놓아요(39차 집 구역 규칙) */
 {const _g=ghostPos;ghostPos=function(){const g=_g.apply(this,arguments);if(INT.on&&INT.s&&INT.s.r107&&g&&g.ok){g.ok=false;g.why='다른 사람 집이에요. 집 주인만 놓을 수 있어요'}return g}}
@@ -238,7 +239,7 @@ function r107TurTick(dt){if(!R107.turs.length||P.dead||busy||INT.on)return;const
   let B=null;if(d>1.2)try{B=r95Block(s.x+dx*.9,s.z+dz*.9,dx,dz,d-.9)}catch(e){}if(B&&B.s!==s){s.cd107=.3;continue}   /* 나무·바위·벽 뒤면 못 쏴요 */
   s.cd107=R107.TCD;const y=groundY(s.x,s.z)+1.2,mz=typeof t108Muzzle==='function'?t108Muzzle(s):null;try{tracer(mz?mz.x:s.x+dx*.9,mz?mz.y:y,mz?mz.z:s.z+dz*.9,P.x,groundY(P.x,P.z)+1.3,P.z)}catch(e){}if(typeof tur108Shot==='function')tur108Shot(s);try{shotSfx('smg')}catch(e){}
   if(performance.now()-R107.turWarn>15000){R107.turWarn=performance.now();toast(`🛡 ${s.by||'누군가'}의 포탑이 쏘고 있어요 · 총으로 맞히면 1분 기절해요`)}
-  if(typeof R106!=='undefined')R106.lastBy=null;hurtPlayer(R107.TDMG)}}
+  if(typeof R106!=='undefined')R106.lastBy=null;hurtPlayer(turDmg(s))}}
 
 {const _nu=NET.upd;NET.upd=function(dt){_nu.call(this,dt);try{r107Tick(dt)}catch(e){if(!R107.e1){R107.e1=1;console.error('107차',e)}}}}
 {const _st=startPlay;startPlay=function(){R107.dirty=true;R107.rdirty=true;R107.bSig='';return _st.apply(this,arguments)}}

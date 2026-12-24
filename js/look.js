@@ -175,53 +175,7 @@ function lkQuay(L,W){const p=[pt(box(W+.24,.36,L),LKH.conc,[0,.62,0]),pt(box(W,2
  const n=Math.round(L/3);for(let i=1;i<n;i++)p.push(pt(box(W,.012,.05),0xbdb6b2,[0,.803,-L/2+i*L/n]));
  for(let i=0;i<n;i++){const z=-L/2+(i+.5)*L/n;p.push(pt(lkRb(.22,.55,.7,.08,.04),0x3f4450,[-(W/2+.2),.3,z]));if(i%2)p.push(pt(cyl(.16,.2,.42,8),0x3f4450,[-(W/2-.5),1.0,z]),pt(new THREE.SphereGeometry(.24,8,5),0xe9c046,[-(W/2-.5),1.24,z],0,[1,.6,1]))}
  const g=mg(p);lkSmooth(g,50);return g}
-/* 선체: 고물(t=0)→뱃머리(t=1)로 단면 15개를 이어 붙여요. 단면은 용골 → 둥근 배 밑 → 옆판 → 크림색 띠 */
-/* 통통배(항구마다 한 척): 짧고 넓은 어선. 위로 벌어지는 빨간 선체 + 둥근 흰 난간 + 초록 갑판 + 팔각 조타실(앞 세 면이 빛나는 창) + 돛대.
-   선체는 고물(t=0)→뱃머리(t=1)로 단면을 이어 붙인 곡면. 길이 6, 폭 3. 창은 따로 빛나는 조각(GEO.lk_fboat_glow)이라 밤에도 밝아요 */
-function lkHullParts(){const W=1.5,Z0=-2.7,LEN=6.0,NS=18,NK=6,C={low:[],side:[],in:[],deck:[],rail:[]},st=[];
- for(let i=0;i<=NS;i++){const t=i/NS,u=Math.max(0,(t-.42)/.58),w=Math.max(.03,t<.42?W*(.8+.2*Math.sin(t/.42*Math.PI/2)):W*Math.pow(Math.max(0,Math.cos(u*Math.PI/2)),.6)),d=.75*(1-.45*u*u),h=.5+.42*u*u+.1*Math.pow(1-Math.min(1,t/.42),2),z=Z0+LEN*t,p=[];
-  /* 단면: 용골(0,-d) → 둥근 배 밑 → 물 위에서 바깥으로 벌어지며 난간 높이 h까지 */
-  for(let k=0;k<=NK;k++){const q=k/NK,x=w*(.62*Math.pow(Math.sin(q*Math.PI/2),.7)+.38*q*q),y=-d+(d+h)*Math.pow(q,1.7);p.push([x,y])}st.push({z,w,h,p})}
- const tri=(L,a,b,c,ox,oy,oz)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nx*nx+ny*ny+nz*nz<1e-10)return;
-  if(nx*ox+ny*oy+nz*oz<0)L.push(...a,...c,...b);else L.push(...a,...b,...c)},quad=(L,a,b,c,d,ox,oy,oz)=>{tri(L,a,b,c,ox,oy,oz);tri(L,a,c,d,ox,oy,oz)},Lk=k=>k<3?C.low:C.side,DY=.2,IN=.86;
- for(let i=0;i<NS;i++){const A=st[i],B=st[i+1];for(const sx of[-1,1]){for(let k=0;k<NK;k++)quad(Lk(k),[sx*A.p[k][0],A.p[k][1],A.z],[sx*A.p[k+1][0],A.p[k+1][1],A.z],[sx*B.p[k+1][0],B.p[k+1][1],B.z],[sx*B.p[k][0],B.p[k][1],B.z],sx,k<2?-1:.1,0);
-   quad(C.in,[sx*A.w*.97,A.h,A.z],[sx*A.w*IN,DY,A.z],[sx*B.w*IN,DY,B.z],[sx*B.w*.97,B.h,B.z],-sx,.3,0)}
-  quad(C.deck,[-A.w*IN,DY,A.z],[A.w*IN,DY,A.z],[B.w*IN,DY,B.z],[-B.w*IN,DY,B.z],0,1,0)}
- {const A=st[0];for(const sx of[-1,1])for(let k=0;k<NK;k++)quad(Lk(k),[0,A.p[k][1],A.z],[sx*A.p[k][0],A.p[k][1],A.z],[sx*A.p[k+1][0],A.p[k+1][1],A.z],[0,A.p[k+1][1],A.z],0,0,-1);
-  quad(C.in,[-A.w*.97,A.h,A.z],[A.w*.97,A.h,A.z],[A.w*IN,DY,A.z+.14],[-A.w*IN,DY,A.z+.14],0,.3,1)}
- const G=(L,c)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L,3));return pt(g,c)},parts=[G(C.low,0x8f2f2a),G(C.side,0xcf4a40),G(C.in,0xe9dcc0),G(C.deck,0xcfa56e)];
- /* 갑판 널 이음줄, 흰 난간(가는 관), 그 아래 짙은 붉은 띠와 물가의 흰 줄 */
- for(const x of[-1.05,-.7,-.35,0,.35,.7,1.05]){let z1=st[0].z;for(const q of st)if(q.w*IN>Math.abs(x)+.06)z1=q.z;if(z1-st[0].z>.4)parts.push(pt(box(.022,.012,z1-st[0].z-.16),0xa9824e,[x,DY+.007,(z1+st[0].z)/2+.06]))}
- const loop=(f,r,c)=>{const rim=[];for(const sx of[1,-1]){const L=st.map(q=>new THREE.Vector3(sx*f(q)[0],f(q)[1],q.z));rim.push(sx>0?L:L.reverse())}parts.push(pt(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...rim[0],...rim[1].slice(1),rim[0][0].clone()],false,'catmullrom',.25),96,r,6,false),c))};
- loop(q=>[q.w,q.h],.07,0xf3ead6);loop(q=>[q.p[5][0]*1.005,q.p[5][1]],.04,0x9a2f2a);loop(q=>[q.p[4][0]*1.005,q.p[4][1]],.03,0xf3ead6);
- return{parts,st,W,DY}}
-function lkTug(){const H=lkHullParts(),CR=0xf0e6d0,CR2=0xd4c8ae,DKB=0x3a3f4f,TL=0x3f8f8a,WDd=0x9a5a36,OR=0xf08a3c,p=H.parts,dk=H.DY,cz=-.8,R=.9,HT=1.12,glow=[],oct=(r,h,n=8)=>{const g=new THREE.CylinderGeometry(r,r,h,n);g.rotateY(Math.PI/n);return g},
-  face=(a,rr)=>[Math.sin(a)*rr,Math.cos(a)*rr],AP=R*.925;
- /* 조타실: 팔각 기둥(아래는 나무 띠) + 청록 지붕과 난간. 앞 세 면은 빛나는 창, 옆면은 둥근 창, 뒤는 문 */
- p.push(pt(oct(R,HT),CR,[0,dk+HT/2,cz]),pt(oct(R+.025,.22),WDd,[0,dk+.11,cz]),pt(oct(R+.025,.05),CR2,[0,dk+HT-.2,cz]),pt(oct(R+.2,.1),TL,[0,dk+HT+.05,cz]),pt(oct(R+.1,.07),0x357a76,[0,dk+HT+.13,cz]));
- for(const a of[-Math.PI/4,0,Math.PI/4]){const[sn,c]=face(a,AP);glow.push(pt(lkRb(.56,.5,.05,.06,.02),0xffe08a,[sn,dk+.72,cz+c+.012],[0,a,0]),pt(lkRb(.46,.22,.03,.04,.01),0xfff3c4,[sn*1.012,dk+.64,cz+c*1.012+.02],[0,a,0]));
-  p.push(pt(lkRb(.66,.6,.04,.08,.015),DKB,[sn*.985,dk+.72,cz+c*.985],[0,a,0]),pt(box(.035,.5,.06),DKB,[sn*1.01,dk+.72,cz+c*1.01],[0,a,0]))}
- for(const a of[Math.PI/2,-Math.PI/2,Math.PI*.75,-Math.PI*.75]){const[sn,c]=face(a,AP);p.push(pt(cyl(.17,.17,.05,14),DKB,[sn,dk+.74,cz+c],[Math.PI/2,0,-a]));glow.push(pt(cyl(.125,.125,.06,14),0xffe08a,[sn*1.01,dk+.74,cz+c*1.01],[Math.PI/2,0,-a]))}
- {const[sn,c]=face(Math.PI,AP);p.push(pt(lkRb(.46,.84,.05,.06,.02),WDd,[sn,dk+.46,cz+c-.01]),pt(cyl(.1,.1,.06,12),DKB,[sn,dk+.66,cz+c-.02],[Math.PI/2,0,0]),pt(new THREE.SphereGeometry(.04,8,6),0xe9c046,[.15,dk+.44,cz+c-.05]));glow.push(pt(cyl(.07,.07,.07,12),0xffe08a,[sn,dk+.66,cz+c-.025],[Math.PI/2,0,0]))}
- {const[sn,c]=face(Math.PI/2,AP);p.push(pt(new THREE.TorusGeometry(.17,.055,7,14),OR,[sn+.04,dk+.34,cz+c],[0,Math.PI/2,0]),...[0,1.57,3.14,4.71].map(q=>pt(box(.05,.06,.12),0xf3ead6,[sn+.045,dk+.34+Math.sin(q)*.17,cz+c+Math.cos(q)*.17],[q,0,0])))}
- /* 지붕 난간과 작은 조명, 돛대(가로대, 줄, 붉은 깃발) */
- const ry=dk+HT+.17,rr=R-.02;for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8,b=a+Math.PI/4;p.push(lkRod([Math.sin(a)*rr,ry,cz+Math.cos(a)*rr],[Math.sin(a)*rr,ry+.2,cz+Math.cos(a)*rr],.016,DKB,5));if(i!==7&&i!==0)p.push(lkRod([Math.sin(a)*rr,ry+.2,cz+Math.cos(a)*rr],[Math.sin(b)*rr,ry+.2,cz+Math.cos(b)*rr],.016,DKB,5))}
- p.push(pt(cyl(.1,.12,.14,10),DKB,[0,ry+.1,cz+.62],[.5,0,0]));glow.push(pt(cyl(.085,.085,.03,10),0xfff3c4,[0,ry+.135,cz+.69],[.5+Math.PI/2,0,0]));
- const mz=cz-.2,mt=ry+2.0;p.push(pt(cyl(.04,.055,2.0,8),DKB,[0,ry+1.0,mz]),lkRod([-.42,mt-.45,mz],[.42,mt-.45,mz],.024,DKB,6),lkRod([0,mt,mz],[0,H.st[H.st.length-1].h+.12,3.22],.012,DKB,4),lkRod([0,mt,mz],[0,H.st[0].h+.1,-2.66],.012,DKB,4),
-  pt(box(.012,.2,.3),0xcf4a40,[0,mt-.12,mz-.17]),pt(new THREE.SphereGeometry(.03,6,5),DKB,[.42,mt-.45,mz]),pt(new THREE.SphereGeometry(.03,6,5),DKB,[-.42,mt-.45,mz]));glow.push(pt(new THREE.SphereGeometry(.075,10,8),0x7cf0a8,[0,mt+.05,mz]));
- /* 갑판 살림: 뱃머리 계선주·밧줄 타래·닻, 가운데 화물 뚜껑, 고물의 생선 상자·그물 더미·주황 부표 */
- p.push(pt(cyl(.07,.09,.3,10),DKB,[0,dk+.15,2.5]),pt(cyl(.12,.12,.05,10),DKB,[0,dk+.31,2.5]),pt(new THREE.TorusGeometry(.2,.05,6,14),0xe6d6b0,[.34,dk+.05,1.75],[Math.PI/2,0,0]),pt(new THREE.TorusGeometry(.13,.045,6,12),0xe6d6b0,[.34,dk+.11,1.75],[Math.PI/2,0,0]),
-  pt(lkRb(.9,.12,.8,.04,.03),0xb9834c,[0,dk+.06,.75]),pt(box(.92,.03,.06),WDd,[0,dk+.125,.5]),pt(box(.92,.03,.06),WDd,[0,dk+.125,1.0]),pt(new THREE.TorusGeometry(.05,.014,5,10),DKB,[0,dk+.14,.75],[Math.PI/2,0,0]),
-  lkBeam([-.2,H.st[H.st.length-2].h+.02,2.95],[-.2,H.st[H.st.length-2].h-.5,2.95],.04,.04,DKB),lkBeam([-.36,H.st[H.st.length-2].h-.46,2.95],[-.04,H.st[H.st.length-2].h-.46,2.95],.04,.04,DKB));
- const sz=cz-1.42;[[-.5,0,0x4a8fd6],[-.5,.24,0x4a8fd6],[.02,0,0x3f7fc4]].forEach(([x,y,c],i)=>{p.push(pt(lkRb(.46,.22,.34,.03,.02),c,[x,dk+.11+y,sz],[0,i*.12,0]),pt(box(.4,.02,.28),0xdfe6ec,[x,dk+.215+y,sz],[0,i*.12,0]));
-  if(i)for(let k=0;k<3;k++)p.push(pt(new THREE.SphereGeometry(.07,6,4),0xaeb9c4,[x-.1+k*.1,dk+.235+y,sz+(k%2?.05:-.04)],[0,k,0],[1.6,.35,.7]))});
- p.push(lkShade(pt(new THREE.SphereGeometry(.34,9,6),0x2f6f6a,[.62,dk+.1,sz+.05],0,[1.1,.5,.9]),.8,1.1),pt(new THREE.SphereGeometry(.2,8,5),0x357a76,[.5,dk+.26,sz+.02],0,[1,.6,1]),...[[.8,.2,.1],[.45,.36,-.05],[.66,.3,.22]].map(([x,y,z])=>pt(new THREE.SphereGeometry(.07,7,5),OR,[x,dk+y,sz+z])));
- for(const[sx,z]of[[1,.2],[-1,.2],[1,-1.6],[-1,-1.6]]){const q=H.st.reduce((a,b)=>Math.abs(b.z-z)<Math.abs(a.z-z)?b:a);p.push(pt(new THREE.SphereGeometry(.13,8,6),OR,[sx*(q.w+.12),q.h-.36,z],0,[1,1.25,1]),lkRod([sx*(q.w+.1),q.h-.2,z],[sx*q.w,q.h,z],.012,0xe6d6b0,4))}
- return{p,glow}}
 function lkPortGeo(){const S=(k,p)=>{const g=mg(p);lkSmooth(g,50);g.computeBoundingSphere();GEO[k]=g},hull=(sx,sy,sz)=>{const g=new THREE.SphereGeometry(1,14,6,0,6.3,Math.PI/2,Math.PI/2);g.scale(sx,sy,sz);return g},rim=(sx,sz,t)=>{const g=new THREE.TorusGeometry(1,t,6,20);g.rotateX(Math.PI/2);g.scale(sx,1,sz);return g},disc=(sx,sz)=>{const g=cyl(1,1,.05,16);g.scale(sx,1,sz);return g};
- /* 통통배: 빨간 선체, 초록 갑판, 크림색 조타실에 노란 창 */
- /* 통통배(항구마다 한 척): 단면을 이어 붙여 만든 매끈한 선체(뱃머리가 솟고 고물은 둥글게), 둥근 조타실 */
- {const T=lkTug(),g=mg(T.p);lkSmooth(g,62);g.computeBoundingSphere();GEO.fboat=g;GEO.lk_fboat_glow=mg(T.glow)}
  {/* 생선 덕장: 양 끝 가위다리 + 장대 셋, 밧줄 매듭, 꼬리에 줄 묶어 넌 생선, 발치에 양동이 */
   const W1=0xa9753f,W2=0x8d5f36,RP=0xd9c9a0,p=[];for(const sx of[-1,1]){const x=sx*1.12;p.push(lkBeam([x,0,-.46],[x,2.02,.05],.075,.075,W2),lkBeam([x,0,.46],[x,2.02,-.05],.075,.075,W1),lkBeam([x,.5,-.36],[x,.5,.36],.05,.05,W1),pt(new THREE.TorusGeometry(.085,.022,4,8),RP,[x,1.86,0],[0,Math.PI/2,0]),pt(new THREE.TorusGeometry(.085,.022,4,8),RP,[x,1.78,0],[0,Math.PI/2,0]))}
   p.push(lkRod([-1.32,1.95,0],[1.32,1.95,0],.04,W1),lkRod([-1.26,1.36,.13],[1.26,1.36,.13],.032,W2),lkRod([-1.26,1.36,-.13],[1.26,1.36,-.13],.032,W2));
@@ -514,7 +468,7 @@ function lkLampParts(H){const DK=0x39425a,DK2=0x2c3346,CR=0xf1ece2,GLs=0xffe2a0,
 {const _bp=buildProc;buildProc=function(){_bp();try{lkBuildGeo()}catch(e){console.error('look: 모델 만들기 실패',e)}
 }}
 {const _ue=updEnv;updEnv=function(dt,px,pz){_ue(dt,px,pz);try{lkMood()}catch(e){}}}
-if(LK_MOOD){const _bpo=buildPorts;buildPorts=function(){_bpo();try{for(const b of PBOATS)if(b.m.geometry===GEO.fboat)b.m.add(mesh(GEO.lk_fboat_glow,LKGLOW,false));lkSupplyFence();lkCenter()}catch(e){console.error('look: 철조망 실패',e)}}}
+if(LK_MOOD){const _bpo=buildPorts;buildPorts=function(){_bpo();try{lkSupplyFence();lkCenter()}catch(e){console.error('look: 철조망 실패',e)}}}
 if(LK_MOOD){pierGeo=lkPier;quayGeo=lkQuay;const _pg=buildPortGeo;buildPortGeo=function(){_pg();try{const b0=Object.assign({},GEO);lkPortGeo();lkAOnew(b0)}catch(e){console.error('look: 항구 모델 실패',e)}}}
 {const _bd=buildDressGeo;buildDressGeo=function(){_bd();if(LK_MOOD)try{const b0=Object.assign({},GEO);lkNature();lkSupplyGeo();lkAOnew(b0)}catch(e){console.error('look: 자연 모델 실패',e)}}}
 {const _ir=initRenderer;initRenderer=function(){_ir();if(LK_MOOD)R.toneMappingExposure=1.06}}

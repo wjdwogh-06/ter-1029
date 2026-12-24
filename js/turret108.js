@@ -127,7 +127,7 @@ function t108State(s,q,dt){const T=sdef(s).tur||{},rg=(typeof TUR91!=='undefined
  /* 내 포탑이 같이 하기 중 다른 사람을 겨눌 때: 맞는 사람 화면(107차)과 같은 조건·간격으로 총알 줄만 보여요 */
  if(tg&&(tg.k==='bot'||tg.k==='peer'&&typeof R107!=='undefined'&&R107.on&&R107.dbOk)){q.fcd-=dt;if(q.fcd<=0){q.fcd=R107.TCD||.5;const d=dist(s.x,s.z,tg.x,tg.z),dx=(tg.x-s.x)/(d||1),dz=(tg.z-s.z)/(d||1);let B=null;
    if(d>1.2&&typeof r95Block==='function')try{B=r95Block(s.x+dx*.9,s.z+dz*.9,dx,dz,d-.9)}catch(e){}
-   if(!B||B.s===s){const m=t108Muzzle(s);try{tracer(m.x,m.y,m.z,tg.x,tg.y+.2,tg.z)}catch(e){}tur108Shot(s);if(t108Near(s,28))try{shotSfx('smg')}catch(e){}if(tg.k==='bot')botHit(tg.b,9,1)}}}
+   if(!B||B.s===s){const m=t108Muzzle(s);try{tracer(m.x,m.y,m.z,tg.x,tg.y+.2,tg.z)}catch(e){}tur108Shot(s);if(t108Near(s,28))try{shotSfx('smg')}catch(e){}if(tg.k==='bot')botHit(tg.b,turDmg(s),1)}}}
  else if(tg&&tg.k==='test'){q.fcd-=dt;if(q.fcd<=0){q.fcd=.5;const m=t108Muzzle(s);try{tracer(m.x,m.y,m.z,tg.x,tg.y+.2,tg.z)}catch(e){}tur108Shot(s);if(t108Near(s,28))try{shotSfx('smg')}catch(e){}}}   /* 관리자 '나를 겨눔' 보기: 피해 없이 총알 줄만 */
  else q.fcd=Math.min(q.fcd,.15)}
 /* 다른 코드가 쓰는 것: 총구 위치(107차 총알 줄), 쏠 때 반동·불빛 */

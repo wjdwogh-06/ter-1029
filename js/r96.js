@@ -73,16 +73,15 @@ function hp96Draw(c,k){const now=performance.now();for(const s of structs){if(!s
   const w=64*k,h=5*k,x0=p[0]-w/2,y0=p[1]+12*k;c.fillStyle='rgba(40,28,20,.55)';c.fillRect(x0,y0,w,h);c.fillStyle=f>.5?'#5bae5f':f>.25?'#f2a33a':'#e0533f';c.fillRect(x0,y0,w*f,h);c.restore()}}
 setInterval(()=>{try{if(mode!=='play')return;const now=Date.now();for(const s of structs){const M=hp96Max(s);if(!M||!(s.hp<M)||!(s.hp>0)||typeof r95Breakable==='function'&&!r95Breakable(s))continue;if(!s.hit96)s.hit96=now;if(now-s.hit96<HP96.wait)continue;s.hp=Math.min(M,s.hp+M/(HP96.full/1000));if(s.hp>=M)s.hpT96=performance.now()-HP96.show*1000+1200}}catch(e){}},1000);
 
-/* ================= ⑧ 전력 40 · 작업대 창 전력 목록 ================= */
-if(typeof PW82!=='undefined'){PW82.gen=40;if(BUILDS.gen)BUILDS.gen.d='기름을 넣으면 4시간 동안 전력 40을 만들어요(6통까지). 내 집 구역 안에 두면 전기 배선한 집에 전기가 들어가요. 밖에만 놓아요'}
+/* ================= ⑧ 제작대 창 전력 목록 ================= */
 function pw96Info(h){const now=Date.now(),z=zoneRect(h.x,h.z,h.r,h.t),hk=homeKey(h);
  const gens=structs.filter(g=>g.t==='gen'&&!g.in&&zoneIn(z,g.x,g.z,0)),on=gens.filter(g=>(g.fe||0)>now);
  const users=structs.filter(s=>{const d=sdef(s);return d&&d.elec&&s!==h&&(s.in?s.hk===hk:zoneIn(z,s.x,s.z,0))});return{gens,on,users,total:on.length*PW82.gen}}
-if(typeof upCard==='function'){const _uc=upCard;upCard=function(){let r=_uc.apply(this,arguments);try{let s=typeof homeIn==='function'?homeIn():null;if(!s&&typeof upInfo==='function'){const I0=upInfo();s=I0&&I0.s}if(!s||!isHouseT(s.t))return r;const I=pw96Info(s),S2=s.pwS;
+if(typeof upCard==='function'){const _uc=upCard;upCard=function(){let r=_uc.apply(this,arguments);try{let s=typeof homeIn==='function'?homeIn():null;if(!s||!isHouseT(s.t))return r;const I=pw96Info(s),S2=s.pwS;
    const lst=I.users.length?I.users.map(u=>`<span style="display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;background:${u.pw?'#dff2d8':'#f4ddd6'};font-size:11.5px">${u.pw?'⚡':'⛔'} ${BUILDS[u.t]?BUILDS[u.t].n:u.t} ${sdef(u).elec}</span>`).join(''):'<span style="font-size:11.5px;color:var(--mut)">전기를 쓰는 것이 없어요</span>';
    const gl=I.gens.length?I.gens.map((g,i)=>{const l=Math.max(0,(g.fe||0)-Date.now());return `<span style="display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;background:${l>0?'#fff1c9':'#ece6dc'};font-size:11.5px">🔌 발전기 ${i+1} · ${l>0?Math.floor(l/3600e3)+'시간 '+Math.floor(l%3600e3/60e3)+'분':'기름 없음'}</span>`}).join(''):'';
    r+=`<div class="upr" style="display:block"><div class="upl"><b>🔌 내 구역 발전기</b><span>${I.on.length} / ${I.gens.length}대 가동 · 총 전력 ${I.total}</span></div>
-    <small>발전기 하나 = 전력 ${PW82.gen}${s.el>=1&&S2?` · 집이 받는 전력 ${S2.sup} (최대 ${S2.cap}) · 쓰는 중 ${S2.use}`:' · 전기 배선을 하면 집에 들어와요'}</small><div style="margin-top:4px">${gl}</div>
+    <small>발전기 하나 = 전력 ${PW82.gen}${S2?` · 집이 받는 전력 ${S2.sup} (최대 ${S2.cap}) · 쓰는 중 ${S2.use}`:''}</small><div style="margin-top:4px">${gl}</div>
     <div class="upl" style="margin-top:6px"><b>⚡ 전기를 쓰는 것</b><span>${I.users.filter(u=>u.pw).length} / ${I.users.length}개 켜짐</span></div><div>${lst}</div></div>`}catch(e){}return r}}
 
 /* ================= ⑩ 미끼 ================= */

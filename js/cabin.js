@@ -1,5 +1,5 @@
 'use strict';
-/* ===== 집 모양(cabin) — 집·2층 집·항구 가게 =====
+/* ===== 집 모양(cabin) — 일반 집·농사 기지·전투 기지·항구 가게 =====
    둥근 기와지붕(앞으로 비탈져서 위에서도 지붕이 잘 보임) + 색칠한 널벽 + 흰 테두리 + 앞 작은 박공 + 벽돌 굴뚝.
    예전 통나무집(house.js·r82.js)을 대신해요. 크기·부딪힘·등불 자리·불 켜지는 창(phouse_glow)은 그대로 쓰고, 색은 CABC에서 바꿔요. */
 const CABC={white:0xf6f0e4,line:0xdcd2c2,stone:0xb4aca6,stone2:0x9d9590,tile:[0xc95f43,0xbb5038,0xd6714f],ridge:0xa5442f,wood:0xb9743f,wood2:0x96592f,dark:0x3a3f4d,glass:0xffdf96,brick:[0xb4563f,0xa24a36,0xc26a50],leaf:[0x4f9a4a,0x3f8542],flower:[0xf2f0ea,0xe85d6a,0xf4c64a]};
@@ -43,21 +43,62 @@ function cabHouse(){const p=[],gl=[],W=1.72,D=1.5,Y=.3,H=2.2,C=0x8ccbb3,C2=0x6fb
  for(const s of[-1,1]){const a=[],b=[];cabWin(a,b,0,Y+1.26,0,.62,.7,{});for(const g of a){g.rotateY(s*Math.PI/2);g.translate(s*(W+.02),0,zc);p.push(g)}for(const g of b){g.rotateY(s*Math.PI/2);g.translate(s*(W+.02),0,zc);gl.push(g)}}
  cabChimney(p,-1.05,Y+H+.35,zc-.62,1.35);cabPorchPots(p,[[-1.62,0,ZF+.5,1],[1.66,0,ZF+.48,.9]]);cabDone('phouse',p,gl)}
 
-/* 2층 집: 하늘색 위층 + 흰 발코니 */
-function cabHouse2(){const p=[],gl=[],W=2.5,D=1.78,Y=.42,H1=2.2,H2=1.95,zc=-.6,ZF=zc+D,C=0xf0d491,C3=0xd8b970,B=0x7db3d6,B2=0x629abf,y2=Y+H1+.14,yT=y2+H2,BD=1.15,PZ=ZF+BD;H83.zf=ZF;H83.ZF=ZF+.08;H83.yB=y2;H83.y2=yT;
- p.push(pt(lkRb(2*W+.5,Y+.6,2*D+.5,.1,.05),CABC.stone,[0,Y/2-.3,zc]),pt(lkRb(4.3,Y+.6,BD+.3,.1,.05),CABC.stone,[0,Y/2-.3,ZF+BD/2]));for(let i=0;i<9;i++)p.push(pt(lkRb(.46,.2,.1,.05,.03),i%2?CABC.stone2:0xc4bcb4,[-1.95+i*.49,.16,PZ+.16]));
- p.push(pt(lkRb(1.6,.26,.4,.05,.03),CABC.stone2,[0,.13,PZ+.34]),pt(box(4.1,.05,BD),CABC.wood,[0,Y+.03,ZF+BD/2]));for(let k=1;k<7;k++)p.push(pt(box(4.1,.01,.02),CABC.wood2,[0,Y+.06,ZF+k*BD/7]));
- p.push(...cabWall(W,H1,D,C,C3,0,Y,zc),pt(lkRb(2*W+.3,.2,2*D+.3,.04,.03),CABC.white,[0,Y+H1+.05,zc]),...cabWall(W-.04,H2,D-.04,B,B2,0,y2,zc));
- for(const sx of[-1,1]){const g=cabTri(D,1.3,.1,B);g.rotateY(Math.PI/2);g.translate(sx*(W-.08),yT,zc);p.push(g,pt(cyl(.22,.22,.06,16),CABC.white,[sx*(W-.01),yT+.5,zc],[0,0,Math.PI/2]))}
- for(const g of cabRoof(W+.34,D+.48,1.62,{cw:.35,rh:.48,gap:.72})){g.translate(0,yT-.18,zc);p.push(g)}
- {const z0=ZF-.8,z1=ZF+.42,hw=1.12,yy=yT-.32;const t=cabTri(hw-.1,.98,1.0,B);t.translate(0,yy+.12,z1-.66);p.push(t,pt(box(1.96,.5,.26),B,[0,yy-.05,ZF+.02]),pt(new THREE.TorusGeometry(.2,.05,6,18),CABC.white,[0,yy+.5,z1-.14]));gl.push(pt(new THREE.CircleGeometry(.18,16),CABC.glass,[0,yy+.5,z1-.145]));for(const g of cabRoof((z1-z0)/2,hw+.12,1.14,{cw:.31,rh:.44})){g.rotateY(Math.PI/2);g.translate(0,yy,(z0+z1)/2);p.push(g)}}
- /* 발코니 */
- {const bw=2.0,zr=ZF+BD-.1,rh=.8;p.push(pt(lkRb(bw*2+.2,.16,BD+.1,.04,.03),CABC.white,[0,y2-.1,ZF+BD/2]),pt(box(bw*2,.05,BD),CABC.wood,[0,y2,ZF+BD/2]),pt(lkRb(bw*2+.12,.09,.13,.03,.02),CABC.white,[0,y2+rh,zr]));for(const s of[-1,1]){p.push(pt(lkRb(.17,H1+.1,.17,.04,.03),CABC.white,[s*(bw-.05),Y+H1/2,zr]),pt(lkRb(.13,.09,BD-.1,.03,.02),CABC.white,[s*bw,y2+rh,ZF+BD/2]),pt(lkRb(.17,rh+.14,.17,.04,.03),CABC.white,[s*bw,y2+rh/2,zr]));for(let k=0;k<4;k++)p.push(pt(box(.05,rh-.06,.08),CABC.white,[s*bw,y2+rh/2,ZF+.2+k*.24]))}
-  for(let k=0;k<17;k++)p.push(pt(box(.08,rh-.06,.05),CABC.white,[-bw+.2+k*(bw*2-.4)/16,y2+rh/2,zr]));for(const x of[-1.05,1.05]){p.push(pt(lkRb(1.2,.22,.24,.04,.03),CABC.wood,[x,y2+rh-.18,zr+.17]));for(let k=0;k<7;k++)p.push(pt(ico(.1,1),CABC.leaf[k%2],[x-.5+k*.166,y2+rh-.05,zr+.18]),pt(ico(.06,1),CABC.flower[k%3],[x-.47+k*.16,y2+rh+.04,zr+.24]))}}
- cabDoor(p,gl,0,Y+.05,ZF+.02,0xd2543f);for(const s of[-1,1]){cabWin(p,gl,s*1.6,Y+1.28,ZF+.02,.66,.74,{sh:0x4d86ad});cabWin(p,gl,s*1.6,y2+1.08,ZF-.02,.6,.7,{sh:0xd2543f});cabLamp(p,gl,s*.88,Y+1.54,ZF+.32)}
- {const h=1.62;p.push(pt(lkRb(1.1,h+.16,.12,.05,.03),CABC.white,[0,y2+h/2+.04,ZF-.01]));gl.push(pt(box(.84,h-.14,.02),CABC.glass,[0,y2+h/2,ZF+.06]));p.push(pt(box(.07,h-.1,.05),CABC.white,[0,y2+h/2,ZF+.07]));for(const y of[.5,1.02])p.push(pt(box(.84,.06,.05),CABC.white,[0,y2+y,ZF+.07]))}
- for(const s of[-1,1])for(const[y,c]of[[Y+1.28,0],[y2+1.08,0]]){const a=[],b=[];cabWin(a,b,0,y,0,.7,.72,{});for(const g of a){g.rotateY(s*Math.PI/2);g.translate(s*(W+.02),0,zc);p.push(g)}for(const g of b){g.rotateY(s*Math.PI/2);g.translate(s*(W+.02),0,zc);gl.push(g)}}
- cabChimney(p,1.55,yT+.4,zc-.7,1.5);cabPorchPots(p,[[-1.7,Y+.05,PZ-.32,1],[1.7,Y+.05,PZ-.32,.9],[-2.5,0,ZF+.6,1.2],[2.5,0,ZF+.6,1.1]]);H83.RY=yT+1.5;cabDone('phouse2',p,gl)}
+/* 농사 기지: 빨간 헛간(앞이 박공, 꺾인 지붕) + 옆 곡식 저장탑 + 건초 */
+function cabGable(prof,z0,z1,c){const s=new THREE.Shape();prof.forEach((q,i)=>i?s.lineTo(q[0],q[1]):s.moveTo(q[0],q[1]));const g=new THREE.ExtrudeGeometry(s,{depth:z1-z0,bevelEnabled:false});g.translate(0,0,z0);return pt(g,c)}
+function cabHay(p,x,y,z,r,s=1){const g=mg([pt(lkRb(.72,.42,.46,.06,.04),0xe2bd5c,[0,.21,0]),...[-.2,.2].map(a=>pt(box(.035,.44,.48),0xa8622f,[a,.21,0])),...Array.from({length:7},(_,i)=>pt(box(.5,.012,.012),i%2?0xcfa445:0xf0d27c,[(hash(i,1,7)-.5)*.2,.07+i*.05,.235]))]);g.scale(s,s,s);g.rotateY(r);g.translate(x,y,z);p.push(g)}
+function cabBarn(){const p=[],gl=[],W=1.5,D=1.62,Y=.22,H=1.75,X=-.38,zc=-.12,ZF=zc+D,R=0xc4473a,R2=0xa5372d,WH=CABC.white,q=[];
+ q.push(pt(lkRb(2*W+.36,Y+.46,2*D+.36,.08,.04),CABC.stone,[0,Y/2-.23,zc]));
+ const pf=[[-W,Y],[W,Y],[W,Y+H],[W*.62,Y+H+.95],[0,Y+H+1.42],[-W*.62,Y+H+.95],[-W,Y+H]];q.push(cabGable(pf,zc-D,ZF,R));
+ for(let i=1;i<9;i++){const x=-W+i*2*W/9,t=Math.abs(x),yt=t<W*.62?Y+H+1.42-t/(W*.62)*.47:Y+H+.95-(t-W*.62)/(W*.38)*.95;q.push(pt(box(.028,yt-Y-.1,.03),R2,[x,(Y+yt)/2,ZF+.005]))}
+ for(const s of[-1,1])for(let i=1;i<8;i++)q.push(pt(box(.03,H-.05,.028),R2,[s*W,Y+H/2,zc-D+i*2*D/8]));
+ /* 꺾인 지붕: 비탈 넷 + 골 */
+ const TL=[0x59616e,0x4e5663,0x646d7b],zr0=zc-D-.24,zr1=ZF+.34,L=zr1-zr0,zm=(zr0+zr1)/2;
+ for(const s of[-1,1])for(const [a,b] of[[[W+.2,Y+H-.24],[W*.62+.05,Y+H+1.0]],[[W*.62+.09,Y+H+.96],[-.02,Y+H+1.5]]]){const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),an=Math.atan2(dy,-dx);
+  const g=mg([pt(box(len,.09,L),TL[1]),...Array.from({length:9},(_,i)=>pt(box(len,.05,.07),TL[i%2?0:2],[0,.06,-L/2+.12+i*(L-.24)/8]))]);g.rotateZ(-an);g.translate((a[0]+b[0])/2,(a[1]+b[1])/2,zm);if(s<0){g.rotateY(Math.PI);g.translate(0,0,2*zm)}q.push(g)}
+ q.push(pt(lkRb(.26,.12,L+.04,.04,.03),TL[2],[0,Y+H+1.54,zm]));
+ for(const s of[-1,1])q.push(lkBeam([s*(W+.2),Y+H-.22,zr1],[s*(W*.62+.06),Y+H+1.0,zr1],.14,.1,WH),lkBeam([s*(W*.62+.06),Y+H+1.0,zr1],[0,Y+H+1.47,zr1],.14,.1,WH),pt(lkRb(.15,H+.1,.15,.03,.02),WH,[s*W,Y+H/2,ZF]));
+ /* 큰 문: 흰 틀 + X */
+ q.push(pt(lkRb(1.62,1.6,.08,.03,.02),WH,[0,Y+.8,ZF+.02]));for(const s of[-1,1]){const x=s*.37;q.push(pt(lkRb(.66,1.42,.06,.02,.015),R2,[x,Y+.75,ZF+.06]));for(const y of[.08,.75,1.42])q.push(pt(box(.68,.085,.05),WH,[x,Y+y,ZF+.095]));for(const e of[-.32,.32])q.push(pt(box(.08,1.42,.05),WH,[x+e,Y+.75,ZF+.095]));
+  q.push(lkBeam([x-.28,Y+.12,ZF+.1],[x+.28,Y+.71,ZF+.1],.07,.03,WH),lkBeam([x+.28,Y+.12,ZF+.1],[x-.28,Y+.71,ZF+.1],.07,.03,WH),pt(lkRb(.05,.2,.05,.01,.01),0xe2b04a,[s*.08,Y+.85,ZF+.13]))}
+ q.push(pt(lkRb(1.5,.1,.5,.03,.02),CABC.stone2,[0,.05,ZF+.34]));
+ /* 다락 창(건초) + 도르래 보 */
+ q.push(pt(lkRb(.86,.74,.07,.03,.02),WH,[0,Y+H+.5,ZF+.02]),pt(lkRb(.68,.56,.05,.02,.01),0x5a3322,[0,Y+H+.5,ZF+.05]));cabHay(q,0,Y+H+.23,ZF+.02,0,.8);q.push(pt(lkRb(.14,.14,.85,.02,.015),CABC.wood2,[0,Y+H+1.2,ZF+.3]),pt(cyl(.012,.012,.5,4),0xd9c79a,[0,Y+H+.92,ZF+.62]));
+ cabLamp(q,gl,0,Y+H+.02,ZF+.24);for(const s of[-1,1]){const a=[],b=[];cabWin(a,b,0,Y+1.0,0,.5,.5,{});for(const g of a){g.rotateY(s*Math.PI/2);g.translate(s*(W+.02),0,zc);q.push(g)}for(const g of b){g.rotateY(s*Math.PI/2);g.translate(s*(W+.02),0,zc);gl.push(g)}}
+ for(const g of q){g.translate(X,0,0);p.push(g)}for(const g of gl)g.translate(X,0,0);
+ /* 저장탑 */
+ {const x=1.62,z=-.95,r=.56;p.push(pt(cyl(r+.08,r+.12,.24,16),CABC.stone,[x,.1,z]),pt(cyl(r,r,3.0,18),0xd8dde2,[x,1.6,z]));for(let i=0;i<8;i++)p.push(pt(new THREE.TorusGeometry(r+.005,.022,5,18),0xaab2ba,[x,.4+i*.37,z],[Math.PI/2,0,0]));p.push(pt(new THREE.SphereGeometry(r+.05,16,8,0,6.3,0,Math.PI/2),0xc4473a,[x,3.1,z],0,[1,.85,1]),pt(cyl(.1,.12,.14,8),WH,[x,3.62,z]));
+  for(const s of[-.09,.09])p.push(pt(box(.03,2.9,.03),0x7a828c,[x+s,1.6,z+r+.05]));for(let i=0;i<10;i++)p.push(pt(box(.2,.025,.03),0x7a828c,[x,.35+i*.29,z+r+.05]))}
+ cabHay(p,1.72,0,.55,.35);cabHay(p,1.62,0,1.12,-.15);cabHay(p,1.66,.42,.84,.1,.9);
+ /* 손수레 대신 우유통 둘 */
+ for(const[x,z]of[[-2.1,1.55],[-2.12,1.16]])p.push(pt(cyl(.13,.15,.36,12),0xc3cad1,[x,.18,z]),pt(cyl(.08,.12,.1,12),0xaab2ba,[x,.41,z]),pt(cyl(.1,.1,.05,12),0xdfe4e8,[x,.48,z]));
+ cabDone('pfarm',p,gl)}
+
+/* 전투 기지: 콘크리트 벙커 + 국방색 철판 + 모래주머니 옥상 + 안테나 */
+function cabFort(){const p=[],gl=[],W=1.82,D=1.6,Y=.16,H=2.15,zc=-.16,ZF=zc+D,C=0x9aa08f,C2=0x868c7c,OL=0x5f6e4a,OL2=0x4d5a3c,DK=0x363b40,YL=0xf0b73a,SB=[0xcdb486,0xbfa474,0xd8c295];
+ const slope=(w0,d0,w1,d1,h,c,y)=>{const g=new THREE.CylinderGeometry(Math.SQRT1_2*2,Math.SQRT1_2*2,h,4,1);g.rotateY(Math.PI/4);const a=g.attributes.position;for(let i=0;i<a.count;i++){const t=a.getY(i)>0;a.setX(i,Math.sign(a.getX(i))*(Math.abs(a.getX(i))>.01?(t?w1:w0):0));a.setZ(i,Math.sign(a.getZ(i))*(Math.abs(a.getZ(i))>.01?(t?d1:d0):0))}g.computeVertexNormals();return pt(g,c,[0,y+h/2,zc])};
+ p.push(slope(W+.36,D+.3,W+.06,D+.06,.62,C2,-.12),slope(W+.02,D+.02,W-.08,D-.08,H,C,Y+.1));
+ for(const y of[.95,1.6])p.push(pt(box(2*W-.02,.03,2*D-.02),C2,[0,Y+y,zc]));
+ const yR=Y+H+.1;p.push(pt(lkRb(2*W+.16,.2,2*D+.16,.05,.04),OL,[0,yR+.06,zc]),pt(box(2*W-.3,.04,2*D-.3),0x7b8171,[0,yR+.17,zc]));
+ for(let i=0;i<10;i++)for(const z of[ZF+.085,zc-D-.085])p.push(pt(new THREE.SphereGeometry(.032,6,4),OL2,[-W+.18+i*(2*W-.36)/9,yR+.06,z]));
+ /* 옥상 모래주머니: 앞·양옆 두 단 */
+ const bag=(x,y,z,r,k)=>p.push(pt(new THREE.SphereGeometry(.2,8,6),SB[k%3],[x,y,z],[0,r,0],[1.22,.55,.72]));let n=0;
+ for(let j=0;j<2;j++){for(let i=0;i<8-j;i++)bag(-W+.26+(i+j*.5)*(2*W-.52)/7,yR+.27+j*.19,ZF-.14,(hash(i,j,3)-.5)*.2,n++);for(const s of[-1,1])for(let i=0;i<6-j;i++)bag(s*(W-.16),yR+.27+j*.19,ZF-.5-(i+j*.5)*.46,Math.PI/2+(hash(i,j,4)-.5)*.2,n++)}
+ /* 철문 + 위험 줄무늬 */
+ p.push(pt(lkRb(1.34,1.86,.18,.04,.03),OL2,[0,Y+.9,ZF+.02]),pt(lkRb(1.06,1.66,.1,.03,.02),DK,[0,Y+.83,ZF+.1]),pt(lkRb(.94,1.54,.06,.03,.02),OL,[0,Y+.8,ZF+.15]));
+ for(const y of[.32,.82,1.32])p.push(pt(box(.86,.07,.04),OL2,[0,Y+y,ZF+.19]));p.push(pt(new THREE.TorusGeometry(.12,.028,6,14),YL,[.22,Y+.98,ZF+.24]),pt(lkRb(.34,.1,.04,.02,.01),DK,[0,Y+1.42,ZF+.2]));gl.push(pt(box(.26,.04,.02),0xffb84a,[0,Y+1.42,ZF+.225]));
+ for(let i=0;i<9;i++)p.push(pt(box(.15,.13,.03),i%2?0x2b2f33:YL,[-.6+i*.15,Y+1.93,ZF+.1],[0,0,0]));
+ p.push(pt(lkRb(1.5,.12,.6,.03,.02),C2,[0,.05,ZF+.42]));
+ /* 총안: 불빛 새는 가로 틈 */
+ for(const s of[-1,1]){p.push(pt(lkRb(.78,.36,.16,.04,.03),OL2,[s*1.24,Y+1.42,ZF+.0]),pt(box(.62,.17,.03),DK,[s*1.24,Y+1.42,ZF+.075]));gl.push(pt(box(.58,.1,.02),0xffb84a,[s*1.24,Y+1.42,ZF+.095]));cabLamp(p,gl,s*.85,Y+1.98,ZF+.3);
+  p.push(pt(lkRb(.16,.34,.66,.03,.02),OL2,[s*(W-.02),Y+1.42,zc]));gl.push(pt(box(.02,.1,.48),0xffb84a,[s*(W+.075),Y+1.42,zc]));
+  /* 앞 모래주머니 무더기 */
+  for(let j=0;j<3;j++)for(let i=0;i<3-(j>1);i++)bag(s*(1.02+i*.4+(j%2)*.18),.12+j*.19,ZF+.5,(hash(i,j,6)-.5)*.3,n++)}
+ /* 옥상: 환기통 · 안테나 · 경광등 */
+ p.push(pt(cyl(.2,.22,.36,12),0x8b9297,[-.95,yR+.36,zc-.6]),pt(cone(.3,.2,12),DK,[-.95,yR+.66,zc-.6]),pt(lkRb(.6,.34,.5,.04,.03),OL2,[.75,yR+.34,zc-.75]),pt(cyl(.03,.045,1.9,6),DK,[1.0,yR+1.3,zc-.85]));
+ for(const [y,w] of[[1.5,.5],[1.8,.36],[2.08,.22]])p.push(pt(box(w,.03,.03),DK,[1.0,yR+y,zc-.85]));p.push(pt(new THREE.SphereGeometry(.075,8,6),0xe0402f,[1.0,yR+2.28,zc-.85]));
+ {const g=new THREE.SphereGeometry(.3,12,5,0,6.3,0,1.1);g.rotateX(1.1);p.push(pt(g,0xdfe3e0,[.55,yR+.72,zc-.62]),pt(cyl(.02,.02,.3,5),DK,[.55,yR+.7,zc-.5],[1.1,0,0]))}
+ cabDone('pfort',p,gl)}
+
 /* 항구 가게: 같은 지붕·창을 쓰는 짙은 파란 집 + 빨간 자판기 + 태양광판 */
 function cabShop(){const p=[],gl=[],W=2.0,D=1.5,Y=.24,H=2.25,C=0x4a72c0,C2=0x3a5da6,zc=-.5,ZF=zc+D,X=-.7,q=[],ql=[];
  q.push(pt(lkRb(2*W+.5,Y+.4,2*D+.5,.1,.05),CABC.stone,[0,Y/2-.2,zc]),...cabWall(W,H,D,C,C2,0,Y,zc));for(const sx of[-1,1]){const g=cabTri(D+.02,1.22,.1,C);g.rotateY(Math.PI/2);g.translate(sx*(W-.04),Y+H,zc);q.push(g,pt(cyl(.2,.2,.06,16),CABC.white,[sx*(W+.03),Y+H+.45,zc],[0,0,Math.PI/2]))}
@@ -68,4 +109,4 @@ function cabShop(){const p=[],gl=[],W=2.0,D=1.5,Y=.24,H=2.25,C=0x4a72c0,C2=0x3a5
  const vx=2.35,vz=.7;p.push(pt(lkRb(1.05,1.95,.8,.1,.05),0xd9483e,[vx,1.0,vz]),pt(lkRb(.5,.2,.04,.04,.015),0x2c3038,[vx,.34,vz+.41]),...lkDrum(0xe9c046,[-2.75,0,1.35],.9),...lkDrum(0x4a8fd6,[-2.05,0,1.6],.9),...lkPallet([2.5,0,-.9],.4,2));
  gl.push(pt(lkRb(.84,1.12,.04,.06,.015),0xbff3ff,[vx,1.3,vz+.41]));[[0xff8a5c,0xffd35c,0x7fe08a],[0x7cc7ff,0xff8a5c,0xffd35c],[0x7fe08a,0x7cc7ff,0xff9ac2]].forEach((r,j)=>r.forEach((c,i)=>gl.push(pt(lkRb(.18,.22,.03,.04,.01),c,[vx-.26+i*.26,1.62-j*.32,vz+.44]))));
  lkModel('lk_shop',p,{glow:{g:gl,pv:[0,0,0],glow:true}});Object.assign(DECO.market,{g:'lk_shop',s:1})}
-{const _bp=buildProc;buildProc=function(){const r=_bp.apply(this,arguments);try{cabHouse();cabHouse2();cabShop()}catch(e){console.error('집 모양',e)}return r}}
+{const _bp=buildProc;buildProc=function(){const r=_bp.apply(this,arguments);try{cabHouse();cabBarn();cabFort();cabShop()}catch(e){console.error('집 모양',e)}return r}}

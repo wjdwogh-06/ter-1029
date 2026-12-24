@@ -144,7 +144,6 @@ $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  else if(a==='mgo'){const m=DEV.marks[+b.dataset.i];devTp(m.x,m.z);return}else if(a==='mdel'){DEV.marks.splice(+b.dataset.i,1);devSave();syncMarks()}else if(a==='mcopy'){const t=$('devOut');t.focus();t.select();try{navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy'))}catch(_){try{document.execCommand('copy')}catch(__){}}toast('복사했어요. 채팅에 붙여넣어 주세요');return}
  else if(a==='mclear'){if(!devArm){devArm=true}else{devArm=false;DEV.marks=[];devSave();syncMarks()}}
  
- else if(a==='upgo'){upGo();return}
  else if(a==='save'){save();toast('저장했어요')}else if(a==='snd'){opt.snd=!opt.snd;syncVolume();storePreferences();sfx(600)}else if(a==='gfx'){opt.gfx=[2,0,1][opt.gfx];storePreferences();resize()}
  else if(a==='stuck'){closePanel();if(walk(P.x,P.z,.42,P)===null){toast('끼어 있지 않아요');return}unstuck();toast('빈자리로 꺼냈어요');return}else if(a==='help')panel='help';else if(a==='title'){save();closePanel();toTitle();return}
  renderPanel();hudDirty=true});
@@ -212,7 +211,7 @@ function drawFx(dt){const c=fctx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0
  c.font=`900 ${15*k}px ${UIF}`;c.lineWidth=3.5;for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;if(f.t>1.1){floats.splice(i,1);continue}const s=scr(f.x,f.y+f.t*1.2,f.z);c.globalAlpha=1-f.t/1.1;c.strokeStyle=UIC.ink;c.strokeText(f.s,s[0],s[1]);c.fillStyle=f.col;c.fillText(f.s,s[0],s[1])}c.globalAlpha=1;
 }
 /* ---- save / flow ---- */
-function save(){if(mode!=='play'||!S)return;try{S.built=structs.filter(s=>s.own).map(s=>({t:s.t,x:s.x,z:s.z,r:s.r,in:s.in||undefined,hk:s.in?s.hk:undefined,yo:s.yo||undefined,kit:s.kit||undefined,upc:s.upc||undefined,upTo:s.upTo||undefined,at:s.at||undefined,hp:Math.round(s.hp),ammo:s.ammo||0,fuel:Math.round(s.fuel||0),fe:s.fe||undefined,el:s.el||undefined,oil:s.oil||undefined}));S.dep={};depSet.forEach(k=>{const o=objs.get(k);if(o.re>0)S.dep[k]=Math.round(o.re)});localStorage.setItem(SAVE,JSON.stringify({S,opt}))}catch(e){}}
+function save(){if(mode!=='play'||!S)return;try{S.built=structs.filter(s=>s.own).map(s=>({t:s.t,x:s.x,z:s.z,r:s.r,in:s.in||undefined,hk:s.in?s.hk:undefined,yo:s.yo||undefined,kit:s.kit||undefined,at:s.at||undefined,hp:Math.round(s.hp),ammo:s.ammo||0,fuel:Math.round(s.fuel||0),fe:s.fe||undefined,cr:s.cr&&Object.keys(s.cr).length?s.cr:undefined}));S.dep={};depSet.forEach(k=>{const o=objs.get(k);if(o.re>0)S.dep[k]=Math.round(o.re)});localStorage.setItem(SAVE,JSON.stringify({S,opt}))}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVE));if(d&&d.S&&d.S.seed){S=d.S;if(!S.cx){S.coins=Math.round((S.coins||0)*10);S.cx=1}   /* 동전 10배 단위(6차) */if(d.opt)opt=d.opt;return true}}catch(e){}return false}
 function startPlay(){windInit();mode='play';if(titleT!==null){S.time=titleT;titleT=null}$('title').classList.add('hide');$('ui').classList.remove('hide');updCamera(0,P.x,groundY(P.x,P.z),P.z,true);hudDirty=true;hud();buildUI();sfx(600,.1);if(innerHeight>innerWidth)toast('폰을 가로로 돌리면 훨씬 편해요')}
 let titleT=null;function toTitle(){mode='title';fctx.setTransform(1,0,0,1,0,0);fctx.clearRect(0,0,fx.width,fx.height);   /* no stale world labels behind the title */
@@ -250,7 +249,7 @@ async function boot(){const L=t=>$('loadTx').textContent=t;try{initRenderer();in
  buildHeights(S.seed);if(S.px==null){S.px=VIL.x;S.pz=VIL.z}if(!S.home)S.home={x:VIL.x,z:VIL.z};L('땅을 다듬는 중…');await new Promise(r=>setTimeout(r,30));buildTerrain();genObjects(S.seed);villageAndPOI();buildPorts();buildBridges();pruneObjects();fishSpotsInit();buildNoBuild();buildRegions();
 
  for(const o of[S.inv,S.stash,S.bag&&S.bag.inv])if(o)for(const k in o)if(!ITEMS[k])delete o[k];S.quick=S.quick.map(k=>k&&ITEMS[k]?k:null);   /* 목록(catalog.js)에 없는 옛 아이템은 치워요 */
- if(!window.MP)S.built.filter(b=>BUILDS[b.t]).forEach(b=>{const s=addStruct(Object.assign({},b,{own:1}));if(s.in&&s.m)s.m.visible=false});
+ landMigrate();if(!window.MP)S.built.filter(b=>BUILDS[b.t]).forEach(b=>{const s=addStruct(Object.assign({},b,{own:1}));if(s.in&&s.m)s.m.visible=false});
  initFx();initWater();S.caught=S.caught||{};S.best=S.best||{};S.stash=S.stash||{};S.st.fish=S.st.fish||0;
  P.a=new Actor('hero');P.a.helmet();P.a.xray();P.x=S.px;P.z=S.pz;unstuck();P.a.play('Idle',{force:1});P.a.set(P.x,P.z,0);
  ring=new THREE.Mesh(new THREE.RingGeometry(.86,1,28),new THREE.MeshBasicMaterial({color:0x7BD88F,transparent:true,opacity:.9,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
@@ -287,7 +286,7 @@ function nrgInit(){if(NRGUI.c)return;const st=$('st');if(!st)return;for(const id
  st.classList.add('nrg1');if(box.firstElementChild&&box.firstElementChild!==w)box.firstElementChild.style.display='none';
  document.head.appendChild(css);NRGUI.c=[...w.querySelectorAll('.nc b')];NRGUI.w=w}
 {const _h=hud;hud=function(){_h();nrgInit();if(!NRGUI.c)return;const v=P.dead?0:clamp(S.hp,0,100)/10;NRGUI.c.forEach((b,i)=>{const f=Math.round(clamp(v-i,0,1)*100)+'%';if(b.style.width!==f)b.style.width=f});NRGUI.w.classList.toggle('low',v<=2.001&&v>0)}}
-{const _rp=renderPanel;renderPanel=function(){_rp();if(panel==='bench')$('pbody').innerHTML=upCard()}}   /* 집 관리 창 */
+{const _rp=renderPanel;renderPanel=function(){_rp();if(panel==='bench')$('pbody').innerHTML=upCard()+landDemoHtml()}}   /* 집 관리 창 */
 /* ===== 30차(기획자, 11-19) =====
    ① 재화(동전)는 가방을 열었을 때만(가방 창 위 #pcoin). 오른쪽 위 동전 알약은 없앴어요.
    ② 탄알 수: 평소에는 없고, 탄을 쓰는 무기(총·석궁)를 들면 지도 아래에 숫자만(그림 없이).
@@ -311,19 +310,6 @@ $('bZoom').style.display='none';
  const up=e=>{delete ZOOM.pts[e.pointerId];if(!two().length)ZOOM.on=0;else if(ZOOM.on)stopOthers()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  cv.addEventListener('wheel',e=>{if(mode!=='play')return;e.preventDefault();const z=ZOOM.t==null?zoomK:ZOOM.t;ZOOM.t=clamp(z*(1+Math.sign(e.deltaY)*Math.min(.25,Math.abs(e.deltaY)*.0015)),ZOOM.min,ZOOM.max)},{passive:false});
  const _uc=updCamera;updCamera=function(dt,px,py,pz,snap){if(ZOOM.t!=null&&(!INT.on||INT.kind==='cave')){const d=ZOOM.t-zoomK;zoomK=Math.abs(d)<.002?ZOOM.t:zoomK+d*Math.min(1,dt*12)}return _uc(dt,px,py,pz,snap)}}
-/* ④ 텐트 12시간 */
-const TENT_LIFE=12*3600e3;
-{const _as=addStruct;addStruct=function(s){const r=_as(s);if(r&&r.t==='ptent'&&r.own&&!r.at)r.at=Date.now();
-  if(r&&r.t==='phouse'&&r.m&&typeof PLAMPS!=='undefined'){const k=sdef(r).s;for(const ch of r.m.children)if(PLAMPS.includes(ch))ch.position.multiplyScalar(k)}return r}}   /* 집 문 옆 등불 자리도 집 크기(s)에 맞춰요 */   /* 예전 저장의 텐트는 불러온 때부터 12시간 */
-const tentLeft=s=>s.at+TENT_LIFE-Date.now();
-function tentLeftTx(ms){const m=Math.max(0,Math.ceil(ms/60e3)),h=(m/60)|0;return ms<60e3?Math.max(0,Math.ceil(ms/1e3))+'초':h?`${h}시간 ${m%60}분`:`${m}분`}
-function tentGone(s){if(INT.on&&INT.s===s)intOut();const hx=s.x,hz=s.z+sdef(s).bz+1.1;removeStruct(s);
- if(S.home&&dist(S.home.x,S.home.z,hx,hz)<1.5){const o=structs.find(q=>q.own&&sdef(q).home);S.home=o?{x:o.x,z:o.z+sdef(o).bz+1.1}:{x:VIL.x,z:VIL.z}}
- if(typeof puff==='function')puff(s.x,groundY(s.x,s.z)+.6,s.z,0xffffff,10);sfx(260,.12,'sine',.04);toast('⛺ 텐트가 12시간이 지나 사라졌어요');hudDirty=true;save()}
-{const _h=hud;let t=0;hud=function(){_h();if(mode!=='play'||!S||busy||P.dead)return;const now=performance.now();if(now-t<1000)return;t=now;for(const s of structs.slice())if(s.t==='ptent'&&s.own&&s.at&&tentLeft(s)<=0)tentGone(s)}}
-{const _d=drawFx;drawFx=function(dt){_d(dt);if(mode!=='play'||INT.on||!S)return;const c=fctx,k=Math.max(.8,UIS*1.25);
- for(const s of structs){if(s.t!=='ptent'||!s.own||!s.at||dist(P.x,P.z,s.x,s.z)>40)continue;const q=scr(s.x,groundY(s.x,s.z)+3.25,s.z);if(!q[2])continue;const ms=tentLeft(s);
-  uiPill(c,'⏳ '+tentLeftTx(ms),q[0],q[1],10.5*k,ms<3600e3?'rgba(229,83,75,.92)':'rgba(91,61,43,.86)','#fff','rgba(255,255,255,.35)')}}}
 /* ⑤ 가방: 누르면 바로, 끌어서 밖에 놓으면 버리기 */
 const BAGD={k:null,x:0,y:0,id:null,on:0,el:null,end:0};
 function bagTap(k){const it=ITEMS[k];if(!it||!invN(k))return;selItem=k;const ty=it.ty;
@@ -584,8 +570,6 @@ function zoneEdgesUpd(){const on=!!bmode&&bmode!=='demo'&&!INT.on&&mode==='play'
   zoneCorners(q).forEach(([x,z],i)=>{const m=ZMK.pre.userData.pegs[i];m.material=mat;m.position.set(x,zcY(x,z,q.r,i),z);m.rotation.y=q.r+ZC_ROT[i]})}
  else if(ZMK.pre)ZMK.pre.visible=false}
 {const _u=updNoBuild;updNoBuild=function(){_u();zoneEdgesUpd()}}
-/* 텐트를 치면 구역 안내 */
-{const _p=placeBuild;placeBuild=function(){const t=bmode,n=structs.length;_p();if(isZoneT(t)&&structs.length>n){const s=structs[structs.length-1];if(s&&s.t===t&&s.own)toast(`🏕 텐트를 쳤어요! 둘레 ${+(ZONE.hw*2).toFixed(1)}×${+(ZONE.back+ZONE.front).toFixed(1)}m가 내 구역이에요 (네 모서리 표시)`)}}}
 /* ===== 41차(기획자 11-20 20:10: '브롤스타즈처럼 조이스틱 두 개, 오른쪽은 에임 조절한 상태에서 쏠 수 있게. 도끼·전기톱 같은 근접 무기는 조이스틱을 끝까지 땡기면 계속 작동,
    원거리 무기는 전부 조준한 상태에서 떼야 나가게, 낚싯대는 그냥 클릭, 다른 데를 아무리 눌러도 상호작용이 되면 안 돼, 평소에는 조준 못 하게, 상호작용은 오른쪽 조이스틱 가운데 클릭 한 번') =====
    ① 왼쪽 조이스틱 = 걷기(그대로). 오른쪽 아래 = 쓰기 조이스틱(#rjoy, 고정). 그 둘 말고 화면을 눌러도 아무 일도 없어요(설치 모드의 누른 곳 설치·크리에이티브·두 손가락 확대만 그대로).
@@ -689,8 +673,8 @@ const HKM={s:null};
 {const _l=sLabel;sLabel=function(s){if(s.in&&s.hk!==curHK())return null;return _l(s)}}
 intShow=function(on){const k=curHK();for(const s of structs)if(s.in&&s.m)s.m.visible=on&&s.hk===k};
 function inRefund(q){const d=BUILDS[q.t];if(!d)return;if(d.kit&&ITEMS[d.kit])give(d.kit,1);else for(const k in d.c||{})give(k,d.c[k])}
-{const _r=removeStruct;removeStruct=function(s){_r(s);if(!s||!isZoneT(s.t)||!s.own||(typeof HUP!=='undefined'&&HUP.on)||(typeof NET!=='undefined'&&NET.applying))return;const k=homeKey(s),its=structs.filter(q=>q.in&&q.own&&q.hk===k);if(!its.length)return;
-  for(const q of its){inRefund(q);_r(q)}const nm=[...new Set(its.map(q=>BUILDS[q.t]?BUILDS[q.t].n:q.t))].join('·');setTimeout(()=>toast(`🎒 ${BUILDS[s.t]&&BUILDS[s.t].hide?BUILDS[s.t].n:'텐트'} 안에 있던 ${jo(nm,'을','를')} 가방에 넣었어요`),900);hudDirty=true}}
+{const _r=removeStruct;removeStruct=function(s){_r(s);if(!s||!isZoneT(s.t)||!s.own||(typeof NET!=='undefined'&&NET.applying))return;const k=homeKey(s),its=structs.filter(q=>q.in&&q.own&&q.hk===k);if(!its.length)return;
+  for(const q of its){inRefund(q);_r(q)}const nm=[...new Set(its.map(q=>BUILDS[q.t]?BUILDS[q.t].n:q.t))].join('·');setTimeout(()=>toast(`🎒 ${BUILDS[s.t].n} 안에 있던 ${jo(nm,'을','를')} 가방에 넣었어요`),900);hudDirty=true}}
 function hkMigrate(){const homes=new Set(structs.filter(s=>isZoneT(s.t)&&s.own&&!s.in).map(homeKey)),its=structs.filter(q=>q.in&&q.own&&(!q.hk||!homes.has(q.hk)));if(!its.length)return;
  for(const q of its){inRefund(q);removeStruct(q)}const nm=[...new Set(its.map(q=>BUILDS[q.t]?BUILDS[q.t].n:q.t))].join('·');setTimeout(()=>toast(`🎒 텐트 안에 남아 있던 ${jo(nm,'을','를')} 가방에 넣었어요 — 이제 텐트마다 안이 따로예요`),1600);hudDirty=true;save()}
 /* ===== 44차 ② 항구 안전 구역 표시(규칙은 core.js PORT_SAFE·server.js) — 안에 있으면 에너지 칸 아래에 '🛡 안전 구역' ===== */
@@ -703,16 +687,16 @@ function hkMigrate(){const homes=new Set(structs.filter(s=>isZoneT(s.t)&&s.own&&
      영웅·전설 물고기는 안 사요. 낚싯대를 들고 있어도 말을 걸 수 있어요(배 타기처럼).
    - 가운데 항구(초승달 항구마을)의 보급상(사람·[거래])은 없앴어요. 가게 건물은 그대로 서 있어요. */
 const FBUY={L:[],far:72};
-const fbFish=k=>{const f=FISH.find(q=>q.id===k);return f&&!f.old&&f.g<=1?f:null};
+const fbFish=k=>{if(isCrop(k))return{g:0,crop:1};const f=FISH.find(q=>q.id===k);return f&&!f.old&&f.g<=1?f:null};
 {const _sl=sLabel;sLabel=function(s){if(s.t==='fbuy')return'생선 팔기';if(s.t==='fbuy_npc'||s.t==='market')return null;return _sl(s)}}
 {const _it=interact;interact=function(){const t=target;if(t&&t.k==='s'&&t.s.t==='fbuy'){if(inp.actEdge){FBUY.pi=t.s.pi;openPanel('fishbuy')}return}_it()}}
 {const _ft=findTarget;findTarget=function(){if(isRod(curId())&&!INT.on&&!bmode&&!P.dead&&!fishing&&WTR.st!=='swim'){let b=null,bd=TREACH;for(const s of structs){if(s.t!=='fbuy'||dist(P.x,P.z,s.x,s.z)>6)continue;const g=sGap(P.x,P.z,s);if(g<=bd){bd=g;b={k:'s',s,x:s.x,z:s.z,lab:'생선 팔기',rr:1.7}}}if(b)return b}return _ft()}}
 function fbuyHtml(){const ks=bagList().filter(k=>fbFish(k)),all=ks.reduce((a,k)=>a+ITEMS[k].p*invN(k),0);
- return`<div class="sec" style="margin-top:0">일반·희귀 물고기를 원래 가격 그대로 사요${ks.length?` · <button class="btn" data-a="fsell" data-k="*" style="padding:4px 10px;font-size:12.5px">모두 팔기 +${all}</button>`:''}</div>`+(ks.map(k=>{const it=ITEMS[k],n=invN(k),f=fbFish(k),G=FGRADE[f.g];
-  return`<div class="row">${invIcon(k)}<div class="tx">${it.n} ×${n} <span style="display:inline-block;background:${G[1]};color:#fff;border-radius:9px;padding:0 6px;font-size:10px;font-weight:800">${G[0]}</span><small>개당 ${it.p} 동전</small></div><button class="btn g" data-a="fsell" data-k="${k}" data-n="1">${n===1?'팔기 +'+it.p:'1개'}</button>${n>1?`<button class="btn g" data-a="fsell" data-k="${k}" data-n="${n}">전부 +${it.p*n}</button>`:''}</div>`}).join('')||'<div class="row"><div class="tx">팔 물고기가 없어요<small>영웅·전설 물고기와 구운 생선은 사지 않아요</small></div></div>')}
-{const _rp=renderPanel;renderPanel=function(){_rp();if(panel!=='fishbuy')return;$('ptabs').innerHTML='<div class="tab on">🐟 생선 자판기</div>';$('pbody').innerHTML=fbuyHtml()}}
+ return`<div class="sec" style="margin-top:0">농작물과 일반·희귀 물고기를 제값에 사요${ks.length?` · <button class="btn" data-a="fsell" data-k="*" style="padding:4px 10px;font-size:12.5px">모두 팔기 +${all}</button>`:''}</div>`+(ks.map(k=>{const it=ITEMS[k],n=invN(k),f=fbFish(k),G=FGRADE[f.g];
+  return`<div class="row">${invIcon(k)}<div class="tx">${it.n} ×${n} ${f.crop?'':`<span style="display:inline-block;background:${G[1]};color:#fff;border-radius:9px;padding:0 6px;font-size:10px;font-weight:800">${G[0]}</span>`}<small>개당 ${it.p} 동전</small></div><button class="btn g" data-a="fsell" data-k="${k}" data-n="1">${n===1?'팔기 +'+it.p:'1개'}</button>${n>1?`<button class="btn g" data-a="fsell" data-k="${k}" data-n="${n}">전부 +${it.p*n}</button>`:''}</div>`}).join('')||'<div class="row"><div class="tx">팔 것이 없어요<small>영웅·전설 물고기는 재활용 통에 팔아요</small></div></div>')}
+{const _rp=renderPanel;renderPanel=function(){_rp();if(panel!=='fishbuy')return;$('ptabs').innerHTML='<div class="tab on">🐟 생선·농작물 자판기</div>';$('pbody').innerHTML=fbuyHtml()}}
 $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a="fsell"]');if(!b||panel!=='fishbuy')return;const ks=b.dataset.k==='*'?bagList().filter(k=>fbFish(k)):[b.dataset.k];let g=0,c=0;
  for(const k of ks){if(!fbFish(k))continue;const n=b.dataset.k==='*'?invN(k):Math.min(+b.dataset.n,invN(k));if(n>0&&take(k,n)){g+=ITEMS[k].p*n;c+=n}}
- if(c){S.coins+=g;sfx(700,.07);sfx(980,.05,'sine',.03);toast(`🐟 물고기 ${c}마리를 팔았어요 · +${g} 동전`);hudDirty=true}renderPanel()});
+ if(c){S.coins+=g;sfx(700,.07);sfx(980,.05,'sine',.03);toast(`🪙 ${c}개를 팔았어요 · +${g} 동전`);hudDirty=true}renderPanel()});
 boot();
 window.__g={PORTS,DEV,ISL,VIL,hAt,devTp,addMark,get S(){return S},P,inp,get structs(){return structs},get target(){return target},walk,give,get mode(){return mode},objs};

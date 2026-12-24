@@ -10,7 +10,7 @@ const HBC={rk:0xb9b3a8,rk2:0xa39d92,rk3:0xcfc9bd,rk4:0x958f85,gr:0x7cbf5a,gr2:0x
 const hbH=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)};
 
 /* ---------------- ① 생선 자판기 ---------------- */
-Object.assign(DECO.fbuy,{g:'hb_fvend',bx:.66,bz:.5,n:'생선 자판기'});
+Object.assign(DECO.fbuy,{g:'hb_fvend',bx:.66,bz:.5,n:'생선·농작물 자판기'});
 function hbFvendGeo(){const C=HBC,R=(w,h,d,c=.05,b=.025)=>lkRb(w,h,d,c,b),S=(r,a=10,b=7)=>new THREE.SphereGeometry(r,a,b),p=[];
  p.push(pt(R(1.32,.12,1.0,.04,.02),C.cn,[0,.06,0]));                                   // 받침
  p.push(pt(R(1.16,1.78,.8,.1,.045),C.bl,[0,1.01,-.02]));                               // 몸통
@@ -55,9 +55,9 @@ placeFishBuyer=function(p){const v=structs.find(q=>q.t==='vend'&&q.pi===p.i),rc=
  for(const [x,z] of C)if(hbFvFits(x,z,p)){addStruct({t:'fbuy',x,z,r:0,pi:p.i,hp:1e9});return true}
  console.warn('생선 자판기 자리를 못 찾음',p.n);return false};
 /* 이름표·창 제목: '생선 자판기'(사람은 없어서 ui.js 48차의 상인 만들기·'생선 상인' 알약은 저절로 안 생겨요) */
-{const _sl=sLabel;sLabel=function(s){if(s.t==='fbuy')return'생선 자판기';return _sl(s)}}
-{const _ft=findTarget;findTarget=function(){const t=_ft();if(t&&t.k==='s'&&t.s&&t.s.t==='fbuy')t.lab='생선 자판기';return t}}
-{const _rp=renderPanel;renderPanel=function(){_rp();if(panel==='fishbuy'){const t=$('ptabs').querySelector('.tab');if(t)t.textContent='🐟 생선 자판기'}}}
+{const _sl=sLabel;sLabel=function(s){if(s.t==='fbuy')return'생선·농작물 자판기';return _sl(s)}}
+{const _ft=findTarget;findTarget=function(){const t=_ft();if(t&&t.k==='s'&&t.s&&t.s.t==='fbuy')t.lab='생선·농작물 자판기';return t}}
+{const _rp=renderPanel;renderPanel=function(){_rp();if(panel==='fishbuy'){const t=$('ptabs').querySelector('.tab');if(t)t.textContent='🐟 생선·농작물 자판기'}}}
 
 function hbModels(){GEO.hb_fvend=hbFvendGeo()}
 {const _bg=lkBuildGeo;lkBuildGeo=function(){_bg();const b0=Object.assign({},GEO);try{hbModels()}catch(e){console.error('harbor 모델',e)}try{lkAOnew(b0)}catch(e){}}}
