@@ -9,7 +9,7 @@
    4. 물가에는 흰 점선 테두리와 반쯤 잠긴 바위.
 
    모두 해시로 정해서 누구 화면에서나 같은 섬이에요. 숫자는 NAT에서 바꿔요. */
-const NAT={cell:19,p:.78,open:.40,mesaCell:47,mesas:[],patches:[],rocks:[],mg:null,gone:[]};
+const NAT={cell:15.5,p:.78,open:.40,mesaCell:47,mesas:[],patches:[],rocks:[],mg:null,gone:[]};
 
 /* ---------- 모양 ---------- */
 /* 처진 가지 층(치마): 끝이 들쭉날쭉, 안쪽은 어둡게 */
@@ -19,7 +19,7 @@ function natTier(r,h,n,sd){const v=[],top=[0,h,0],mid=[],rim=[];
  const f=(a,b,c)=>v.push(...a,...c,...b);
  for(let i=0;i<n;i++){const k=(i+1)%n;f(top,mid[i],mid[k]);f(mid[i],rim[2*i],rim[2*i+1]);f(mid[i],rim[2*i+1],mid[k]);f(mid[k],rim[2*i+1],rim[(2*i+2)%(2*n)]);f([0,h*.2,0],rim[(2*i+2)%(2*n)],rim[2*i+1]);f([0,h*.2,0],rim[2*i+1],rim[2*i])}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));return g}
-const NATC={pine:[0x2a7d56,0x318a5e,0x256f4e],spruce:[0x2f8f58,0x37995f,0x2a8250],shrub:[0x5c9c43,0x6aa94c,0x528f3c],trunk:0x9a5233,soil:0x6d4636,soil2:0x5b392d,rock:[0x8c8a93,0x7f7d87,0x9b98a0],moss:[0x3c9152,0x47a05c,0x348449]};
+const NATC={pine:[0x2a7d56,0x318a5e,0x256f4e],spruce:[0x2f8f58,0x37995f,0x2a8250],shrub:[0x5c9c43,0x6aa94c,0x528f3c],trunk:0x9a5233,soil:0x5d4a40,soil2:0x4b3a33,rock:[0x8c8a93,0x7f7d87,0x9b98a0],moss:[0x3c9152,0x47a05c,0x348449]};
 function natModels(){const fin=(k,p,deg)=>{const g=mg(p);lkSmooth(g,deg||50);g.computeBoundingSphere();GEO[k]=g},sh=lkShade;
  /* 키 큰 소나무: 붉은 줄기가 드러나고 위에 우산 같은 가지 */
  {const p=[sh(pt(cyl(.03,.062,.86,7),NATC.trunk,[.01,.4,0],[0,0,-.035]),.72,1.12)];
@@ -36,10 +36,10 @@ function natModels(){const fin=(k,p,deg)=>{const g=mg(p);lkSmooth(g,deg||50);g.c
  /* 잎나무: 둥근 잎 덩어리 넷. 잎은 회색(인스턴스 색으로 참나무·단풍), 줄기는 그 색으로 미리 나눈 값 */
  const leaf=(tr,cols,band)=>{const p=[sh(pt(cyl(.034,.058,.74,7),tr,[.01,.33,0],[0,0,-.05]),.85,1.05)];
   if(band)for(const y of[.12,.27,.41,.52])p.push(pt(cyl(.05,.053,.02,6),0x3a3a36,[.012,y,0],[0,y*9,0],[1.02,1,.8]));
-  [[0,.9,0,.25],[.2,.74,.06,.2],[-.19,.78,-.07,.19],[.03,.68,.17,.17],[-.03,.7,-.18,.16]].forEach((b,i)=>p.push(sh(pt(new THREE.IcosahedronGeometry(b[3],2),cols[i%cols.length],[b[0],b[1],b[2]],[0,i,0],[1,.82,1]),.7,1.14)));return p};
+  [[0,.9,0,.25],[.2,.74,.06,.2],[-.19,.78,-.07,.19],[.03,.68,.17,.17],[-.03,.7,-.18,.16]].forEach((b,i)=>p.push(sh(pt(new THREE.IcosahedronGeometry(b[3],i?2:3),cols[i%cols.length],[b[0],b[1],b[2]],[0,i,0],[1,.82,1]),.7,1.14)));return p};
  for(const[k,tc]of[['t_leaf',[2.4,.25,.7]],['t_fall',[.25,.2,.9]]]){const g=mg(leaf(0xff00ff,[0xffffff,0xe2e2e2,0xcccccc,0xf0f0f0])),c=g.attributes.color.array;
-  for(let i=0;i<c.length;i+=3)if(c[i+2]>.5&&c[i]>c[i+1]*3){const q=c[i+2];c[i]=tc[0]*q;c[i+1]=tc[1]*q;c[i+2]=tc[2]*q}lkSmooth(g,60);g.computeBoundingSphere();GEO[k]=g}
- fin('t_birch',leaf(0xf2eee2,[0xbdd544,0xaac834,0xcbe052,0xb2cf3a],1),60);
+  for(let i=0;i<c.length;i+=3)if(c[i+2]>.5&&c[i]>c[i+1]*3){const q=c[i+2];c[i]=tc[0]*q;c[i+1]=tc[1]*q;c[i+2]=tc[2]*q}lkSmooth(g,85);g.computeBoundingSphere();GEO[k]=g}
+ fin('t_birch',leaf(0xf2eee2,[0xbdd544,0xaac834,0xcbe052,0xb2cf3a],1),85);
  /* 바위: 큼직한 면이 살아 있는 둥근 돌 */
  const R=(r,c,s,pos,sy)=>{const g=new THREE.DodecahedronGeometry(r,1),P=g.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i)/r,y=P.getY(i)/r,z=P.getZ(i)/r;const f=1+.13*Math.sin(x*2.6+s)+.1*Math.sin(y*3.4+s*2.1)+.1*Math.sin(z*2.9+s*3.3);y=Math.max(y*f*sy,-.32);P.setXYZ(i,x*f*r,(y+.3)*r,z*f*r)}return sh(pt(g,c,pos,[0,s,0]),.72,1.16)};NAT.R=R;
  fin('rock_single_E',[R(.19,NATC.rock[0],1,[-.02,0,0],.82),R(.09,NATC.rock[2],4,[.2,0,.1],.8)],34);
@@ -50,7 +50,7 @@ function natModels(){const fin=(k,p,deg)=>{const g=mg(p);lkSmooth(g,deg||50);g.c
 
 /* ---------- 땅 배치 ---------- */
 Object.assign(OBJT[0],{s:[4.7,5.9],r:.45});Object.assign(OBJT[1],{s:[4.9,6.1],r:.55});
-Object.assign(OBJT[2],{g:'trees_A_small',s:[1.5,2.1],hp:4,r:.42,drop:['wood',2],re:260});
+Object.assign(OBJT[2],{g:'trees_A_small',s:[2.1,2.9],hp:4,r:.42,drop:['wood',2],re:260});
 Object.assign(OBJT[3],{s:[4.6,7.4]});
 /* 울퉁불퉁한 둥근 모양: 각도 a에서의 반지름 */
 const natBlob=(B,a)=>B.r*(1+.15*Math.sin(a*2+B.s)+.11*Math.sin(a*3+B.s*1.7)+.055*Math.sin(a*7+B.s*2.3));
@@ -79,11 +79,11 @@ genObjects=function(sd){objs=new Map();POI.lh=LHS;POI.bunk=[];POI.camps=[];POI.w
  const C=NAT.cell,n=Math.ceil(WS/C);
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const h=(q)=>hash(i,j,sd+920+q),x=(i+.18+.64*h(1))*C,z=(j+.18+.64*h(2))*C;if(!objSpotOk(x,z,sd))continue;const I=islAt(x,z)||ISL[0];
   const wood=noise(x*.011+30,z*.011+12,sd+931),dens=wood>.6?1:wood>.44?.72:.42;if(h(3)>dens*Math.min(1.1,I.fo+.25))continue;
-  let R=lerp(3.4,wood>.6?8.6:6,h(4));while(R>2.6&&!natClear(x,z,R+.6,sd,3.6))R-=.7;if(R<=2.6)continue;
+  let R=lerp(3,wood>.6?6.8:5,h(4));while(R>2.6&&!natClear(x,z,R+.6,sd,3.6))R-=.7;if(R<=2.6)continue;
   if(NAT.mesas.some(m=>natGap(m,x,z)<R+2.6))continue;
   const B={x,z,r:R,ax:lerp(.9,1.25,h(5)),az:lerp(.85,1.1,h(6)),s:h(7)*6.28},mix=h(8),grove=noise(x*.016+4,z*.016+9,sd+933);NAT.patches.push(B);
   /* 무리의 성격: 소나무·가문비 / 자작·잎나무 / 바위 많은 자리 */
-  const kind=I.tint?(mix<.75?'pine':'rock'):grove>.63?'birch':mix<.16?'rock':mix<.3?'leaf':'pine',nT=Math.max(2,Math.round(R*R*(kind==='rock'?.05:.115))),nS=Math.round(R*(.45+.5*h(9))),nR=kind==='rock'?3+((R*.5)|0):1+(h(10)*2.2|0);
+  const kind=I.tint?(mix<.75?'pine':'rock'):grove>.63?'birch':mix<.16?'rock':mix<.3?'leaf':'pine',nT=Math.max(2,Math.round(R*R*(kind==='rock'?.06:.15))),nS=Math.round(R*(.6+.6*h(9))),nR=kind==='rock'?3+((R*.5)|0):1+(h(10)*2.2|0);
   const pick=(q,e)=>{const a=hash(i*31+q,j,sd+941)*6.283,r=Math.sqrt(hash(i*31+q,j,sd+942))*e;return[x+Math.cos(a)*natBlob(B,a)*r*B.ax,z+Math.sin(a)*natBlob(B,a)*r*B.az]};let got=0;
   for(let q=0;q<nT*6&&got<nT;q++){const[X,Z]=pick(q,.8);if(!natRoom(X,Z,2.15)||!objSpotOk(X,Z,sd))continue;const r2=hash(i*17+q,j*13,sd+943);
    if(kind==='birch')natPut(0,X,Z,sd,r2<.68?'t_birch':r2<.86?'t_oak':'tree_single_A');else if(kind==='leaf')natPut(1,X,Z,sd,r2<.4?'t_oak':r2<.58?'t_maple':r2<.68?'t_gold':'tree_single_B');else natPut(r2<.55?0:1,X,Z,sd);got++}
@@ -129,6 +129,31 @@ function natMesaTrees(m,add){const w=m.win?'_w':'',n=2+((m.r*m.ax*.42)|0),L=[];
    natMesaTrees(m,(key,x,y,z,s,rot)=>{if(!GEO[key]&&key.endsWith('_w')&&typeof wntGeo==='function')GEO[key]=wntGeo(GEO[key.slice(0,-2)]);if(!GEO[key])return;const kk=k+'|'+key;if(!inst.has(kk))inst.set(kk,[]);inst.get(kk).push([x,y,z,s,rot])})}
   inst.forEach((L,kk)=>{const[k,key]=kk.split('|'),im=new THREE.InstancedMesh(GEO[key],MAT,L.length);L.forEach((q,i)=>{D.position.set(q[0],q[1],q[2]);D.scale.setScalar(q[3]);D.rotation.set(0,q[4],0);D.updateMatrix();im.setMatrixAt(i,D.matrix);im.setColorAt(i,C1.setRGB(1,1,1))});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;regions[+k].g.add(im)});
   natShore();return r}}
+
+/* 잔디·흙 위 작은 꾸밈(dress.js가 자리마다 물어봐요): 잔디는 비우고 꽃은 모아서, 흙 자리엔 둥근 덤불·버섯·고사리 */
+function natPatchAt(x,z){const k=Math.floor(z/20)*60+Math.floor(x/20);if(!NAT.pg){NAT.pg=new Map();for(const B of NAT.patches)for(let a=Math.floor((B.x-11)/20);a<=Math.floor((B.x+11)/20);a++)for(let b=Math.floor((B.z-11)/20);b<=Math.floor((B.z+11)/20);b++){const q=b*60+a;if(!NAT.pg.has(q))NAT.pg.set(q,[]);NAT.pg.get(q).push(B)}}
+ let m=9;for(const B of NAT.pg.get(k)||[])m=Math.min(m,natGap(B,x,z));return m}
+function natDress(x,z,k,k2,k3){const g=natPatchAt(x,z);
+ if(g<-.5)return k<.3?'bushy':k<.42?'fern':k<.5?'mush':k<.6?'rk'+((k2*4)|0):k<.64?'stump':k<.67?'log':k<.74?'peb':null;
+ if(g<.7)return k<.34?'tuft':k<.44?'rk'+((k2*4)|0):k<.52?'bushy':k<.6?'peb':null;
+ const f=noise(x*.13+7,z*.13+3,SEED+9);if(f>.7)return k<.5?'flw'+((noise(x*.03,z*.03,8)*5.9)|0):k<.66?'tuftL':null;
+ return k<.13?'tuft':k<.16?'peb':k<.172?'rk'+((k2*4)|0):null}
+
+/* ---------- 땅 셰이더: 모래선은 매끈하게, 잔디는 짧은 붓자국 ---------- */
+const NATG={sand:0xf0d68e,sand2:0xdcbd72};
+TERR.onBeforeCompile=sh=>{const V=h=>{const c=new THREE.Color(h).convertSRGBToLinear();return`vec3(${c.r.toFixed(4)},${c.g.toFixed(4)},${c.b.toFixed(4)})`};sh.uniforms.tH={value:hTex};
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+ varying vec3 vWP;uniform sampler2D tH;float th(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}float tn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(th(i),th(i+vec2(1,0)),f.x),mix(th(i+vec2(0,1)),th(i+vec2(1,1)),f.x),f.y);}
+ float dash(vec2 w,float k,float thr){vec2 q=w*k,ci=floor(q),f=fract(q),o=vec2(th(ci+3.7),th(ci+11.1))*.5+.25;float an=-.6+(th(ci+5.3)-.5)*.9;vec2 p=f-o;p=vec2(p.x*cos(an)-p.y*sin(an),p.x*sin(an)+p.y*cos(an));return(1.-smoothstep(.12,.17,abs(p.x)))*(1.-smoothstep(.028,.055,abs(p.y)))*step(thr,th(ci+23.9));}
+ float hS(vec2 w){vec2 u=w/${WS}.,e=vec2(1.6/${WS}.,0.);return(texture2D(tH,u).r*2.+texture2D(tH,u+e).r+texture2D(tH,u-e).r+texture2D(tH,u+e.yx).r+texture2D(tH,u-e.yx).r)/6.*8.-4.;}`).replace('#include <alphamap_fragment>',`{vec3 c=diffuseColor.rgb;vec2 w=vWP.xz;float n1=tn(w*.27)*.6+tn(w*.8+7.3)*.4,h=min(hS(w),vWP.y+.6);
+  float gr=smoothstep(-.01,.13,c.g-max(c.r,c.b)),snow=smoothstep(.3,.55,c.b);
+  c=mix(c,c*vec3(.36,.76,.86),gr);c=mix(c,c*vec3(1.14,1.03,.66),(1.-gr)*smoothstep(.03,.2,c.r-c.b)*.85);c*=.95+.09*n1;
+  c=mix(c,c*vec3(1.55,1.28,1.05),dash(w,2.1,.45)*gr*.75);c=mix(c,c*vec3(.72,.8,.8),dash(w+31.7,1.9,.55)*max(gr,snow*.7)*.6);
+  float s=smoothstep(.79,.75,h+(tn(w*.55)-.5)*.16);vec3 sc=mix(mix(${V(NATG.sand)},${V(NATG.sand2)},smoothstep(.45,.75,tn(w*.35+4.))*.55),${V(0xd3dde2)},snow);sc=mix(sc,sc*.8,dash(w+9.,1.7,.62)*.6);
+  float ed=smoothstep(.87,.79,h+(tn(w*.55)-.5)*.16)*(1.-s);c=mix(c,c*.8,ed*gr);c=mix(c,sc,s*step(-.35,vWP.y));
+  c=mix(c*vec3(.72,.76,.78),c,smoothstep(.02,.3,vWP.y));diffuseColor.rgb=c;}
+ #include <alphamap_fragment>`)};
 
 /* ---------- 물가: 반쯤 잠긴 바위 + 물속에 비친 옅은 바위 그림자 ---------- */
 function natShore(){if(NAT.rocks.length)return;const L=[],sd=WORLD_SEED;

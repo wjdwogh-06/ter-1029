@@ -32,88 +32,10 @@ const R94TR={m86_ptar:[['tr_ptar',1,2],['meat',1,2]],m86_caper:[['tr_caper',1,2]
 for(const k in ENEMY){ENEMY[k].loot=[];if(ENEMY[k].coin)ENEMY[k].coin=0}   /* 동전·옛 전리품 없음 — 쓰러진 뒤 R94TR만 */
 
 /* ================= ① 특수 보급지 ================= */
-const SX94={arena:6,wh:3};
+const SX94={yard:6,wh:3};   /* 야적장은 js/yard.js */
 if(typeof NOB_N!=='undefined')NOB_N.sx94='특수 보급지';
-if(typeof PLACES!=='undefined'){for(const i of[6,3]){const q=SUPPLY_SITES[i];if(q)PLACES.push({k:'sx94_'+i,n:i===6?'투기장 특수 보급지':'설원 창고 특수 보급지',x:q[0],z:q[1],c:'#ff7a3d'})}}
+if(typeof PLACES!=='undefined'){for(const i of[6,3]){const q=SUPPLY_SITES[i];if(q)PLACES.push({k:'sx94_'+i,n:i===6?'컨테이너 야적장':'설원 창고 특수 보급지',x:q[0],z:q[1],c:'#ff7a3d'})}}
 {const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(const n of NOB){if(n.k!=='sup')continue;for(const i of[6,3]){const q=SUPPLY_SITES[i];if(q&&Math.abs(q[0]-n.x)<.6&&Math.abs(q[1]-n.z)<.6)n.k='sx94'}}}}
-/* --- 투기장 --- */
-const AR94={A:16.5,B:12.5,T:1.1,gd:.15,st:.2,n:30};   /* 바깥 벽 가운데 타원 반지름·두께, 문 각도 반폭(라디안), 관중석 끝 여유 */
-function ar94Frame(parts,mx,y,mz,r){const g=mg(parts);g.applyMatrix4(new THREE.Matrix4().makeRotationY(r).setPosition(mx,y,mz));return g}
-function ar94Arcs(){const g=AR94.gd,PI=Math.PI;return[[PI/2+g,3*PI/2-g],[3*PI/2+g,5*PI/2-g]]}
-const ar94P=(t,d=0)=>[(AR94.A-d)*Math.cos(t),(AR94.B-d)*Math.sin(t)];
-const ar94H=t=>1.15+3.35*r94Sm(.22,-.38,Math.sin(t));
-function ar94Geo(){const C={st:0xdcbc8c,st2:0xe9d6ad,dk:0x6b543f,cap:0xceab7a,sand:0xe7cc95,sand2:0xd5b47c,red:0xb5332c,gold:0xe3b33f,wood:0x8a5a33,wood2:0xa8743f,iron:0x4a4c52,cream:0xf2e6c8};
- const p=[],A=AR94.A,B=AR94.B,T=AR94.T;
- /* 바닥 모래 + 안쪽 흰 선 + 가운데 단 */
- p.push(pt(cyl(1,1,.04,56),C.sand,[0,.02,0],0,[A-.4,1,B-.4]),pt(cyl(1,1,.045,56),C.sand2,[0,.024,0],0,[A-3.6,1,B-3.6]),pt(cyl(1,1,.05,56),C.sand,[0,.027,0],0,[A-3.85,1,B-3.85]));
- p.push(pt(cyl(2.75,2.9,.14,32),C.st,[0,.07,0]),pt(cyl(2.45,2.45,.16,32),C.st2,[0,.08,0]),pt(cyl(1.55,1.55,.17,32),C.red,[0,.085,0]),pt(cyl(.6,.6,.18,20),C.gold,[0,.09,0]));
- for(let k=0;k<8;k++){const a=k/8*Math.PI*2;p.push(pt(lkRb(.5,.06,.18,.03,.02),C.gold,[Math.cos(a)*2.05,.17,Math.sin(a)*2.05],[0,-a,0]))}
- /* 벽 */
- for(const [t0,t1] of ar94Arcs()){const N=AR94.n;for(let i=0;i<N;i++){const ta=t0+(t1-t0)*i/N,tb=t0+(t1-t0)*(i+1)/N,tm=(ta+tb)/2,[ax,az]=ar94P(ta),[bx,bz]=ar94P(tb),L=Math.hypot(bx-ax,bz-az)+.06,r=Math.atan2(-(bz-az),bx-ax),h=ar94H(tm),mx=(ax+bx)/2,mz=(az+bz)/2,q=[];
-   q.push(pt(box(L,h+.5,T),i%2?C.st:0xd6b585,[0,(h-.5)/2,0]),pt(lkRb(L+.1,.22,T+.24,.05,.03),C.cap,[0,h+.06,0]));
-   if(h>3){q.push(pt(box(L*.62,h*.48,.08),C.dk,[0,h*.3,T/2+.01]),pt(new THREE.CylinderGeometry(L*.31,L*.31,.09,14,1,false,0,Math.PI),C.dk,[0,h*.54,T/2+.012],[Math.PI/2,0,Math.PI/2]),
-     pt(lkRb(L*.74,.12,.16,.03,.02),C.st2,[0,h*.06+.05,T/2+.06]),pt(lkRb(.2,h*.9,.18,.04,.02),C.st2,[L/2,h*.46,T/2+.04]),pt(lkRb(L+.08,.16,.16,.03,.02),C.st2,[0,h*.78,T/2+.05]));
-    for(let c=0;c<3;c++)q.push(pt(lkRb(L/3.6,.3,T+.1,.03,.02),C.cap,[-L/3+c*L/3,h+.32,0]));                     /* 위 성가퀴 */
-    if(i%3===1)q.push(pt(cyl(.035,.035,1.9,6),C.iron,[0,h+1.05,0]),pt(box(.05,1.0,.62),C.red,[0,h+1.35,.33]),pt(box(.055,.12,.64),C.gold,[0,h+.92,.33]));   /* 깃발 */
-    if(i%5===2)q.push(pt(box(L*.5,1.5,.04),C.red,[0,h*.62,T/2+.1]),pt(box(L*.52,.12,.05),C.gold,[0,h*.62+.72,T/2+.11]),pt(cyl(.2,.2,.05,12),C.gold,[0,h*.6,T/2+.13],[Math.PI/2,0,0]))}   /* 걸린 깃발 */
-   else q.push(pt(lkRb(.26,h+.5,T+.18,.04,.02),C.st2,[L/2,(h-.5)/2+.02,0]));
-   p.push(ar94Frame(q,mx,0,mz,r))}}
- /* 관중석(북쪽 반, 벽 안쪽 계단 셋) */
- for(const [t0,t1] of ar94Arcs()){const N=AR94.n;for(let i=0;i<N;i++){const ta=t0+(t1-t0)*i/N,tb=t0+(t1-t0)*(i+1)/N,tm=(ta+tb)/2;if(Math.sin(tm)>-.3||Math.abs(tm-3*Math.PI/2)<AR94.gd+AR94.st)continue;
-   const [ax,az]=ar94P(ta,T/2+1.35),[bx,bz]=ar94P(tb,T/2+1.35),L=Math.hypot(bx-ax,bz-az)*1.12+.05,r=Math.atan2(-(bz-az),bx-ax),[mx,mz]=ar94P(tm,0),q=[];
-   for(let k=0;k<3;k++){const hk=(3-k)*.5,zo=T/2+.45+k*.9;q.push(pt(box(L*(1-k*.06),hk,.92),k%2?0xcfae7f:C.st,[0,hk/2,zo]),pt(box(L*(1-k*.06),.07,.3),k%2?C.wood:C.wood2,[0,hk+.035,zo+.2]))}
-   p.push(ar94Frame(q,mx,0,mz,r))}}
- /* 북문: 탑 둘 + 아치 + 들어 올린 쇠창살 */
- {const g=AR94.gd,PI=Math.PI;for(const s of[-1,1]){const t=3*PI/2+s*(g+.06),[x,z]=ar94P(t);p.push(pt(lkRb(2.1,6.1,2.1,.08,.04),C.st2,[x,2.65,z]),pt(lkRb(2.4,.3,2.4,.06,.03),C.cap,[x,5.75,z]));
-   for(const [a,b] of[[-1,-1],[-1,1],[1,-1],[1,1]])p.push(pt(lkRb(.5,.45,.5,.04,.02),C.cap,[x+a*.85,6.1,z+b*.85]));p.push(pt(box(.6,1.2,.05),C.dk,[x,3.8,z+1.06]),pt(new THREE.CylinderGeometry(.3,.3,.06,12,1,false,0,PI),C.dk,[x,4.4,z+1.07],[PI/2,0,PI/2]));
-   p.push(pt(cyl(.04,.04,2.2,6),C.iron,[x,7.2,z]),pt(box(.05,1.0,.8),C.red,[x,7.55,z+.42],[0,PI/2,0]))}
-  const [x0,z0]=ar94P(3*PI/2-g-.06),[x1]=ar94P(3*PI/2+g+.06),zg=-AR94.B;p.push(pt(lkRb(x1-x0+.4,.9,1.6,.08,.04),C.st2,[0,4.75,zg]),pt(lkRb(x1-x0+.6,.28,1.8,.06,.03),C.cap,[0,5.3,zg]));
-  for(let k=0;k<9;k++){const a=k/8*PI,rx=(x1-x0)/2-.35;p.push(pt(lkRb(.5,.34,1.5,.05,.03),k%2?C.st:C.st2,[Math.cos(a)*rx,3.35+Math.sin(a)*1.05,zg],[0,0,a-PI/2]))}
-  for(let k=-3;k<=3;k++)p.push(pt(cyl(.045,.045,.9,6),C.iron,[k*.55,4.05,zg+.55]));p.push(pt(box(3.8,.08,.08),C.iron,[0,3.65,zg+.55]),pt(box(1.6,.5,.06),C.cream,[0,4.75,zg+.82]))}
- /* 남문: 기둥 둘 + 나무 아치 */
- {const g=AR94.gd,PI=Math.PI;for(const s of[-1,1]){const [x,z]=ar94P(PI/2+s*(g+.02));p.push(pt(lkRb(.85,2.5,.85,.06,.03),C.st2,[x,1.2,z]),pt(lkRb(1.05,.22,1.05,.05,.03),C.cap,[x,2.5,z]),pt(new THREE.SphereGeometry(.28,14,10),C.gold,[x,2.86,z]))}
-  const [xa,za]=ar94P(PI/2-g-.02),[xb]=ar94P(PI/2+g+.02);p.push(pt(lkRb(Math.abs(xb-xa)+.6,.26,.3,.05,.03),C.wood,[0,3.0,za]),pt(lkRb(Math.abs(xb-xa)+.3,.16,.26,.04,.02),C.red,[0,3.2,za]))}
- return mg(p)}
-function ar94PropsGeo(){const C={wood:0x8a5a33,wood2:0xb07a44,iron:0x4a4c52,st:0xdcbc8c,st2:0xe9d6ad,red:0xb5332c,blue:0x3a6fb0,gold:0xe3b33f,straw:0xe0c070,sack:0xcdb48a,cream:0xf2e6c8},P={};
- /* 화로 */
- P.braz=[pt(cyl(.36,.48,.95,12),C.st,[0,.47,0]),pt(lkRb(.9,.12,.9,.05,.03),C.st2,[0,.98,0]),pt(cyl(.55,.32,.34,14),C.iron,[0,1.2,0]),pt(cyl(.5,.5,.06,14),0x2a2a2e,[0,1.34,0])];
- for(let k=0;k<4;k++){const a=k/4*Math.PI*2+.4;P.braz.push(pt(cone(.07,.25,5),C.iron,[Math.cos(a)*.5,1.42,Math.sin(a)*.5]))}
- /* 무기 걸이(창·칼·방패) */
- P.rack=[pt(lkRb(.14,1.5,.14,.04,.02),C.wood,[-1.0,.75,0]),pt(lkRb(.14,1.5,.14,.04,.02),C.wood,[1.0,.75,0]),pt(lkRb(2.2,.12,.16,.04,.02),C.wood2,[0,1.35,0]),pt(lkRb(2.2,.1,.14,.04,.02),C.wood2,[0,.35,0])];
- for(const x of[-.7,-.35,0]){P.rack.push(pt(cyl(.03,.03,2.0,6),C.wood2,[x,1.05,.08],[.12,0,0]),pt(cone(.06,.28,4),0xc9ccd2,[x,2.08,.2],[.12,0,0]))}
- for(const x of[.35,.65]){P.rack.push(pt(lkRb(.08,1.0,.025,.02,.01),0xd6d9de,[x,.95,.1],[.1,0,0]),pt(lkRb(.3,.06,.06,.02,.01),C.gold,[x,.42,.07]),pt(lkRb(.06,.24,.06,.02,.01),C.wood,[x,.27,.05]))}
- for(const [x,c] of[[-.5,C.red],[.55,C.blue]]){P.rack.push(pt(cyl(.42,.42,.07,18),c,[x,.62,.32],[Math.PI/2-.25,0,0]),pt(cyl(.13,.13,.1,12),C.gold,[x,.63,.36],[Math.PI/2-.25,0,0]),pt(new THREE.TorusGeometry(.4,.035,6,22),C.gold,[x,.62,.33],[-.25,0,0]))}
- /* 연습 허수아비 */
- P.dum=[pt(cyl(.07,.08,1.9,8),C.wood,[0,.95,0]),pt(cyl(.3,.26,.8,12),C.straw,[0,1.25,0]),pt(new THREE.SphereGeometry(.24,12,10),C.sack,[0,1.86,0]),pt(cyl(.05,.05,1.3,6),C.wood,[0,1.45,0],[0,0,Math.PI/2]),pt(cyl(.32,.32,.04,16),C.red,[0,1.25,.27],[Math.PI/2,0,0]),pt(cyl(.15,.15,.05,12),C.cream,[0,1.25,.29],[Math.PI/2,0,0]),pt(cyl(.32,.36,.12,12),C.wood,[0,.06,0])];
- /* 통·상자 */
- P.barr=[pt(cyl(.32,.32,.8,14),C.wood2,[0,.4,0]),pt(cyl(.335,.335,.06,14),C.iron,[0,.15,0]),pt(cyl(.335,.335,.06,14),C.iron,[0,.65,0]),pt(cyl(.32,.32,.8,14),C.wood,[.7,.4,.15]),pt(cyl(.335,.335,.06,14),C.iron,[.7,.65,.15]),pt(lkRb(.7,.6,.7,.04,.03),C.wood2,[-.2,.3,.75]),pt(lkRb(.72,.08,.08,.02,.01),C.wood,[-.2,.6,1.1])];
- const out={};for(const k in P)out[k]=r94Put('ar94_'+k,P[k],38);return out}
-function sx94Arena(s){if(!GEO.pl_spcrate&&typeof plGeoParts==='function')plGeoParts();const X=s.x,Z=s.z,Y=hAt(X,Z)-.02,A=AR94.A,B=AR94.B,T=AR94.T;
- if(!GEO.ar94_main){const g=ar94Geo();lkSmooth(g,30);GEO.ar94_main=g;ar94PropsGeo()}
- const m=plAdd(GEO.ar94_main,X,Y,Z,0);m.userData.layoutName='투기장';m.receiveShadow=true;
- const bl=[],seg=(a,b,th)=>sx77Seg(bl,X+a[0],Z+a[1],X+b[0],Z+b[1],th),blk=(lx,lz,hx,hz,r=0)=>bl.push(addStruct({t:PLB(hx,hz),x:X+lx,z:Z+lz,r,hp:1e9}));
- /* 벽(문 둘만 비움) */
- for(const [t0,t1] of ar94Arcs()){const N=AR94.n;for(let i=0;i<N;i++){const a=ar94P(t0+(t1-t0)*i/N),b=ar94P(t0+(t1-t0)*(i+1)/N);seg(a,b,.6)}}
- /* 관중석 안쪽 가장자리 + 끝 막이 */
- const ST=[[Math.PI+.18,3*Math.PI/2-AR94.gd-AR94.st],[3*Math.PI/2+AR94.gd+AR94.st,2*Math.PI-.18]];
- for(const [t0,t1] of ST){const N=16;for(let i=0;i<N;i++){const a=ar94P(t0+(t1-t0)*i/N,T/2+1.3),b=ar94P(t0+(t1-t0)*(i+1)/N,T/2+1.3);seg(a,b,1.5)}}   /* 관중석 띠 전체를 막아요(갇힌 칸 없게) */
- /* 북문 탑 */
- for(const sg of[-1,1]){const [x,z]=ar94P(3*Math.PI/2+sg*(AR94.gd+.06));blk(x,z,1.05,1.05)}
- for(const sg of[-1,1]){const [x,z]=ar94P(Math.PI/2+sg*(AR94.gd+.02));blk(x,z,.45,.45)}
- /* 소품 */
- const prop=(k,lx,lz,ry,hx,hz)=>{const o=plAdd(GEO['ar94_'+k],X+lx,hAt(X+lx,Z+lz)-.02,Z+lz,ry);o.userData.layoutName='투기장 소품';if(hx)blk(lx,lz,hx,hz,ry);return o};
- const BZ=[[-10.4,-3.6],[10.4,-3.6],[-11.2,4.6],[11.2,4.6]];
- for(const [x,z] of BZ){prop('braz',x,z,0,.5,.5);const Gp=new THREE.Group();Gp.position.set(X+x,hAt(X+x,Z+z)+1.33,Z+z);scene.add(Gp);try{lkFlames(Gp,0,.62)}catch(e){}}
- prop('rack',-6.2,-6.4,0,1.15,.4);prop('rack',6.2,-6.4,0,1.15,.4);
- prop('dum',-6.4,6.3,.3,.35,.35);prop('dum',-4.2,7.1,-.2,.35,.35);prop('barr',7.2,6.6,-.4,1.1,.9);prop('barr',-9.6,.6,.8,1.1,.9);
- /* 특수 보급 상자 둘(가운데 단) */
- {const C=[[-1.35,.1,.12],[1.35,-.1,-.12]];s.cr=[];C.forEach(([x,z,r],i)=>{const c=addStruct({t:'spsupply',x:X+x,z:Z+z,r,yo:.19});c.li='sx94a_'+i;s.cr.push(c)})}
- /* 간판(남문 밖) + 밤 불빛 */
- try{const sg=plSignText('⚔ 투기장 · 특수 보급',4.2,.5);sg.position.set(X,hAt(X,Z+B)+3.0,Z+B+.2);scene.add(sg)}catch(e){}
- for(const sg of[-1,1]){const [x,z]=ar94P(Math.PI/2+sg*(AR94.gd+.02)),l=glow(0xffc46a,2.8,.6);l.position.set(X+x,Y+3.1,Z+z);l.visible=false;scene.add(l);if(typeof PLAMPS!=='undefined')PLAMPS.push(l)}
- m.userData.layoutBlocks=bl;CLEARS.push([X,Z,A+3]);
- const posts=[];for(let k=0;k<36;k++){const [x,z]=ar94P(k/36*Math.PI*2);posts.push([X+x,Z+z])}
- SPF.push({i:s.i,x:X,z:Z,th:Math.PI,m:1,theme:'투기장',hx:A,hz:B,posts,mesh:m,cols:0,special:1})}
 /* --- 설원 창고 --- */
 const WH94={hx:12,hz:9};
 function sx94WhGeo(){const g=sx77WhGeo(WH94.hx,WH94.hz),HX=WH94.hx,HZ=WH94.hz,EV=3.6;
@@ -147,7 +69,6 @@ function sx94Wh(s){if(!GEO.pl_spcrate&&typeof plGeoParts==='function')plGeoParts
  SPWH.push({s,b,roof:parts.roof,front:parts.front,parts,sign,op:1,hx:HX,hz:HZ,v:94});
  const posts=[[-HX,-HZ],[HX,-HZ],[HX,HZ],[-HX,HZ]].map(([a,bq])=>W(a,bq));
  SPF.push({i:s.i,x:s.x,z:s.z,th,m:1,theme:'설원 창고',hx:HX,hz:HZ,posts,mesh:b,cols:0,special:1})}
-{const _bb=spBigBuild;spBigBuild=function(s){if(s.i===SX94.arena)return sx94Arena(s);return _bb.apply(this,arguments)}}
 {const _sb=spBuild;spBuild=function(s){if(s.i===SX94.wh)return sx94Wh(s);return _sb.apply(this,arguments)}}
 
 /* ================= ② 보급 아이템 표 ================= */

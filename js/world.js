@@ -28,12 +28,7 @@ function snowMat(m){m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.repla
  vColor.rgb=mix(vColor.rgb,vec3(.84,.89,.96),sf*.92);
  #endif`)};return m}
 const MAT=new THREE.MeshLambertMaterial({vertexColors:true}),MATT=new THREE.MeshLambertMaterial({vertexColors:true}),C3=new THREE.Color();
-const TERR=new THREE.MeshLambertMaterial({vertexColors:true});TERR.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;');
- sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
- varying vec3 vWP;float th(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}float tn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(th(i),th(i+vec2(1,0)),f.x),mix(th(i+vec2(0,1)),th(i+vec2(1,1)),f.x),f.y);}`).replace('#include <color_fragment>',`#include <color_fragment>
- float n1=tn(vWP.xz*.27)*.6+tn(vWP.xz*.8+7.3)*.4,v=n1*4.,pa=(floor(v)+smoothstep(.35,.65,fract(v)))/4.,n3=tn(vWP.xz*6.5),n4=tn(vWP.xz*15.);
- diffuseColor.rgb*=.83+.3*pa;diffuseColor.rgb*=1.-.085*smoothstep(.66,.72,n3)+.06*smoothstep(.3,.24,n3);diffuseColor.rgb*=1.-.06*step(.82,n4);
- diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.7,.74,.76),diffuseColor.rgb,smoothstep(.02,.4,vWP.y));`)};
+const TERR=new THREE.MeshLambertMaterial({vertexColors:true});   /* 땅 셰이더는 nature.js */
 const mesh=(g,m=MAT,sh=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=sh;o.receiveShadow=sh;return o};
 /* pack */
 async function loadB64(p){const r=await fetch(p);if(!r.ok)throw new Error('파일을 불러오지 못했어요: '+p);const s=atob((await r.json()).b64),n=s.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=s.charCodeAt(i);return u.buffer}
@@ -130,10 +125,11 @@ function buildProc(){
 /* terrain + water */
 let terrain=null,water=null,hTex=null;
 let tchunks=[],FLW=null;
-function buildTerrain(){const st=2,n=REG/st+1,C4=new THREE.Color();tchunks=[];
- for(let cj=0;cj<RN;cj++)for(let ci=0;ci<RN;ci++){const x0=ci*REG,z0=cj*REG;let mxh=-9;for(let j=0;j<=REG;j+=5)for(let i=0;i<=REG;i+=5)mxh=Math.max(mxh,hAt(x0+i,z0+j));if(mxh<-3.3)continue;
+function buildTerrain(){const C4=new THREE.Color();tchunks=[];
+ for(let cj=0;cj<RN;cj++)for(let ci=0;ci<RN;ci++){const x0=ci*REG,z0=cj*REG;let mxh=-9;for(let j=0;j<=REG;j+=5)for(let i=0;i<=REG;i+=5)mxh=Math.max(mxh,hAt(x0+i,z0+j));if(mxh<-3.3)continue;let coast=0;for(let j=0;j<=REG&&!coast;j+=2)for(let i=0;i<=REG;i+=2){const h=hAt(x0+i,z0+j);if(h>-.5&&h<.5){coast=1;break}}
+  const st=coast?1:2,n=REG/st+1;   /* 물가가 있는 조각만 1m 격자(물가선이 톱니처럼 안 보이게) */
   const pos=new Float32Array(n*n*3),col=new Float32Array(n*n*3),nrm=new Float32Array(n*n*3),idx=new Uint16Array((n-1)*(n-1)*6);
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i,x=x0+i*st,z=z0+j*st,h=hAt(x,z);pos[k*3]=x;pos[k*3+1]=h;pos[k*3+2]=z;
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i,x=x0+i*st,z=z0+j*st,h=coast&&((i===0||i===n-1)&&j%2||(j===0||j===n-1)&&i%2)?((i===0||i===n-1)?hAt(x,z-1)+hAt(x,z+1):hAt(x-1,z)+hAt(x+1,z))/2:hAt(x,z);pos[k*3]=x;pos[k*3+1]=h;pos[k*3+2]=z;
    const gx=hAt(x+1,z)-hAt(x-1,z),gz=hAt(x,z+1)-hAt(x,z-1),gl=1/Math.hypot(gx,2,gz);nrm[k*3]=-gx*gl;nrm[k*3+1]=2*gl;nrm[k*3+2]=-gz*gl;
    if(h<-2.2){C1.setHex(0x3b5560).convertSRGBToLinear();col[k*3]=C1.r;col[k*3+1]=C1.g;col[k*3+2]=C1.b;continue}
    const nz=fbm(x*.05+20,z*.05+11,3),I=islAt(x,z),vol=I&&I.tint?1:0;
@@ -144,10 +140,10 @@ function buildTerrain(){const st=2,n=REG/st+1,C4=new THREE.Color();tchunks=[];
    if(sl>1.1&&!(spo<1))C1.lerp(C2.setHex(vol?0x5a574f:0x7d776a),sm(1.1,2.4,sl));   /* 특수 보급 분지 안·테두리 밑(메시가 덮음)은 바위색 안 섞음 */
    if(spo<9){if(spo>0&&spo<3.2)C1.multiplyScalar(lerp(.8,1,sm(0,3.2,spo)));if(spi<.4)C1.lerp(C2.setHex(0x6a8a42),.4).lerp(C3.setHex(0x8f7d56),.3*sm(.35,.75,noise(x*.35,z*.35,5)))}   /* 절벽 밑은 살짝 어둡게, 분지 바닥은 흙 섞인 풀 */
    if(typeof plWornAt==='function'&&h>.75){const wn=plWornAt(x,z);if(wn>0)C1.lerp(C2.setHex(0x9a7246).lerp(C3.setHex(0xb08758),noise(x*.5,z*.5,3)),Math.min(1,wn*1.1))}   /* 낚시 캠프 닳은 흙길 */
-   let dv=dist(x,z,VIL.px,VIL.pz);if(dv<27)C1.lerp(C2.setHex(0xb39a72),(1-sm(15,27,dv))*.8);
-   {const sd2=supD(x,z);if(sd2<8.5)C1.lerp(C2.setHex(0xb39a72),(1-sm(3,8.5,sd2))*.75)}
+   let dv=dist(x,z,VIL.px,VIL.pz);if(dv<27)C1.lerp(C2.setHex(0xe0cc98),(1-sm(15,27,dv))*.9);
+   {const sd2=supD(x,z);if(sd2<8.5)C1.lerp(C2.setHex(0xdcc48e),(1-sm(3,8.5,sd2))*.85)}
    /* 54·56차: 길 둘레 땅 색은 그대로(길 띠의 흐린 가장자리가 풀에 섞여요, roads.js) */
-   const ld=lhD(x,z);if(ld<19){C1.setHex(0x8b8a82).lerp(C2.setHex(0x6c6b66),noise(x*.45,z*.45,9));if(h>1.3&&ld<6.5)C1.lerp(C2.setHex(0x74a04a),sm(.45,.7,noise(x*.3+4,z*.3,5))*.7);if(h<.25)C1.lerp(C2.setHex(0x55564f),sm(.25,-.6,h))}else if(h<.95)C1.lerp(C2.setHex(vol?0x8d8672:0xe8d49c),sm(.95,.5,h));if(h<-.1)C1.lerp(C2.setHex(0x3b5560),sm(-.1,-1.6,h));C1.convertSRGBToLinear();const v=.96+hash(x,z,5)*.08;col[k*3]=C1.r*v;col[k*3+1]=C1.g*v;col[k*3+2]=C1.b*v}
+   const ld=lhD(x,z);if(ld<19){C1.setHex(0x8b8a82).lerp(C2.setHex(0x6c6b66),noise(x*.45,z*.45,9));if(h>1.3&&ld<6.5)C1.lerp(C2.setHex(0x74a04a),sm(.45,.7,noise(x*.3+4,z*.3,5))*.7);if(h<.25)C1.lerp(C2.setHex(0x55564f),sm(.25,-.6,h))}if(h<-.1)C1.lerp(C2.setHex(0x3b5560),sm(-.1,-1.6,h));C1.convertSRGBToLinear();const v=.96+hash(x,z,5)*.08;col[k*3]=C1.r*v;col[k*3+1]=C1.g*v;col[k*3+2]=C1.b*v}
   let q=0;for(let j=0;j<n-1;j++)for(let i=0;i<n-1;i++){const a=j*n+i,b=a+1,c=a+n,d=c+1;idx[q++]=a;idx[q++]=c;idx[q++]=b;idx[q++]=b;idx[q++]=c;idx[q++]=d}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setAttribute('normal',new THREE.BufferAttribute(nrm,3));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeBoundingSphere();
   const m=new THREE.Mesh(g,TERR);m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);tchunks.push({m,cx:x0+REG/2,cz:z0+REG/2})}
@@ -275,4 +271,4 @@ function updWeather(dt){WX.t-=dt;if(WX.t<=0){WX.on=!WX.on;WX.t=WX.on?rand(60,110
 /* 화면 늘어짐 줄이기: 시야각을 좁히고(가로 24°, 세로 34°) 그만큼 멀리서 봐요. 화면에 보이는 넓이는 그대로, 가장자리 물건이 옆으로 늘어나거나 뚱뚱해 보이는 게 줄어요 */
 let CAMK=1;
 function updCamera(dt,px,py,pz,snap){const k=snap?1:Math.min(1,dt*6);camT.x+=(px-camT.x)*k;camT.z+=(pz-camT.z)*k;camT.y+=(py-camT.y)*Math.min(1,dt*4);if(snap)camT.y=py;const pr=innerWidth<innerHeight?1.45:1;shake=Math.max(0,shake-dt*3);const sx=(Math.random()-.5)*shake,sz=(Math.random()-.5)*shake;if(INT.on){intCam(camT);return}   /* 텐트 안: 방 전체가 보이게 가까이, 거의 고정 */
- cam.position.set(camT.x+sx,camT.y+15.5*zoomK*pr*CAMK,camT.z+14*zoomK*pr*CAMK+sz);cam.lookAt(camT.x+sx,camT.y+1,camT.z-1+sz)}
+ cam.position.set(camT.x+sx,camT.y+18.6*zoomK*pr*CAMK,camT.z+16.2*zoomK*pr*CAMK+sz);cam.lookAt(camT.x+sx,camT.y+1,camT.z-1+sz)}
