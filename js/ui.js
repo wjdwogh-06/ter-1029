@@ -100,7 +100,7 @@ function closePanel(){if(fmap)fmap.style.display='none';panel=null;selItem=null;
 let VENDAT=0;   /* 지금 열어 둔 랜덤 자판기의 항구 번호 */
 const jong=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172?c%28:0},jo=(w,a,b)=>w+(jong(w)?a:b),ro=w=>w+(jong(w)&&jong(w)!==8?'으로':'로');   /* 받침에 맞는 조사 */
 function renderPanel(){const B=$('pbody');$('pcoin').innerHTML=mode==='play'?`<span style="display:flex;align-items:center;gap:6px;margin-right:14px">${invIcon('coin').replace('<img','<img style="width:36px;height:36px"')}${S.coins}</span>`:'';
- $('ptabs').innerHTML=TABS.some(t=>t[0]===panel)?TABS.map(t=>`<div class="tab ${t[0]===panel?'on':''}" data-tab="${t[0]}">${t[1]}</div>`).join(''):`<div class="tab on">${{bag:`🎒 가방 ${bagList().length}/${BAG_N}`,build:'🏠 건설',vend:'🎰 랜덤 자판기',bench:'🏠 집 관리',recycle:'♻️ 재활용 쓰레기통',menu:'⚙ 메뉴',help:'📖 조작법',stash:'📦 보관 상자',dev:'🛠 관리자 모드 · 표시 목록',devitem:'🎁 관리자 모드 · 아이템 꺼내기'}[panel]}</div>`;let h='';
+ $('ptabs').innerHTML=TABS.some(t=>t[0]===panel)?TABS.map(t=>`<div class="tab ${t[0]===panel?'on':''}" data-tab="${t[0]}">${t[1]}</div>`).join(''):`<div class="tab on">${{bag:`🎒 가방 ${bagList().length}/${BAG_N}`,build:'🏠 건설',vend:'🎰 랜덤 자판기',bench:'🛠 제작대',recycle:'♻️ 재활용 쓰레기통',menu:'⚙ 메뉴',help:'📖 조작법',stash:'📦 보관 상자',dev:'🛠 관리자 모드 · 표시 목록',devitem:'🎁 관리자 모드 · 아이템 꺼내기'}[panel]}</div>`;let h='';
  if(panel==='bag'){const ks=bagList(),eq=curId()==='fist'?null:curId();if(selItem&&!invN(selItem))selItem=null;
   /* 27차(기획자: '가방 들어가면 지도·제작 전부 없애고 인벤 칸만, 총 20칸'): 장비 칸·탭 없이 20칸만. 손에 든 것은 칸에 '장착' 표시 */
   const cell=k=>k?`<div class="slot ${selItem===k?'sel':''}" data-a="sel" data-k="${k}" style="width:auto;height:auto;aspect-ratio:1">${invIcon(k)}${ITEMS[k].one?'':`<b>${S.inv[k]}</b>`}${k===eq?'<span class="eqm">장착</span>':''}</div>`:'<div class="slot" style="width:auto;height:auto;aspect-ratio:1;opacity:.5"></div>';
@@ -286,7 +286,7 @@ function nrgInit(){if(NRGUI.c)return;const st=$('st');if(!st)return;for(const id
  st.classList.add('nrg1');if(box.firstElementChild&&box.firstElementChild!==w)box.firstElementChild.style.display='none';
  document.head.appendChild(css);NRGUI.c=[...w.querySelectorAll('.nc b')];NRGUI.w=w}
 {const _h=hud;hud=function(){_h();nrgInit();if(!NRGUI.c)return;const v=P.dead?0:clamp(S.hp,0,100)/10;NRGUI.c.forEach((b,i)=>{const f=Math.round(clamp(v-i,0,1)*100)+'%';if(b.style.width!==f)b.style.width=f});NRGUI.w.classList.toggle('low',v<=2.001&&v>0)}}
-{const _rp=renderPanel;renderPanel=function(){_rp();if(panel==='bench')$('pbody').innerHTML=upCard()+landDemoHtml()}}   /* 집 관리 창 */
+{const _rp=renderPanel;renderPanel=function(){_rp();if(panel==='bench')$('pbody').innerHTML=upCard()+landDemoHtml()}}   /* 제작대 창(house.js) */
 /* ===== 30차(기획자, 11-19) =====
    ① 재화(동전)는 가방을 열었을 때만(가방 창 위 #pcoin). 오른쪽 위 동전 알약은 없앴어요.
    ② 탄알 수: 평소에는 없고, 탄을 쓰는 무기(총·석궁)를 들면 지도 아래에 숫자만(그림 없이).
@@ -676,7 +676,7 @@ function inRefund(q){const d=BUILDS[q.t];if(!d)return;if(d.kit&&ITEMS[d.kit])giv
 {const _r=removeStruct;removeStruct=function(s){_r(s);if(!s||!isZoneT(s.t)||!s.own||(typeof NET!=='undefined'&&NET.applying))return;const k=homeKey(s),its=structs.filter(q=>q.in&&q.own&&q.hk===k);if(!its.length)return;
   for(const q of its){inRefund(q);_r(q)}const nm=[...new Set(its.map(q=>BUILDS[q.t]?BUILDS[q.t].n:q.t))].join('·');setTimeout(()=>toast(`🎒 ${BUILDS[s.t].n} 안에 있던 ${jo(nm,'을','를')} 가방에 넣었어요`),900);hudDirty=true}}
 function hkMigrate(){const homes=new Set(structs.filter(s=>isZoneT(s.t)&&s.own&&!s.in).map(homeKey)),its=structs.filter(q=>q.in&&q.own&&(!q.hk||!homes.has(q.hk)));if(!its.length)return;
- for(const q of its){inRefund(q);removeStruct(q)}const nm=[...new Set(its.map(q=>BUILDS[q.t]?BUILDS[q.t].n:q.t))].join('·');setTimeout(()=>toast(`🎒 텐트 안에 남아 있던 ${jo(nm,'을','를')} 가방에 넣었어요 — 이제 텐트마다 안이 따로예요`),1600);hudDirty=true;save()}
+ for(const q of its){inRefund(q);removeStruct(q)}const nm=[...new Set(its.map(q=>BUILDS[q.t]?BUILDS[q.t].n:q.t))].join('·');setTimeout(()=>toast(`🎒 집 안에 남아 있던 ${jo(nm,'을','를')} 가방에 넣었어요`),1600);hudDirty=true;save()}
 /* ===== 44차 ② 항구 안전 구역 표시(규칙은 core.js PORT_SAFE·server.js) — 안에 있으면 에너지 칸 아래에 '🛡 안전 구역' ===== */
 {const css=document.createElement('style');css.textContent='#safeP{position:absolute;left:14px;top:40px;padding:3px 11px;border-radius:13px;background:#3f9d5a;color:#fff;font-size:13px;font-weight:900;pointer-events:none;opacity:0;transition:opacity .35s;box-shadow:0 2px 0 rgba(0,0,0,.18);white-space:nowrap}#safeP.on{opacity:.95}';document.head.appendChild(css)}
 {const e=document.createElement('div');e.id='safeP';e.textContent='🛡 안전 구역 · 사람끼리 다치지 않아요';$('ui').appendChild(e)}

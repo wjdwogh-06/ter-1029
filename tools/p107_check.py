@@ -25,6 +25,7 @@ DSTUB=r'''
    set(d){if(ro)return Promise.reject({code:'invalid_argument',message:'view only'});const sg=path.split('/');if((sg[0]==='bases'||sg[0]==='acts')&&sg[1]!=='u'+who)return Promise.reject({code:'invalid_argument',message:'not self'});
     const js=JSON.stringify(d);if(js.length>262144)return Promise.reject({code:'invalid_argument',message:'big'});const o=load();o[path]=JSON.parse(js);keep(o);const S=window.__db107st;S.sets++;S.bytes+=js.length;S.max=Math.max(S.max,js.length);bc.postMessage(1);setTimeout(deliver,5);return Promise.resolve()},
    update(d){return this.get().then(s=>s.exists?this.set(Object.assign(s.data(),d)):Promise.reject({code:'invalid_argument'}))},delete(){const o=load();delete o[path];keep(o);bc.postMessage(1);setTimeout(deliver,5);return Promise.resolve()},
+   acquire(q){return ro?Promise.reject({code:'invalid_argument'}):window.__acq107(path,q.holder,q.ttlMs||30000).then(a=>({acquired:a}))},
    onSnapshot(next){const f=()=>next(mk(path,load()[path]));subs.add(f);setTimeout(f,10);return()=>subs.delete(f)}}},
   collection(cp){return{path:cp,doc:id=>db.doc(cp+'/'+id),onSnapshot(next){const f=()=>{const o=load(),docs=Object.keys(o).filter(k=>k.split('/').length===2&&k.startsWith(cp+'/')).sort().map(k=>mk(k,o[k]));
      next({docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}})};subs.add(f);setTimeout(f,10);return()=>subs.delete(f)}}}};
@@ -51,6 +52,12 @@ async def main():
         async with async_playwright() as p:
             b=await p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'])
             c=await b.new_context(viewport={'width':880,'height':400},device_scale_factor=1,has_touch=True,is_mobile=True)
+            LS={}
+            def acq(k,h,ttl):
+                v=LS.get(k);n=time.time()*1000
+                if v and v[0]!=h and v[1]>n:return False
+                LS[k]=(h,n+ttl);return True
+            await c.expose_function('__acq107',acq)
             try:
               await body(c,R,errs)
             except Exception as ex:
@@ -68,8 +75,8 @@ async def body(c,R,errs):
       for(let r=0;r<420;r+=6)for(let a=0;a<6.28;a+=.35){const x=480+Math.cos(a)*r,z=520+Math.sin(a)*r;if(!good(x,z))continue;for(let b=0;b<6.28;b+=.5){const hx=x+Math.cos(b)*42,hz=z+Math.sin(b)*42;if(good(hx,hz))return{x,z,hx,hz}}}return null}""")
     R['spot']=sp
     setup=await A.evaluate("""(sp)=>{const ad=o=>{const s=addStruct(Object.assign({r:0,own:1},o));return s};
-      const T=ad({t:'ptent',x:sp.x,z:sp.z,at:Date.now()}),F1=ad({t:'fence',x:sp.x-3,z:sp.z+5}),F3=ad({t:'fence',x:sp.x+3,z:sp.z+5}),ST1=ad({t:'stash',x:sp.x+4.5,z:sp.z+1});
-      const H=ad({t:'phouse',x:sp.hx,z:sp.hz});H.el=1;const F2=ad({t:'fence',x:sp.hx+5,z:sp.hz+6}),TU=ad({t:'turret',x:sp.hx-5,z:sp.hz+6}),G=ad({t:'gen',x:sp.hx+5,z:sp.hz-1.5});G.fe=Date.now()+3600e3;
+      const T=ad({t:'pfarm',x:sp.x,z:sp.z,at:Date.now()+864e5}),F1=ad({t:'fence',x:sp.x-3,z:sp.z+5}),F3=ad({t:'fence',x:sp.x+3,z:sp.z+5}),ST1=ad({t:'stash',x:sp.x+4.5,z:sp.z+1});
+      const H=ad({t:'phouse',x:sp.hx,z:sp.hz});const F2=ad({t:'fence',x:sp.hx+5,z:sp.hz+6}),TU=ad({t:'turret',x:sp.hx-5,z:sp.hz+6}),G=ad({t:'gen',x:sp.hx+5,z:sp.hz-1.5});G.fe=Date.now()+3600e3;
       const ix=INT.x+1.5,iz=INT.z-1,ST2=ad({t:'stash',x:ix,z:iz,in:1,hk:homeKey(H),yo:INT.y-hAt(ix,iz)});if(ST2.m)ST2.m.visible=false;
       S.np111=0;S.stash={ammoS:30,fuel:12};S.hpw=S.hpw||{};S.hpw[homeKey(H)]={pw:'123456',v:1};S.bag={x:sp.x+8,z:sp.z-4,inv:{kit_wall:5,ammoS:20}};placeBag();
       pw82Solve();save();P.x=sp.x;P.z=sp.z+9;return{tu:TU.pw||0,hk:homeKey(H),n:structs.filter(s=>s.own).length}}""",sp)
@@ -77,7 +84,7 @@ async def body(c,R,errs):
     await A.wait_for_timeout(5000)
     st=await A.evaluate("""()=>{const o=JSON.parse(__raw107.get('__db107')||'{}'),B=o['bases/uA'];if(!B)return{none:1,dbOk:R107.dbOk,lb:R107.lb,la:R107.la};const js=JSON.stringify(B);
       return{L:B.L.length,T:B.T,st:B.st,bag:!!B.bag&&B.bag.i,pw:Object.values(B.pw||{}).map(p=>[p[0].length,p[1].length,p[2]]),plain:js.includes('123456'),b:B.b,n:B.n,dbOk:R107.dbOk,turPe:B.L.filter(q=>B.T[q[0]]==='turret').map(q=>q[8]>Date.now()/1000),in:B.L.filter(q=>q[4]&2).length,size:js.length}}""")
-    R['saved']=st;R['saved_ok']=not st.get('none') and st['L']>=9 and st['st']=={'ammoS':30,'fuel':12} and st['bag']=={'kit_wall':5,'ammoS':20} and st['pw']==[[16,32,1]] and not st['plain'] and st['dbOk'] is True and st['turPe']==[True] and st['in']==1
+    R['saved']=st;R['saved_ok']=not st.get('none') and st['L']>=9 and st['st']=={'ammoS':30,'fuel':12} and st['bag']=={'kit_wall':5,'ammoS':20} and st['pw']==[[16,32,1]]*2 and not st['plain'] and st['dbOk'] is True and st['turPe']==[True] and st['in']==1
     # B 가 A 기지 앞으로
     await put(Bp,sp['x']+1,sp['z']+10);await Bp.wait_for_timeout(1800)
     SEE="""()=>{const M=R107.rend.get('uA');const L=M?[...M.values()]:[];const f=t=>L.filter(s=>s.t===t);const H=f('phouse')[0],st=L.filter(s=>s.t==='stash'),bag=R107.bags.get('uA');
@@ -151,6 +158,16 @@ async def body(c,R,errs):
     # room 같이 켜도 겹쳐 안 보임(106차 presence 대신 db)
     rm=await Bp.evaluate("()=>({r106:R106.on,peers:[...R106.peers.values()].filter(r=>r.ok).map(r=>({nm:r.nm,bd:r.pres&&r.pres.bd,u:r.pres&&r.pres.u})),bs:[...R106.bs.keys()],dup:structs.filter(s=>s.r106&&!s.r107).length})")
     R['room']=rm;R['room_ok']=rm['r106'] and any(p['u']=='uA' and p['bd']==1 for p in rm['peers']) and rm['dup']==0
+    # 같은 순간에 두 사람이 열면 한 명만(112차): 같이 켠 방으로 / db 로만
+    async def both(k,ep):
+        import asyncio as aio
+        return await aio.gather(*[q.evaluate(f"()=>claim112('{k}',{ep})") for q in (A2,Bp)])
+    c1=[await both('c-t%d'%i,7) for i in range(3)]
+    for q in (A2,Bp):await q.evaluate("()=>{window.__o106=R106.on;R106.on=false}")
+    c2=[await both('c-u%d'%i,7) for i in range(4)];late=await A2.evaluate("()=>claim112('c-u0',7)"),await Bp.evaluate("()=>claim112('c-u0',7)");nxt=await A2.evaluate("()=>claim112('c-u0',8)")
+    for q in (A2,Bp):await q.evaluate("()=>{R106.on=window.__o106}")
+    le=await A2.evaluate("()=>new Promise(r=>lease112('s-uX',()=>r('open'),()=>true))");lb=await Bp.evaluate("()=>{const n=__toasts.length;let o=0;lease112('s-uX',()=>{o=1},()=>true);return new Promise(r=>setTimeout(()=>r([o,__toasts.slice(n)]),600))}")
+    R['claim']=[c1,c2,late,nxt,le,lb];R['claim_ok']=all(sorted(x)==['lost','ok'] for x in c1+c2) and sorted(late)==['lost','ok'] and le=='open' and lb[0]==0
     # 보기 권한(C): 약탈 못 함
     C=await boot(c,errs,'C','who=C&ro=1');await put(C,sp['hx']+5,sp['hz']+8);await C.wait_for_timeout(2500)
     cv=await C.evaluate("""()=>{const M=R107.rend.get('uA');const L=M?[...M.values()]:[];const F=L.find(s=>s.t==='fence');if(!F)return{n:L.length,dbOk:R107.dbOk};const h0=F.hp;R95.shooting=true;try{r95HitStruct(F,400,F.x,F.z)}finally{R95.shooting=false}
@@ -159,7 +176,7 @@ async def body(c,R,errs):
     await C.close()
     # 가짜 기지 여럿 — 계산 시간, 150m 밖은 안 만듦
     pf=await Bp.evaluate("""async(N)=>{const o=JSON.parse(__raw107.get('__db107')||'{}');let s=1;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
-      for(let i=0;i<N;i++){const cx=100+rnd()*800,cz=100+rnd()*800,L=[];for(let j=0;j<300;j++)L.push([0,Math.round((cx+rnd()*30)*10),Math.round((cz+rnd()*30)*10),0,0,0,0,0,0]);o['bases/fake'+i]={v:2,b:'f'+i,n:'가짜'+i,T:['fence'],L,st:{fuel:3},bag:null,pw:{},ack:{}}}
+      for(let i=0;i<N;i++){const cx=100+rnd()*800,cz=100+rnd()*800,L=[];for(let j=0;j<300;j++)L.push([0,Math.round((cx+rnd()*30)*10),Math.round((cz+rnd()*30)*10),0,0,0,0,0,0]);o['bases/fake'+i]={v:3,b:'f'+i,n:'가짜'+i,T:['fence'],L,st:{fuel:3},bag:null,pw:{},ack:{}}}
       __raw107.set('__db107',JSON.stringify(o));__db107deliver();await new Promise(r=>setTimeout(r,1500));
       const t0=performance.now();for(let i=0;i<5;i++){R107.rdirty=true;R107.cx=P.x;R107.cz=P.z;r107Render()}const tr=(performance.now()-t0)/5;
       let mx=0,n=0;const _u=r107Tick;let tt=0;for(let i=0;i<40;i++){const a=performance.now();r107Tick(.016);tt+=performance.now()-a}

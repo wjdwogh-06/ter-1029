@@ -9,7 +9,7 @@
 const PAW80={
  t:{
   dog: {pistol:[.16,0],smg:[.2,.22],ar:[.18,.14],burst:[.2,.22],rifle:[.06,.12],sniper:[.2,.18],shotgun:[.16,.14],crossbow:[.1,.1]},
-  plat:{pistol:[.16,0],smg:[.2,.22],ar:[.16,.12],burst:[.2,.22],rifle:[.06,.12],sniper:[.2,.16],shotgun:[.16,.12],crossbow:[.1,.1]}
+  plat:{pistol:[.16,0],smg:[.2,.22],ar:[.16,.12],burst:[.08,.22],rifle:[.06,.12],sniper:[.2,.16],shotgun:[.16,.12],crossbow:[.1,.1]}
  },
  k:.65,cur:null};
 function paw80(actor,id){const v=actor&&actor.dog&&actor.dog.v;if(!v)return null;const t=PAW80.t[v];return t?t[id]||null:null}

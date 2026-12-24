@@ -5,7 +5,7 @@ async def steps(pg):
     ev=pg.evaluate;O=lambda n:os.path.join(OUT,n)
     await ev("()=>{WX.t=1e9;WX.on=false;WX.b=0;S.time=.42;}")
     rep=await ev("""()=>{
-      const box=s=>{const d=sdef(s),c=Math.cos(s.r||0),n=Math.sin(s.r||0),P=[];const bx=d.bx*(d.s&&s.t==='ptent'?1:1),bz=d.bz;
+      const box=s=>{const d=sdef(s),c=Math.cos(s.r||0),n=Math.sin(s.r||0),P=[];const bx=d.bx*(d.s&&s.t==='phouse'?1:1),bz=d.bz;
         for(let i=0;i<=8;i++)for(const [u,v] of [[-1+i/4,-1],[-1+i/4,1],[-1,-1+i/4],[1,-1+i/4]]){const lx=u*bx,lz=v*bz;P.push([s.x+lx*c+lz*n,s.z-lx*n+lz*c])}return P};
       const inside=(s,x,z)=>{const d=sdef(s),c=Math.cos(s.r||0),n=Math.sin(s.r||0),ex=x-s.x,ez=z-s.z,lx=ex*c-ez*n,lz=ex*n+ez*c;return Math.abs(lx)<=d.bx&&Math.abs(lz)<=d.bz};
       const gap=(a,b)=>{let m=1e9;for(const [x,z] of box(a)){if(inside(b,x,z))return -1;for(const [x2,z2] of box(b))m=Math.min(m,Math.hypot(x-x2,z-z2))}for(const [x,z] of box(b))if(inside(a,x,z))return -1;return m};

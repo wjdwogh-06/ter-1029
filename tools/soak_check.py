@@ -2,7 +2,7 @@
 import random
 async def steps(pg):
     ev=pg.evaluate;random.seed(7)
-    await ev("()=>{give('rod',1);give('pistol',1);give('ammoS',200);give('kit_tent',2);give('kit_fence',10);window._bad=[];window._chk=()=>{const w=walk(P.x,P.z,.3,P);if(!isFinite(P.x)||!isFinite(P.z))_bad.push('nan');else if(w!==null&&!INT.on&&WTR.st==='land'&&!DEV.on)_bad.push('in@'+(P.x|0)+','+(P.z|0))}}")
+    await ev("()=>{give('rod',1);give('pistol',1);give('ammoS',200);give('land_home',2);give('kit_fence',10);window._bad=[];window._chk=()=>{const w=walk(P.x,P.z,.3,P);if(!isFinite(P.x)||!isFinite(P.z))_bad.push('nan');else if(w!==null&&!INT.on&&WTR.st==='land'&&!DEV.on)_bad.push('in@'+(P.x|0)+','+(P.z|0))}}")
     places=["P.x=VIL.x;P.z=VIL.z","const p=PORTS[(Math.random()*PORTS.length)|0];P.x=p.x-p.dx*6;P.z=p.z-p.dz*6","const s=SUPS[(Math.random()*SUPS.length)|0];P.x=s.x+3;P.z=s.z+6","const v=W111.v[(Math.random()*W111.v.length)|0];P.x=v.x;P.z=v.z+3","const s=FSP[(Math.random()*FSP.length)|0];P.x=s.x;P.z=s.z+4"]
     keys=['KeyW','KeyA','KeyS','KeyD']
     for step in range(160):
@@ -12,7 +12,7 @@ async def steps(pg):
             k=random.choice(keys);await ev(f"()=>{{keys.{k}=1}}");await pg.wait_for_timeout(random.randint(150,600));await ev(f"()=>{{keys.{k}=0}}")
         elif r<.62: await pg.dispatch_event('#bAtk','pointerdown',{'pointerId':5,'clientX':800,'clientY':330});await pg.wait_for_timeout(random.randint(80,500));await pg.dispatch_event('#bAtk','pointerup',{'pointerId':5,'clientX':800,'clientY':330})
         elif r<.70: await ev("()=>{panel==='bag'?closePanel():openPanel('bag')}")
-        elif r<.74: await ev("()=>{if(panel)closePanel();bmode?setBuild(null):setBuild(Math.random()<.5?'fence':'ptent')}")
+        elif r<.74: await ev("()=>{if(panel)closePanel();bmode?setBuild(null):setBuild(Math.random()<.5?'fence':'phouse')}")
         elif r<.78: await ev("()=>{S.quick[S.sel]=['pistol','rod','pistol',null][(Math.random()*4)|0]}")
         elif r<.81: await ev("()=>{S.time=Math.random()<.5?.92:.4}")
         elif r<.83: await ev("()=>{if(panel)closePanel();tryCast()}")

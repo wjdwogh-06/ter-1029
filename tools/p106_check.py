@@ -107,12 +107,12 @@ async def body(A,Bp,R,errs,b):
             # 지은 것
             await put(A,spot['x'],spot['z']);await put(Bp,spot['x']+5,spot['z']);await A.wait_for_timeout(1500)
             tx,tz=spot['x']+3,spot['z']-9
-            await Bp.evaluate(f"()=>{{const s=addStruct({{t:'ptent',x:{tx},z:{tz},r:0,own:1}});s.at=Date.now();window.__t=s;const f=addStruct({{t:'fence',x:{tx-6},z:{tz},r:0,own:1}});window.__f=f}}")
+            await Bp.evaluate(f"()=>{{const s=addStruct({{t:'phouse',x:{tx},z:{tz},r:0,own:1}});s.at=Date.now()+864e5;window.__t=s;const f=addStruct({{t:'fence',x:{tx-6},z:{tz},r:0,own:1}});window.__f=f}}")
             await A.wait_for_timeout(2600)
-            st=await A.evaluate(f"""()=>{{const t=structs.find(s=>s.r106&&s.t==='ptent'),f=structs.find(s=>s.r106&&s.t==='fence');if(!t)return null;return{{x:+t.x.toFixed(1),z:+t.z.toFixed(1),own:t.own,demo:canDemo(t),lab:sLabel(t),blk:!!blocked({tx},{tz}+.2,.42,0,1),fence:!!f,mine:structs.filter(s=>s.own).length,zmk:!!(t.zm||t.zmk||true)}}}}""")
+            st=await A.evaluate(f"""()=>{{const t=structs.find(s=>s.r106&&s.t==='phouse'),f=structs.find(s=>s.r106&&s.t==='fence');if(!t)return null;return{{x:+t.x.toFixed(1),z:+t.z.toFixed(1),own:t.own,demo:canDemo(t),lab:sLabel(t),blk:!!blocked({tx},{tz}+.2,.42,0,1),fence:!!f,mine:structs.filter(s=>s.own).length,zmk:!!(t.zm||t.zmk||true)}}}}""")
             R['build']=st;R['build_ok']=bool(st) and abs(st['x']-tx)<.11 and abs(st['z']-tz)<.11 and st['own']==0 and st['demo']==False and st['lab'] is None and st['blk'] and st['fence']
             # 남의 텐트 구역 안에 텐트 못 치기
-            R['zone_block']=await A.evaluate(f"()=>{{setBuild('ptent');const g={{x:{tx}+2,z:{tz}+2}};const w=zoneWhy?zoneWhy('ptent',g.x,g.z,0):null;setBuild(null);return w}}")
+            R['zone_block']=await A.evaluate(f"()=>{{setBuild('phouse');const g={{x:{tx}+2,z:{tz}+2}};const w=zoneWhy?zoneWhy('phouse',g.x,g.z,0):null;setBuild(null);return w}}")
             if SHOTS:
                 await A.evaluate(f"()=>{{P.x={tx};P.z={tz}+7}}");await A.wait_for_timeout(1500);await A.screenshot(path=os.path.join(OUT,'p106_tent.jpg'),type='jpeg',quality=85);await put(A,spot['x'],spot['z'])
             await Bp.evaluate("()=>{removeStruct(window.__t);removeStruct(window.__f)}");await A.wait_for_timeout(2600)

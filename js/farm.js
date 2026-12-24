@@ -9,8 +9,8 @@ const CROPS=[   /* t = 원래 자라는 시간(분, 농사 기지는 ÷2·밭은
 const FARM={sel:null,max:4,reach:2.1,n:3,im:{},t:0,dirty:1,K:{pfarm:2,field:1.5},cap:420};
 const cropIx=id=>CROPS.findIndex(c=>c.id===id),isCrop=k=>/^crop_/.test(k),isSeed=k=>/^seed_/.test(k);
 for(const c of CROPS){ITEMS['crop_'+c.id]={n:c.n,ic:'ci_'+c.id,ty:'fish',food:c.f,p:c.p,d:'농작물. 생선·농작물 자판기나 농사 기지 제작대에서 팔아요. 먹어도 돼요'};
- const tx=m=>m>=60?(m/60).toFixed(1).replace('.0','')+'시간':Math.round(m)+'분';
- ITEMS['seed_'+c.id]={n:c.n+' 씨앗',ic:'cs_'+c.id,ty:'res',p:c.sp,d:`농사 기지 땅에서 ${tx(c.t/2)}, 밭에서 ${tx(c.t/1.5)} 뒤 거둬요 · 하나에 ${c.p}동전`}}
+ const tx=m=>{m=Math.round(m);return m>=60?((m/60)|0)+'시간'+(m%60?' '+m%60+'분':''):m+'분'};
+ ITEMS['seed_'+c.id]={n:c.n+' 씨앗',ic:'cs_'+c.id,ty:'res',p:c.sp,d:`농사 기지 ${tx(c.t/2)} · 밭 ${tx(c.t/1.5)} · 팔면 ${c.p}`}}
 BUILDS.field={n:'밭',g:'fm_field',s:1,bx:1.45,bz:1.45,pass:1,hp:300,c:{},kit:'kit_field',fixR:1,tilt:.22,foot:[1.4,1.4],d:'3×3칸 밭. 씨앗을 심으면 1.5배 빨리 자라요. 한 사람에 4개까지'};
 const cropHost=s=>!!FARM.K[s.t]&&!s.in;
 
