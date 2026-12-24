@@ -38,47 +38,34 @@ function mg(parts){let n=0;parts.forEach(g=>n+=g.attributes.position.count);cons
  const B=new THREE.BufferGeometry();B.setAttribute('position',new THREE.BufferAttribute(pos,3));B.setAttribute('color',new THREE.BufferAttribute(col,3));B.computeVertexNormals();B.computeBoundingSphere();return B}
 const WOOD=0x9a6a42,WOOD2=0x7d5232,METAL=0x4d5560,METAL2=0x6b7480,OLIVE=0x5f6b3c,TAN=0xbfa77c,BRASS=0xd9a441;
 function buildProc(){
- GEO.rifle=mg([pt(ex([[-.8,-.24],[-.76,.03],[-.3,.07],[.78,.07],[.78,-.05],[-.02,-.08],[-.3,-.17],[-.6,-.32]],.1,.025),WOOD),pt(box(.085,.085,.55),METAL,[0,.115,.08]),pt(cyl(.032,.032,1.2,8),METAL,[0,.115,.75],[Math.PI/2,0,0]),
-  pt(cyl(.02,.02,.14,6),METAL2,[.08,.14,-.12],[0,0,-1.1]),pt(ico(.035),METAL2,[.14,.17,-.12]),pt(box(.02,.06,.03),METAL,[0,.17,1.3]),pt(box(.05,.03,.06),METAL,[0,.17,-.05]),pt(box(.03,.07,.14),METAL,[0,-.12,-.16]),pt(cyl(.045,.045,.06,8),METAL2,[0,.115,1.02],[Math.PI/2,0,0])]);
- GEO.pistol=mg([pt(ex([[-.16,-.36],[-.02,-.38],[.07,-.03],[-.08,-.03]],.085,.02),WOOD2),pt(box(.085,.1,.62),METAL,[0,.045,.16]),pt(box(.07,.035,.5),METAL2,[0,.11,.14]),pt(cyl(.028,.028,.1,6),METAL2,[0,.05,.5],[Math.PI/2,0,0]),pt(box(.02,.035,.03),METAL2,[0,.14,.42]),pt(box(.025,.02,.16),METAL,[0,-.1,.12]),pt(box(.025,.08,.02),METAL,[0,-.06,.2]),pt(box(.02,.06,.04),METAL2,[0,-.04,.1],[.3,0,0])]);
- GEO.smg=mg([pt(ex([[-.72,-.2],[-.7,.05],[-.24,.09],[-.24,-.03],[-.5,-.22]],.09,.022),WOOD),pt(box(.1,.13,.66),METAL,[0,.06,.12]),pt(cyl(.03,.03,.5,8),METAL,[0,.07,.68],[Math.PI/2,0,0]),pt(cyl(.05,.05,.3,8),METAL2,[0,.07,.58],[Math.PI/2,0,0]),
-  pt(box(.07,.4,.1),METAL,[0,-.22,.26],[.12,0,0]),pt(ex([[-.08,-.28],[.04,-.27],[.07,-.02],[-.05,-.02]],.08,.02),WOOD2,[0,0,-.1]),pt(box(.05,.06,.14),WOOD2,[0,-.07,.5]),pt(box(.02,.05,.03),METAL,[0,.16,.9])]);
- GEO.shotgun=mg([pt(ex([[-.74,-.24],[-.7,.03],[-.26,.07],[.2,.07],[.2,-.06],[-.02,-.08],[-.28,-.17],[-.56,-.31]],.1,.025),WOOD2),pt(box(.09,.11,.4),METAL,[0,.1,.1]),pt(cyl(.04,.04,1.0,8),METAL,[0,.13,.75],[Math.PI/2,0,0]),pt(cyl(.035,.035,.72,8),METAL2,[0,.04,.6],[Math.PI/2,0,0]),pt(cyl(.06,.06,.3,8),WOOD,[0,.04,.62],[Math.PI/2,0,0])]);
- GEO.mggun=mg([pt(box(.16,.18,.8),METAL,[0,0,-.05]),pt(cyl(.075,.075,.85,8),METAL2,[0,.02,.75],[Math.PI/2,0,0]),pt(cyl(.045,.055,.14,8),METAL,[0,.02,1.22],[Math.PI/2,0,0]),pt(box(.2,.24,.3),OLIVE,[-.2,-.04,.05]),pt(box(.05,.05,.3),BRASS,[-.08,.06,.05]),
-  pt(box(.04,.14,.04),WOOD2,[-.07,-.02,-.52]),pt(box(.04,.14,.04),WOOD2,[.07,-.02,-.52]),pt(box(.03,.08,.03),METAL,[0,.14,.3]),pt(cyl(.09,.09,.05,8),METAL,[0,.02,.4],[Math.PI/2,0,0]),pt(cyl(.09,.09,.05,8),METAL,[0,.02,.7],[Math.PI/2,0,0]),pt(cyl(.09,.09,.05,8),METAL,[0,.02,1.0],[Math.PI/2,0,0])]);
+ 
+ 
+ 
+ 
+ 
  const sack=(x,y,z,r,c)=>pt(ico(.5,1),c,[x,y,z],[0,r,0],[.56,.3,.36]);const sb=[];
- for(let row=0;row<4;row++){const n=row%2?3:4;for(let i=0;i<n;i++)sb.push(sack(-1+(i+.5)*(2/n)+(row%2?0:0),.17+row*.3,(row%2?.03:-.03),(i*7+row*3)%5*.08-.16,[0xc4ad82,0xb9a077,0xcdb68c][(i+row)%3]))}GEO.sandbag=mg(sb);
+ for(let row=0;row<4;row++){const n=row%2?3:4;for(let i=0;i<n;i++)sb.push(sack(-1+(i+.5)*(2/n)+(row%2?0:0),.17+row*.3,(row%2?.03:-.03),(i*7+row*3)%5*.08-.16,[0xc4ad82,0xb9a077,0xcdb68c][(i+row)%3]))}
  const nest=[];for(let a=0;a<7;a++){const an=-.35+a*.64,x=Math.sin(an)*1.25,z=Math.cos(an)*1.25;for(let r=0;r<3;r++)nest.push(pt(ico(.5,1),[0xc4ad82,0xb9a077,0xcdb68c][(a+r)%3],[x*(1-r*.02),.17+r*.3,z*(1-r*.02)],[0,an+1.57+(r%2?.3:0),0],[.56,.3,.36]))}
- for(const a of[0,2.09,4.19])nest.push(pt(cyl(.035,.035,1.1,6),METAL,[Math.sin(a)*.3,.5,Math.cos(a)*.3],[Math.cos(a)*.5,0,-Math.sin(a)*.5]));nest.push(pt(cyl(.1,.1,.1,8),METAL2,[0,1.0,0]),pt(box(.5,.3,.34),OLIVE,[-.75,.15,-.3],[0,.4,0]),pt(box(.5,.3,.34),OLIVE,[-.2,.15,-.75],[0,-.2,0]));GEO.mgnest=mg(nest);
+ for(const a of[0,2.09,4.19])nest.push(pt(cyl(.035,.035,1.1,6),METAL,[Math.sin(a)*.3,.5,Math.cos(a)*.3],[Math.cos(a)*.5,0,-Math.sin(a)*.5]));nest.push(pt(cyl(.1,.1,.1,8),METAL2,[0,1.0,0]),pt(box(.5,.3,.34),OLIVE,[-.75,.15,-.3],[0,.4,0]),pt(box(.5,.3,.34),OLIVE,[-.2,.15,-.75],[0,-.2,0]));
  GEO.helmet=mg([pt(new THREE.SphereGeometry(.57,10,5,0,6.3,0,1.5),OLIVE,[0,0,0],0,[1,.8,1.08]),pt(cyl(.6,.64,.06,12),0x55603a,[0,.02,.02],0,[1,1,1.08])]);
  GEO.grenade=mg([pt(cyl(.1,.1,.24,8),OLIVE,[0,.36,0]),pt(cyl(.035,.035,.42,6),WOOD,[0,.05,0]),pt(cyl(.05,.05,.04,6),METAL,[0,-.16,0])]);
  GEO.ammoS=mg([pt(box(.34,.2,.24),0xb0895a),pt(box(.35,.07,.25),0x8a6a42,[0,.07,0]),...[-.1,0,.1].map(x=>pt(cyl(.035,.035,.16,6),BRASS,[x,.19,0])),...[-.1,0,.1].map(x=>pt(cone(.035,.07,6),0xb87333,[x,.3,0]))]);
- GEO.ammoL=mg([pt(box(.46,.3,.22),OLIVE),pt(box(.47,.05,.23),0x4b552f,[0,.15,0]),pt(box(.2,.03,.04),METAL,[0,.22,0]),...[-.16,-.05,.06,.17].map(x=>pt(cyl(.03,.03,.24,6),BRASS,[x,.3,.02],[.3,0,0])),...[-.16,-.05,.06,.17].map(x=>pt(cone(.03,.1,6),0xb87333,[x,.46,.07],[.3,0,0]))]);
+ 
  GEO.can=mg([pt(cyl(.16,.16,.26,10),0xc9cfd6),pt(cyl(.165,.165,.14,10),0xc94f3d),pt(cyl(.165,.165,.03,10),0xf3e3ae,[0,.02,0]),pt(cyl(.15,.15,.02,10),0xaab2bb,[0,.14,0])]);
- GEO.bandage=mg([pt(cyl(.16,.16,.26,10),0xf4f1ea,[0,0,0],[0,0,1.57]),pt(cyl(.05,.05,.27,8),0xd9d2c4,[0,0,0],[0,0,1.57]),pt(box(.02,.12,.04),0xd9534f,[0,.165,0],[.0,0,0]),pt(box(.02,.04,.12),0xd9534f,[0,.165,0])]);
- GEO.scrap=mg([pt(box(.7,.08,.5),0x7d8794,[0,.1,0],[.2,.3,.1]),pt(box(.5,.06,.6),0x9a5a3a,[.15,.2,.1],[-.3,.8,.2]),pt(cyl(.2,.2,.07,8),0x6b7480,[-.2,.3,.1],[1.1,0,.3]),pt(cyl(.05,.05,.8,6),0x8a929c,[.1,.28,-.15],[1.3,.5,0]),pt(box(.3,.25,.3),0x8f5a3c,[-.25,.14,-.2],[0,.4,0]),pt(cyl(.13,.13,.05,6),0xa9b2bb,[.3,.35,.2],[.9,0,0])]);
- GEO.cloth=mg([pt(box(.5,.07,.4),0xcbbd9a,[0,.04,0]),pt(box(.48,.07,.38),0x9aa56f,[.01,.11,0],[0,.08,0]),pt(box(.46,.07,.36),0xd9cdb0,[0,.18,.01],[0,-.06,0])]);
+ 
+ 
+ 
  GEO.bush=mg([pt(ico(.62),0x3f8f5a,[-.32,.42,0]),pt(ico(.6),0x4c9d63,[.34,.42,.1]),pt(ico(.66),0x45965e,[0,.66,-.1])]);
  GEO.berries=mg([[-.5,.6,.38],[.3,.5,.56],[.62,.72,.1],[-.05,.98,.4],[-.72,.42,-.05],[.12,.62,-.62],[.5,.3,.42]].map(p=>pt(ico(.12),0xe2473c,p)));
- const fp=[];for(let a=0;a<10;a++)fp.push(pt(new THREE.DodecahedronGeometry(.19),a%2?0x9aa1a8:0x858c94,[Math.cos(a*.628)*.75,.08,Math.sin(a*.628)*.75],[a,a*2,0]));for(let a=0;a<4;a++)fp.push(pt(cyl(.1,.11,1.2,6),0x6b4426,[0,.12,0],[Math.PI/2,0,a*.8+.3]));GEO.firepit=mg(fp);
- GEO.bench=mg([pt(GEO.table_medium,null,[0,0,0],0,[1.25,.95,.75]),pt(box(.3,.22,.24),METAL,[-.7,1.07,0]),pt(box(.1,.3,.1),METAL2,[-.7,1.2,0]),pt(cyl(.03,.03,.5,6),WOOD,[.3,1.0,.1],[1.57,.6,0]),pt(box(.2,.1,.1),METAL,[.5,1.0,.3],[0,.6,0]),pt(box(.36,.2,.26),OLIVE,[.75,1.06,-.2],[0,-.3,0]),pt(box(2.5,.9,.06),WOOD2,[0,1.45,-.74]),pt(box(.08,2.0,.08),WOOD2,[-1.2,1,-.74]),pt(box(.08,2.0,.08),WOOD2,[1.2,1,-.74])]);
- GEO.fence=pt(GEO.fence_wood_straight,null,[1.74,0,0],[0,Math.PI/2,0],[1.74,1.9,1.74]);GEO.fence.translate(0,0,0);GEO.fence.computeBoundingBox();{const bb=GEO.fence.boundingBox;GEO.fence.translate(-(bb.min.x+bb.max.x)/2,-bb.min.y,-(bb.min.z+bb.max.z)/2)}
- GEO.wallB=pt(GEO.wall_straight,null,[0,0,0],0,[1,2.0,1]);BUILDS.wall.g='wallB';GEO.gateB=pt(GEO.wall_straight_gate,null,[0,0,0],0,[1,2.0,1]);
- {const sp=[pt(box(1.7,.08,1.7),WOOD2,[0,.05,0]),pt(box(1.8,.06,.14),WOOD,[0,.1,.6]),pt(box(1.8,.06,.14),WOOD,[0,.1,-.6])];for(let i=0;i<4;i++)for(let j=0;j<4;j++)sp.push(pt(cone(.09,.5,5),(i+j)%2?METAL2:0x9aa3ad,[-.6+i*.4,.33,-.6+j*.4],[(hash(i,j,3)-.5)*.3,0,(hash(j,i,4)-.5)*.3]));GEO.spike=mg(sp)}
- GEO.gen=mg([pt(box(1.3,.7,.8),OLIVE,[0,.55,0]),pt(box(1.5,.1,.12),METAL,[0,.1,.34]),pt(box(1.5,.1,.12),METAL,[0,.1,-.34]),pt(cyl(.26,.26,.7,10),0x3d4436,[.2,.62,0],[Math.PI/2,0,0]),pt(cyl(.06,.06,.7,6),METAL,[-.45,1.15,.2]),pt(cyl(.09,.07,.14,6),0x2b2b2b,[-.45,1.5,.2]),pt(box(.3,.2,.04),BRASS,[-.3,.6,.41]),pt(cyl(.12,.12,.1,8),0xc94f3d,[.45,.95,.15]),pt(box(.5,.06,.5),0x4b552f,[.1,.93,0])]);
- GEO.slbase=mg([...[0,2.09,4.19].map(a=>pt(cyl(.05,.06,2.3,6),METAL,[Math.sin(a)*.42,1.1,Math.cos(a)*.42],[Math.cos(a)*.36,0,-Math.sin(a)*.36])),pt(cyl(.16,.16,.12,8),METAL2,[0,2.2,0]),pt(box(.5,.3,.36),OLIVE,[0,.15,0])]);
- GEO.slhead=mg([pt(cyl(.42,.38,.7,12),0x5b6650,[0,.25,.05],[Math.PI/2,0,0]),pt(cyl(.44,.44,.08,12),0x2c3128,[0,.25,.42],[Math.PI/2,0,0]),pt(cyl(.38,.38,.03,12),0xfff2b0,[0,.25,.45],[Math.PI/2,0,0]),pt(cyl(.2,.32,.2,10),0x5b6650,[0,.25,-.4],[Math.PI/2,0,0]),pt(box(.08,.5,.12),0x4b552f,[.5,.1,0]),pt(box(.08,.5,.12),0x4b552f,[-.5,.1,0]),pt(box(1.08,.08,.14),0x4b552f,[0,-.15,0])]);
- {/* sea lighthouse: stone plinth, tapered white tower with red bands, bracketed gallery, glazed lantern room */
-  const W=0xf3f0e7,RD=0xc9443a,DK=0x3d444e,ST=0x8f8e86,ST2=0x7a7972,p=[pt(cyl(3.05,3.3,.5,8),ST2,[0,.25,0]),pt(cyl(2.7,2.9,.4,8),ST,[0,.68,0]),pt(cyl(2.36,2.5,.5,12),RD,[0,1.1,0])];
-  const R=y=>2.3-(y-.9)*.085;for(let k=0;k<5;k++){const y0=1.35+k*1.66;p.push(pt(cyl(R(y0+1.66),R(y0),1.66,12),k%2?RD:W,[0,y0+.83,0]))}
-  p.push(pt(cyl(1.7,1.55,.3,12),DK,[0,9.78,0]),pt(cyl(2.45,2.3,.16,12),DK,[0,10,0]),pt(new THREE.TorusGeometry(2.32,.045,4,16),DK,[0,10.72,0],[Math.PI/2,0,0]),pt(new THREE.TorusGeometry(2.32,.03,4,16),DK,[0,10.4,0],[Math.PI/2,0,0]));
-  for(let a=0;a<12;a++){const c=Math.cos(a*.5236),sn=Math.sin(a*.5236);p.push(pt(cyl(.035,.035,.7,4),DK,[c*2.32,10.4,sn*2.32]));if(a%2===0)p.push(pt(box(.1,.42,.5),DK,[c*1.95,9.72,sn*1.95],[0,-a*.5236+Math.PI/2,0]))}
-  p.push(pt(cyl(1.18,1.25,.3,8),W,[0,10.22,0]),pt(cyl(1.05,1.05,1.3,8),0xffe9a0,[0,11,0]),pt(cyl(1.3,1.18,.14,8),DK,[0,11.7,0]),pt(cone(1.42,1.15,8),RD,[0,12.33,0]),pt(ico(.2),DK,[0,13,0]),pt(cyl(.025,.025,.8,4),DK,[0,13.4,0]));
-  for(let a=0;a<8;a++)p.push(pt(box(.07,1.3,.07),DK,[Math.cos(a*.785+.39)*1.07,11,Math.sin(a*.785+.39)*1.07]));
-  p.push(pt(box(1.5,2.3,.3),ST,[0,2,2.22]),pt(box(1.02,1.75,.14),0x5a3d25,[0,1.82,2.36]),pt(box(.08,1.75,.16),0x3f2a18,[0,1.82,2.38]),pt(cyl(.07,.07,.06,6),0xd9a441,[.3,1.8,2.45],[Math.PI/2,0,0]),pt(box(1.7,.2,.5),ST2,[0,3.2,2.25]),pt(box(1.9,.22,1.1),ST,[0,.78,2.95]),pt(box(2.2,.22,1.2),ST2,[0,.5,3.5]),pt(box(2.5,.22,1.2),ST,[0,.2,4]));
-  for(const[y,a]of[[4.6,0],[6.6,1.9],[8.2,-1.4],[5.4,3.5]]){const r=R(y)+.02,c=Math.sin(a),k=Math.cos(a);p.push(pt(box(.62,.9,.14),ST,[c*r,y,k*r],[0,a,0]),pt(box(.4,.66,.16),0x2f3a48,[c*(r+.02),y,k*(r+.02)],[0,a,0]))}
-  p.push(pt(cyl(.09,.09,.9,6),0x4d5560,[-2.2,1.33,1.6]),pt(box(.28,.3,.28),0xffd98a,[-2.2,1.9,1.6]),pt(cone(.26,.2,4),DK,[-2.2,2.15,1.6],[0,.785,0]));GEO.lighthouse=mg(p)}
- GEO.bunker=mg([pt(box(4.6,1.9,3.6),0x8f948e,[0,.95,0]),pt(box(5,.3,4),0x7a7f79,[0,2.0,0]),pt(ico(2.6,1),0x5f9c48,[0,1.3,-2.3],0,[1.3,.55,.8]),pt(ico(2.2,1),0x6aa64f,[-2.9,.9,-.4],0,[.6,.6,1.1]),pt(ico(2.2,1),0x5f9c48,[2.9,.9,-.4],0,[.6,.6,1.1]),pt(box(1.5,1.5,.14),0x3f4650,[0,.8,1.84]),pt(box(.12,1.5,.16),0x2a2f36,[0,.8,1.88]),pt(cyl(.16,.16,.08,10),0xd9a441,[.35,.85,1.93],[Math.PI/2,0,0]),pt(box(1.9,.2,.3),0x6b706a,[0,1.68,1.86]),pt(cyl(.14,.14,1,6),0x4d5560,[1.6,2.6,-.8]),pt(cyl(.2,.14,.16,6),0x3a4048,[1.6,3.15,-.8]),pt(box(.5,.34,.04),0xe8c43a,[-1.5,1.2,1.82]),pt(box(.3,.05,.05),0x1c1c1c,[-1.5,1.2,1.85],[0,0,.78]),pt(box(.3,.05,.05),0x1c1c1c,[-1.5,1.2,1.85],[0,0,-.78])]);
+ const fp=[];for(let a=0;a<10;a++)fp.push(pt(new THREE.DodecahedronGeometry(.19),a%2?0x9aa1a8:0x858c94,[Math.cos(a*.628)*.75,.08,Math.sin(a*.628)*.75],[a,a*2,0]));for(let a=0;a<4;a++)fp.push(pt(cyl(.1,.11,1.2,6),0x6b4426,[0,.12,0],[Math.PI/2,0,a*.8+.3]));
+ 
+ BUILDS.wall.g='wallB';
+ 
+ 
+ 
+ 
+ 
+ 
  const oc=(r,h)=>new THREE.ConeGeometry(r,h,3,1,true);GEO.tuft=mg([[0,0,.25,.0],[.13,.05,.35,2.1],[-.1,-.09,-.32,4.2],[.02,.14,-.3,1.2]].map(([x,z,l,r],i)=>pt(oc(.075,.52+i*.06),i%2?0x6fae4e:0x5a9a44,[x,.26,z],[l,r,-l*.6])));
  FLW=[0xf6f2e8,0xf2d24a,0xe58fb2,0x9a8be0].map(c=>mg([pt(oc(.022,.36),0x4f8a40,[0,.18,0]),pt(new THREE.OctahedronGeometry(.1),c,[0,.4,0],[0,.6,0],[1,.55,1]),pt(oc(.06,.2),0x5a9a44,[.08,.1,0],[0,0,-.9])]));
  GEO.peb=mg([pt(ico(.2),0x9a9a92,[0,.06,0],[.4,.2,0],[1,.55,1.2])]);
@@ -92,9 +79,7 @@ function buildProc(){
   GEO.tbrl=mg([pt(cyl(.04,.04,.86,8),GUN,[0,0,.43],[Math.PI/2,0,0]),pt(cyl(.078,.078,.44,8),METAL,[0,0,.27],[Math.PI/2,0,0]),pt(cyl(.086,.086,.04,8),METAL2,[0,0,.08],[Math.PI/2,0,0]),pt(cyl(.086,.086,.04,8),METAL2,[0,0,.27],[Math.PI/2,0,0]),pt(cyl(.086,.086,.04,8),METAL2,[0,0,.47],[Math.PI/2,0,0]),pt(cyl(.085,.065,.14,8),0x1c1c1c,[0,0,.84],[Math.PI/2,0,0]),pt(box(.02,.06,.06),METAL2,[0,.07,.6])])}
  /* ---- modern gear (20~21세기): composite hatchet, dome tent, rugged storage case ---- */
  {const BK=0x23262b,OR=0xe8742a,ST=0x50565e,EDGE=0xd3d8de;
-  GEO.axe_m=mg([pt(box(.07,1.1,.055),BK,[0,.33,0]),pt(box(.092,.52,.074),OR,[.004,.02,0]),pt(box(.1,.035,.078),BK,[.004,.29,0]),pt(box(.13,.09,.08),BK,[-.025,-.25,0],[0,0,.35]),pt(box(.098,.06,.078),BK,[.004,-.17,0]),
-   pt(ex([[-.06,.75],[-.3,.69],[-.44,.66],[-.47,.86],[-.44,1.04],[-.3,1.01],[-.06,.95]],.045,.008),ST,[0,0,0],[0,Math.PI/2,0]),pt(ex([[-.42,.665],[-.47,.66],[-.5,.86],[-.47,1.06],[-.42,1.04],[-.44,.86]],.03,.006),EDGE,[0,0,0],[0,Math.PI/2,0]),
-   pt(box(.16,.26,.085),BK,[.02,.85,0]),pt(box(.09,.12,.075),ST,[.13,.85,0]),pt(box(.02,.16,.09),OR,[-.07,.85,0])]);
+  
   const TN=0x2f8a72,TN2=0x277664,FLY=0xe8742a,GR=0x454a52,p=[pt(box(2.7,.04,2.5),GR,[0,.02,0])];
   p.push(pt(new THREE.SphereGeometry(1.25,8,3,0,Math.PI*2,0,Math.PI/2),TN,[0,.03,0],[0,Math.PI/8,0],[1.05,1.12,1]));
   p.push(pt(new THREE.SphereGeometry(1.27,8,1,0,Math.PI*2,Math.PI*.38,Math.PI*.12),TN2,[0,.03,0],[0,Math.PI/8,0],[1.05,1.12,1]));
@@ -108,9 +93,9 @@ function buildProc(){
   for(const x of[-.73,.73])q.push(pt(box(.05,.05,.38),BK,[x,.56,0]),pt(box(.04,.12,.05),BK,[x,.5,.17]),pt(box(.04,.12,.05),BK,[x,.5,-.17]));
   for(const x of[-.7,.7])for(const z of[-.5,.5])q.push(pt(box(.1,.2,.1),BK,[x,.75,z]));q.push(pt(box(.36,.1,.01),0xe8d47a,[-.21,.3,.485]),pt(box(.1,.1,.01),0xe8d47a,[.2,.3,.485]));
   GEO.mstash=mg(q)}
- GEO.mine=mg([pt(cyl(.34,.4,.14,10),OLIVE,[0,.07,0]),pt(cyl(.36,.36,.03,10),0x4b552f,[0,.11,0]),pt(cyl(.1,.1,.07,8),METAL,[0,.17,0]),pt(box(.06,.03,.2),BRASS,[.2,.15,0])]);
- {const sp=[];for(let a=0;a<14;a++){const an=a*.449,rr=4.3+hash(a,3,8)*.6;sp.push(pt(new THREE.DodecahedronGeometry(.5+hash(a,1,8)*.5),a%2?0x4a4e57:0x3c4049,[Math.cos(an)*rr,.15,Math.sin(an)*rr],[a,a*2,0],[1,.7,1]))}GEO.pool=mg(sp)}
- GEO.dockp=mg([...Array.from({length:14},(_,i)=>pt(box(2.4,.12,.5),i%3?0xb98556:0x8d5f3b,[(hash(i,1,4)-.5)*.12,.7,i*.56],[0,(hash(i,2,4)-.5)*.06,0])),...[[-1.1,.3],[1.1,.3],[-1.1,3.9],[1.1,3.9],[-1.1,7.5],[1.1,7.5]].map(p=>pt(cyl(.13,.15,3,7),0x8d5f3b,[p[0],-.5,p[1]]))]);
+ 
+ 
+ 
  for(const k in GEO)if(!GEO[k].boundingSphere)GEO[k].computeBoundingSphere()}
 /* terrain + water */
 let terrain=null,water=null,hTex=null;
@@ -195,11 +180,9 @@ function addStruct(s){const d=sdef(s),g=new THREE.Group();const m=mesh(GEO[d.g])
  if(d.lamp){const gl=glow(0xffc46a,3.6,.6);gl.position.set(0,d.lamp,.48);gl.visible=false;g.add(gl);PLAMPS.push(gl);s.fl=[];lightsrc.push(s)}
  if(s.t==='fire'){s.fl=flames(g,0,1.1);lightsrc.push(s)}if(s.t==='torch'){s.fl=[];const gl=glow(0xff8a3a,3.5,.35);gl.position.y=1.8;g.add(gl);lightsrc.push(s)}
  if(s.t==='spring'){const d2=new THREE.Mesh(new THREE.CircleGeometry(4.3,24),new THREE.MeshBasicMaterial({color:new THREE.Color(.25,.85,.9),transparent:true,opacity:.82}));d2.rotation.x=-Math.PI/2;d2.position.y=.14;g.add(d2);s.steam=[];for(let i=0;i<7;i++){const sp=glow(0xffffff,4.5,.16);sp.material.blending=THREE.NormalBlending;sp.position.set(Math.cos(i*2.3)*2.4,1+i*.6,Math.sin(i*2.3)*2.4);sp.userData.p=i/7;g.add(sp);s.steam.push(sp)}warmsrc.push(s)}
- if(s.t==='slight'){s.head=mesh(GEO.slhead,MATT);s.head.position.y=2.3;g.add(s.head);const b=new THREE.Mesh(new THREE.ConeGeometry(2.6,13,14,1,true),new THREE.MeshBasicMaterial({color:0xfff2c8,transparent:true,opacity:.16,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));b.geometry.translate(0,-6.5,0);b.rotation.x=-Math.PI/2+.16;b.position.set(0,.25,.45);s.head.add(b);s.beam=b;b.visible=false}
  if(s.t==='gen')s.fuel=s.fuel||0;
  if(d.tur){const T=d.tur,h=new THREE.Group();h.position.y=1.17;g.add(h);h.add(mesh(GEO[T.head],MATT));const b=mesh(GEO[T.brl],MATT);b.position.set(0,.24,T.bz);h.add(b);const L=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0x55ff77,fog:false}));L.position.set(.14,.66,.02);h.add(L);const fl=glow(0xffc46a,1.5,.95);fl.position.set(0,.24,T.bz+(T.fl||.75));fl.visible=false;h.add(fl);
   Object.assign(s,{head:h,brl:b,lamp:L,flash:fl,cd:0,rec:0,spin:0,flT:0,dep:s.fresh?0:1,ammo:s.ammo||0,scanP:Math.random()*6})}
- if(s.t==='mg'){s.gun=mesh(GEO.mggun);s.gun.position.y=1.12;g.add(s.gun);s.cd=0;s.ammo=s.ammo||0}
  if(s.hp===undefined)s.hp=d.hp||1e9;s.max=d.hp||1e9;s.m=g;scene.add(g);structs.push(s);return s}
 function removeStruct(s){scene.remove(s.m);const i=structs.indexOf(s);if(i>=0)structs.splice(i,1);const j=lightsrc.indexOf(s);if(j>=0)lightsrc.splice(j,1)}
 function inStruct(s,x,z,r){   /* s.open: 열린 문(places.js) */const dx=x-s.x,dz=z-s.z;if(dx*dx+dz*dz>36||s.open)return false;const d=sdef(s);if(d.pass)return false;const c=Math.cos(s.r||0),sn=Math.sin(s.r||0),lx=dx*c-dz*sn,lz=dx*sn+dz*c,qx=clamp(lx,-d.bx,d.bx),qz=clamp(lz,-d.bz,d.bz);return (lx-qx)**2+(lz-qz)**2<r*r}

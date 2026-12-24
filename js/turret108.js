@@ -77,7 +77,7 @@ function t108Geo(){T108.old={tbase:GEO.tbase,thead:GEO.thead,tbrl:GEO.tbrl,teye:
  const B=BUILDS.turret;if(B){B.bx=B.bz=.7;B.ic='tur108_full';if(B.tur){B.tur.bz=T108.GUN[2];B.tur.fl=T108.MUZ}}}
 {const _bp=buildProc;buildProc=function(){const r=_bp.apply(this,arguments);try{t108Geo()}catch(e){console.error('108차 포탑 모양',e)}return r}}
 /* 아이콘: look.js가 부팅 때 makeIcons를 감싸 맨 마지막에 lkIcons(옛 포탑 합친 그림)를 부르니, lkIcons 뒤에 그려요 */
-function t108Icons(){if(!GEO.tur108_full||typeof lkIconFrom!=='function')return;ICON.turret=lkIconFrom(GEO.tur108_full,[.22,-.62,0],'build');if(ITEMS.turret_auto)ICON.turret_auto=lkIconFrom(GEO.tur108_full,[.22,-.62,0],typeof lkCatOf==='function'?lkCatOf('turret_auto'):'build')}
+function t108Icons(){for(const id of['turret','turret_auto'])lkLazy(id,()=>lkIconFrom(GEO.tur108_full,[.22,-.62,0],id==='turret'?'build':lkCatOf(id)))}
 if(typeof lkIcons==='function'){const _li=lkIcons;lkIcons=function(){const r=_li.apply(this,arguments);try{t108Icons()}catch(e){console.error('108차 포탑 그림',e)}return r}}
 {const _sb=setBuild;setBuild=function(m){const r=_sb.apply(this,arguments);try{if(m==='turret'&&ghost&&GEO.tur108_full){ghost.geometry=GEO.tur108_full;ghost.scale.setScalar((BUILDS.turret.s||1)*T108.K)}}catch(e){}return r}}
 

@@ -67,14 +67,13 @@ function buildDressGeo(){const G=0x5fa544,G2=0x4f9440,G3=0x7ab84f,GD=0x3f8f3c,WD
  GEO.tarppile=mg([pt(box(1.2,.5,.9),0x8d5f3b,[0,.25,0]),pt(box(.6,.4,.6),0x8d5f3b,[.1,.7,.05],[0,.4,0]),pt(ico(.8,1),0x66713f,[0,.42,0],0,[1.05,.86,.85]),pt(ico(.5,1),0x717c48,[.1,.74,.05],0,[.95,.7,.9]),...[[-.85,.6],[.85,.6],[-.85,-.6],[.85,-.6]].flatMap(([x,z])=>[segG([x*.7,.4,z*.7],[x*1.15,.02,z*1.2],.012,RP),pt(cone(.035,.12,4),WD2,[x*1.15,.05,z*1.2])])]);
  GEO.suplamp=mg([pt(cyl(.05,.07,2.5,6),WD2,[0,1.25,0]),pt(box(.07,.07,.6),WD2,[0,2.42,.24]),pt(box(.05,.3,.05),WD2,[0,2.26,.1],[.7,0,0]),pt(cyl(.012,.012,.16,4),IR,[0,2.32,.48]),pt(box(.2,.26,.2),0xffe9a0,[0,2.12,.48]),pt(cone(.19,.12,4),IR,[0,2.31,.48],[0,Math.PI/4,0]),pt(box(.24,.03,.24),IR,[0,1.98,.48]),pt(cyl(.1,.14,.1,6),0x4b3520,[0,.05,0])]);
  GEO.supsign=mg([pt(cyl(.055,.07,1.9,5),WD2,[0,.95,0]),pt(box(1.15,.7,.07),0xb98556,[0,1.7,.03]),pt(box(1.2,.06,.1),WD2,[0,2.06,.03]),pt(box(.4,.3,.02),OL,[0,1.7,.075]),pt(box(.44,.05,.022),OL2,[0,1.86,.076]),pt(box(.26,.04,.024),CR,[0,1.72,.08]),pt(box(.26,.04,.024),CR,[0,1.64,.08])]);
- GEO.ropefence=mg([...[-1.3,0,1.3].map(x=>pt(cyl(.05,.065,.95,5),WD2,[x,.45,0])),...[-1.3,0].flatMap(x=>[segG([x,.82,0],[x+.65,.68,0],.016,RP),segG([x+.65,.68,0],[x+1.3,.82,0],.016,RP),segG([x,.5,0],[x+.65,.4,0],.016,RP),segG([x+.65,.4,0],[x+1.3,.5,0],.016,RP)])]);
+ 
  GEO.flarecan=mg([pt(cyl(.07,.07,.26,7),0xe8622c,[0,.04,0],[1.45,0,.4]),pt(cyl(.075,.075,.05,7),IR,[.045,.05,.11],[1.45,0,.4])]);
- GEO.sbagArc=mg([-.8,0,.8].flatMap((a,i)=>{const x=Math.sin(a)*1.9,z=1.9-Math.cos(a)*1.9;return[pt(GEO.sandbag,null,[x,0,z],[0,-a,0],[.62,.9,.9])]}));
  {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(9),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(9),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(9),3));GEO.nil=g}
  Object.assign(DECO,{supply:{g:'supcrate',s:1,bx:.5,bz:.5,loot:1,og:'supcrate_open'},suplamp:{g:'suplamp',s:1,bx:.1,bz:.1,pass:1,lamp:2.12},blk:{g:'nil',s:1,bx:1.4,bz:.42},blkF:{g:'nil',s:1,bx:1.5,bz:.14}});
  /* bridge, village bits */
- GEO.planter=mg([pt(box(1.5,.36,.56),0x8d5f3b,[0,.18,0]),pt(box(1.56,.06,.62),WD2,[0,.36,0]),pt(box(1.36,.04,.42),0x4b3a26,[0,.37,0]),...[-.5,-.17,.17,.5].flatMap((x,i)=>[pt(cyl(.012,.014,.26,4),0x4f8a40,[x,.5,(i%2-.5)*.14]),pt(new THREE.OctahedronGeometry(.085),[0xe2473c,0xf2d24a,0xe58fb2,0xf6f2e8][i],[x,.65,(i%2-.5)*.14],0,[1,.65,1]),pt(ico(.1),0x5a9a44,[x+.08,.42,0],0,[1,.6,1])])]);
- GEO.haybale=mg([pt(cyl(.5,.5,.9,10),0xd9bd5a,[0,.5,0],[0,0,Math.PI/2]),pt(cyl(.51,.51,.06,10),0xb89a44,[.2,.5,0],[0,0,Math.PI/2]),pt(cyl(.51,.51,.06,10),0xb89a44,[-.2,.5,0],[0,0,Math.PI/2]),pt(cyl(.2,.2,.02,8),0xc9aa4c,[.455,.5,0],[0,0,Math.PI/2])])}
+ 
+ }
 function bridgeGeo(L){const p=[],n=Math.max(3,Math.round(L/.5));for(let i=0;i<n;i++)p.push(pt(box(2.5+(hash(i,5,3)-.5)*.12,.1,L/n-.05),i%3?0xb98556:i%2?0x9a6a42:0xa67848,[0,.76,-L/2+(i+.5)*L/n],[0,(hash(i,6,3)-.5)*.03,0]));
  for(const sx of[-1,1]){p.push(pt(box(.2,.2,L),0x6f4a2c,[sx*1.0,.62,0]),pt(box(.1,.1,L+.2),0x7a5232,[sx*1.26,1.62,0]),pt(box(.07,.07,L+.2),0x7a5232,[sx*1.26,1.2,0]));const m=Math.max(2,Math.round(L/2.4)+1);
   for(let i=0;i<m;i++){const z=-L/2+.1+i*(L-.2)/(m-1);p.push(pt(box(.14,1.1,.14),0x6f4a2c,[sx*1.26,1.18,z]),pt(box(.2,.06,.2),0x4b3520,[sx*1.26,1.75,z]),pt(cyl(.13,.15,2.6,6),0x7a5232,[sx*1.05,-.6,z]))}}return mg(p)}

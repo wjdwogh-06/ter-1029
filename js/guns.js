@@ -102,12 +102,5 @@ function gnModels(){
  /* ---------- 키트 7종: 35차와 같은 크라프트 상자 + 총마다 색 테이프 + 앞 라벨에 그 총의 실루엣(새 3D 모양을 납작하게) ---------- */
  const KR=0xcf9a5c,KRD=0xb47f45,LB=0xf7f0e3,SIL=0x3a2c26,TAPE={pistol:0x3f8fd6,rifle:0x4fa150,ar:0xf28c38,burst:0x2fb3a8,smg:0x8b5cc9,sniper:0x3b4f86,shotgun:0xe0533f};
  const RB=(w,h,d,c,p,cr=.04,bv=.022)=>pt(lkRb(w,h,d,cr,bv),c,p);
- for(const k in TAPE){const W=.9,H=.62,D2=.62,tc=TAPE[k],p=[];
-  p.push(RB(W,H,D2,KR,[0,H/2,0],.06,.035),RB(W-.04,.022,.012,KRD,[0,H-.004,0],.006,.004));
-  p.push(RB(.16,.012,D2+.012,tc,[0,H+.002,0],.005,.004),RB(.16,.16,.012,tc,[0,H-.07,D2/2+.004],.005,.004),RB(.16,.12,.012,tc,[0,H-.05,-D2/2-.004],.005,.004));
-  for(const s of[1,-1])p.push(RB(.014,.07,.2,KRD,[s*(W/2+.002),H*.68,0],.03,.006));
-  p.push(RB(.74,.36,.016,LB,[0,H*.43,D2/2+.006],.04,.006),pt(new THREE.CylinderGeometry(.04,.04,.014,16),tc,[.3,H*.43+.12,D2/2+.016],[Math.PI/2,0,0]));
-  {let s=GEO['gn_'+k].clone();s.rotateY(Math.PI/2);s.computeBoundingBox();const b=s.boundingBox,w=b.max.x-b.min.x,h=b.max.y-b.min.y,dz=b.max.z-b.min.z,sc=Math.min(.6/w,.27/h);
-   s.translate(-(b.min.x+b.max.x)/2,-(b.min.y+b.max.y)/2,-(b.min.z+b.max.z)/2);p.push(pt(s,SIL,[-.03,H*.43-.012,D2/2+.016],0,[sc,sc,.014/dz]))}
-  p.push(RB(W+.004,.03,D2+.004,KRD,[0,.015,0],.012,.008));GEO['lk_gkit_'+k]=mg(p)}}
+ }
 {const _bg=lkBuildGeo;lkBuildGeo=function(){_bg();const b0=Object.assign({},GEO);try{gnModels()}catch(e){console.error('guns: 61차 모델 실패',e)}try{lkAOnew(b0)}catch(e){}}}

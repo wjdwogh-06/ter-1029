@@ -133,20 +133,13 @@ function h82StairGeo(){const [sx,sz,hw,hd]=H82.stair,p=[],n=12,H=2.45,x1=sx+hw,x
  return mg(p)}
 
 /* ---------- 모양: 보석 · 보따리 · 키트 · 2층 집 ---------- */
-function gm82Lathe(R,seg,cl,sx){const P=[],C=[],v=(i,k)=>{const [r,y]=R[k],a=(i+(k%2)*.5)/seg*Math.PI*2;return[Math.cos(a)*r*(sx||1),y,Math.sin(a)*r]},col=new THREE.Color();
- const tri=(a,b,c,h)=>{P.push(...a,...b,...c);col.setHex(h).convertSRGBToLinear();for(let q=0;q<3;q++)C.push(col.r,col.g,col.b)};
- for(let k=0;k<R.length-1;k++)for(let i=0;i<seg;i++){const a=v(i,k),b=v(i+1,k),c=v(i,k+1),d=v(i+1,k+1),f=cl(k,i);tri(a,b,d,f[0]);tri(a,d,c,f[1])}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.computeVertexNormals();return g}
-function gm82Gem(seg,R,c,sx){const n=R.length;return gm82Lathe(R,seg,(k,i)=>{const t=k/(n-2),gl=(i*7+k*3)%11===0;if(k===n-2)return[c[3],c[3]];const base=t<.45?c[2]:t<.6?c[1]:c[0];return gl?[0xffffff,base]:[base,(i+k)%2?c[1]:base]},sx)}
 function gm82Models(){const put=(k,g)=>{g.computeBoundingSphere();GEO[k]=g},tilt=g=>{g.rotateX(-.95);g.scale(1.15,1.15,1.15);g.translate(0,.32,0);return g};
  const BR=[[0,-.36],[.34,-.04],[.4,0],[.4,.04],[.3,.15],[.2,.18],[0,.18]];   /* 둥근 브릴리언트: 아래 뾰족 → 거들 → 윗면 */
- put('gm82_ruby',tilt(gm82Gem(8,BR,[0xff6f86,0xe0334f,0x8f1022,0xff9fb0])));
- put('gm82_sapphire',tilt(gm82Gem(8,[[0,-.32],[.32,-.04],[.38,0],[.38,.05],[.28,.14],[.18,.17],[0,.17]],[0x8fb6ff,0x3366dd,0x182f80,0xb8d0ff],1.25)));
- {const g=gm82Gem(4,[[0,-.26],[.2,-.18],[.38,-.03],[.42,0],[.42,.05],[.36,.12],[.28,.16],[0,.16]],[0x8ff0c0,0x1fb36e,0x0a6a3e,0xb5ffd9],1.3);g.rotateY(Math.PI/4);put('gm82_emerald',tilt(g))}
- put('gm82_diamond',tilt(gm82Gem(12,[[0,-.4],[.38,-.05],[.44,0],[.44,.04],[.33,.15],[.24,.19],[0,.19]],[0xffffff,0xd6eeff,0x8fb8d8,0xffffff])));
- {const p=[pt(lkBoulder(.32,0x8a8796,7,[0,0,0],.5),null)],X=[[0,.0,0,.62,0],[.15,.0,.08,.48,.35],[-.16,0,.06,.44,-.4],[.05,0,-.15,.4,.2],[-.06,0,.16,.32,-.15]];
-  for(const [x,y,z,h,a] of X){const r=.075+h*.08,b=[pt(cyl(r,r,h,6),0x9b5de5,[0,h/2,0]),pt(new THREE.ConeGeometry(r,r*2.2,6),0xc39bff,[0,h+r*1.1,0])];const g=mg(b);g.rotateZ(a);g.rotateX(a*.6);g.translate(x,.12+y,z);p.push(g)}
-  const g=mg(p);put('gm82_amethyst',g)}
+ 
+ 
+ 
+ 
+ 
  /* 보따리: 둥근 천 꾸러미 + 위 매듭(귀 둘) + 물방울 무늬, 색 셋 */
  [[0xd9534f,0xb03a37],[0x3f7fd0,0x2c5fa8],[0x5bae5f,0x3f8c45]].forEach(([c,c2],i)=>{const p=[pt(new THREE.SphereGeometry(.3,14,10),c,[0,.22,0],0,[1,.72,1]),pt(cyl(.09,.13,.12,10),c2,[0,.42,0]),pt(new THREE.SphereGeometry(.08,10,8),c2,[0,.5,0])];
   for(const s of[-1,1])p.push(pt(new THREE.ConeGeometry(.08,.26,8),c,[s*.1,.58,0],[0,0,-s*.75],[1,1,.55]));

@@ -93,35 +93,7 @@ function btModels66(){
  const PI=Math.PI,H=(i,j)=>hash(i,j,66);
  const OR=0xf28c38,WH=0xf7f0e3,RD=0xe0533f,ST=0xc9d2da,ST2=0x8e99a4,RO=0xf0e2c0,WD=0xd6965a,WD2=0xb07848;
  /* ===== 설치형 미끼: 물 높이 y=0. 주황·흰 부표 + 깃대(빨간 깃발·노란 등) + 물속 철망 미끼 바구니(새우·생선 조각) + 물 위 떠 있는 미끼 조각 ===== */
- {const p=[];
-  /* 통통한 부표: 주황 몸 + 흰 띠 둘 + 위 검은 받침 */
-  p.push(SP(.36,OR,[0,.06,0],[1,.78,1],0,26,18),TO(.355,.05,WH,[0,.04,0],[PI/2,0,0],10,44),TO(.24,.035,WH,[0,.24,0],[PI/2,0,0],8,34),SP(.2,OR,[0,.27,0],[1,.45,1],0,18,10));
-  p.push(CY(.1,.13,.08,0x3b4148,[0,.33,0]),CY(.026,.026,.56,0x3b4148,[0,.64,0],0,undefined,10),CY(.055,.055,.03,0x3b4148,[0,.93,0]));
-  p.push(SP(.07,0xf7d14a,[0,1.0,0],undefined,0,14,10),CY(.075,.075,.025,0x3b4148,[0,1.06,0]));
-  {const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(.3,-.08);s.lineTo(0,-.18);s.lineTo(0,0);const g=new THREE.ExtrudeGeometry(s,{depth:.016,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelSegments:1});p.push(pt(g,RD,[.026,.9,-.008]))}
-  /* 물속: 짧은 밧줄 + 초록 그물 미끼 바구니(위아래 쇠고리) */
-  const NT=0x3aa6b0,cy=-.5;p.push(CY(.014,.014,.2,RO,[0,-.2,0],0,undefined,8));
-  for(const [y,r] of[[.16,.09],[.08,.16],[0,.19],[-.08,.16],[-.16,.09]])p.push(TO(r,.013,NT,[0,cy+y,0],[PI/2,0,0],6,26));
-  for(let i=0;i<8;i++){const a=i/8*PI*2,pts=[[0,.2],[.09,.16],[.16,.08],[.19,0],[.16,-.08],[.09,-.16],[0,-.2]];for(let j=0;j<6;j++){const A=pts[j],B=pts[j+1];p.push(lkBeam([Math.cos(a)*A[0],cy+A[1],Math.sin(a)*A[0]],[Math.cos(a)*B[0],cy+B[1],Math.sin(a)*B[0]],.02,.02,NT))}}
-  p.push(CY(.06,.06,.035,ST2,[0,cy+.2,0]),CY(.05,.05,.035,ST2,[0,cy-.2,0]));
-  for(let i=0;i<9;i++){const a=i*2.4,rr=.04+H(i,1)*.07,y=cy-.1+H(i,2)*.2;p.push(SP(.05+H(i,3)*.025,[0xe58a8a,0xf0a070,0xd36f78,0xf3c9a8][i%4],[Math.cos(a)*rr,y,Math.sin(a)*rr],[1.3,.8,1],[0,a,H(i,4)],10,8))}
-  /* 물 위 떠 있는 미끼 조각 셋 */
-  for(const [x,z,c] of[[.5,.18,0xe58a8a],[-.44,.32,0xf0a070],[.14,-.52,0xd36f78]])p.push(SP(.05,c,[x,.0,z],[1.4,.5,1],[0,x*3,0],10,6));
-  put('bt_baitbuoy',p)}
+ 
  /* ===== 작살: 자루 y축(손 = 원점), 위에 쇠 날 + 갈고리 둘, 놋쇠 고리, 빨간 띠, 뒤에 감긴 밧줄 ===== */
- {const harp=(L=1.9,K=1)=>{const y0=-.42*K,y1=y0+L,p=[];const c=(a,b,h,n=12)=>cyl(a*K,b*K,h,n);
-   p.push(pt(c(.034,.04,L-.02),WD,[0,(y0+y1)/2-.01,0]),pt(c(.05,.05,.05),0x3b2a1e,[0,y0,0]));
-   for(let k=0;k<6;k++)p.push(pt(new THREE.TorusGeometry(.043*K,.01*K,5,12),0x6b4a30,[0,-.22*K+k*.06*K,0],[PI/2,0,0]));   /* 가죽 감은 손잡이 */
-   p.push(pt(c(.046,.046,.07),RD,[0,y1-.42*K,0]),pt(c(.046,.046,.025),WH,[0,y1-.375*K,0]),pt(c(.046,.046,.025),WH,[0,y1-.465*K,0]));
-   p.push(pt(c(.05,.042,.12),0xd9a440,[0,y1-.02*K,0]),pt(c(.03,.05,.05),0xd9a440,[0,y1+.06*K,0]));   /* 놋쇠 고리 */
-   p.push(pt(c(.026,.03,.2),ST,[0,y1+.18*K,0]));
-   const tip=new THREE.Shape();tip.moveTo(-.07,0);tip.lineTo(0,.3);tip.lineTo(.07,0);tip.lineTo(.03,-.02);tip.lineTo(0,.02);tip.lineTo(-.03,-.02);tip.lineTo(-.07,0);
-   const tg=new THREE.ExtrudeGeometry(tip,{depth:.03,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2});tg.translate(0,0,-.015);
-   p.push(pt(tg,0xe6ebf0,[0,y1+.28*K,0],0,[K,K,K]));
-   for(const sx of[-1,1]){const b=new THREE.Shape();b.moveTo(0,0);b.lineTo(sx*.1,-.14);b.lineTo(sx*.03,-.06);b.lineTo(0,-.08);b.lineTo(0,0);const bg=new THREE.ExtrudeGeometry(b,{depth:.022,bevelEnabled:true,bevelThickness:.008,bevelSize:.008,bevelSegments:1});bg.translate(0,0,-.011);p.push(pt(bg,ST,[sx*.02*K,y1+.26*K,0],0,[K,K,K]))}
-   /* 뒤쪽 밧줄 타래 + 묶은 매듭 */
-   for(let k=0;k<4;k++)p.push(pt(new THREE.TorusGeometry(.11*K,.016*K,6,20),RO,[.07*K,.12*K-k*.022*K,.0],[PI/2+.15,0,.3]));
-   p.push(pt(c(.05,.05,.04),RO,[0,.2*K,0]));
-   return p};
-  put('bt_harpoon',harp());put('bt_harpoon_i',harp(1.25,1.45))}}
+ }
 {const _bg=lkBuildGeo;lkBuildGeo=function(){_bg();const b0=Object.assign({},GEO);try{btModels66()}catch(e){console.error('bait: 66차 모델 실패',e)}try{lkAOnew(b0)}catch(e){}}}

@@ -14,14 +14,6 @@ Object.assign(DECO,{
  sp_sock:{g:'sp_sock',s:1,bx:.12,bz:.12,n:'바람자루'}});
 /* ---------- 모델 ---------- */
 const SPC={olive:0x6b7a45,oliveD:0x55623a,conc:0xb9b3a7,steel:0x8d949b,dark:0x34373c,red:0xe0533f,white:0xf4f1ea,glass:0x34506a,canvas:0x7f8656,rust:0xa0603a};
-function spBooth(){const p=[pt(lkRb(1.56,.14,1.56,.03,.02),SPC.conc,[0,.07,0]),pt(lkRb(1.34,1.0,1.34,.04,.02),SPC.olive,[0,.64,0]),pt(lkRb(1.37,.09,1.37,.03,.015),SPC.white,[0,1.18,0]),
-  pt(lkRb(1.3,.56,1.3,.02,.01),SPC.glass,[0,1.5,0]),pt(lkRb(1.74,.15,1.74,.04,.02),SPC.oliveD,[0,1.86,0]),pt(lkRb(1.2,.06,1.2,.02,.01),SPC.olive,[0,1.97,0]),
-  pt(lkRb(.6,1.02,.03,.015,.01),SPC.oliveD,[.28,.64,.68]),pt(new THREE.SphereGeometry(.05,8,6),0xd9c49a,[.5,.68,.71]),pt(lkRb(.1,.1,.1,.02,.01),0xf2b84a,[0,2.07,0])];
- for(const x of[-.62,.62])for(const z of[-.62,.62])p.push(pt(lkRb(.1,.58,.1,.02,.01),SPC.olive,[x,1.5,z]));
- for(let k=0;k<5;k++)p.push(pt(lkRb(.26,.09,.012,.01,.004),k%2?SPC.white:SPC.red,[-.5+k*.25,1.18,.69]));return mg(p)}
-function spBoom(){const p=[pt(lkRb(.52,.34,.52,.05,.03),SPC.conc,[0,.17,0]),pt(lkRb(.2,1.0,.2,.04,.02),0xd8d4c8,[0,.84,0]),pt(lkRb(.34,.26,.34,.04,.02),SPC.red,[0,1.42,0])],arm=[];
- for(let k=0;k<8;k++)arm.push(pt(box(.42,.1,.1),k%2?SPC.red:SPC.white,[.21+k*.42,0,0]));arm.push(pt(lkRb(.38,.24,.2,.04,.02),SPC.dark,[-.32,0,0]),pt(cyl(.07,.07,.4,8),SPC.dark,[0,0,0],[Math.PI/2,0,0]));
- const g=mg(arm);g.rotateZ(1.2);g.translate(0,1.42,.02);p.push(g);return mg(p)}
 function spMast(){const p=[pt(lkRb(.96,.22,.96,.05,.03),SPC.conc,[0,.11,0])],L=[0,1,2].map(i=>i*Math.PI*2/3+.3),H=6.2,R0=.42,R1=.13,leg=(a,y)=>{const r=R0+(R1-R0)*y/H;return[Math.cos(a)*r,y,Math.sin(a)*r]};
  for(const a of L)for(let s=0;s<4;s++){const y0=.2+s*(H-.2)/4,y1=.2+(s+1)*(H-.2)/4;p.push(lkRod(leg(a,y0),leg(a,y1),.03,s===3?SPC.red:s===2?SPC.white:SPC.red,5))}
  for(let y=.6;y<H-.3;y+=.72)for(let i=0;i<3;i++)p.push(lkRod(leg(L[i],y),leg(L[(i+1)%3],y+.36),.012,0xb8bec4,4));
@@ -29,31 +21,7 @@ function spMast(){const p=[pt(lkRb(.96,.22,.96,.05,.03),SPC.conc,[0,.11,0])],L=[
  const dish=pt(cone(.36,.16,14),0xe8e8e2,[0,0,0],[0,0,Math.PI/2]);dish.translate(.33,4.4,0);p.push(dish,lkRod([.12,4.4,0],[.3,4.4,0],.03,SPC.steel,5));
  for(const a of L){const top=leg(a,4.9),an=[Math.cos(a)*2.7,.06,Math.sin(a)*2.7];p.push(lkRod(top,an,.009,0x55595e,4),pt(lkRb(.2,.12,.2,.03,.015),SPC.conc,an))}
  return mg(p)}
-function spCont(col){const W=4.6,H=2.25,D=2.15,p=[pt(lkRb(W,H,D,.03,.02),col,[0,H/2+.02,0])],dk=new THREE.Color(col).multiplyScalar(.82).getHex(),lt=new THREE.Color(col).lerp(new THREE.Color(0xffffff),.12).getHex();
- for(let x=-W/2+.25;x<W/2-.1;x+=.3)for(const z of[-D/2-.015,D/2+.015])p.push(pt(box(.12,H-.18,.03),dk,[x,H/2+.02,z]));
- for(let z=-D/2+.2;z<D/2-.1;z+=.3)p.push(pt(box(W-.1,.03,.1),lt,[0,H+.03,z]));
- for(const x of[-W/2,W/2])for(const y of[.1,H-.06])for(const z of[-D/2,D/2])p.push(pt(lkRb(.2,.16,.2,.03,.015),SPC.dark,[x+(x<0?.06:-.06),y,z+(z<0?.06:-.06)]));
- p.push(pt(lkRb(.02,H-.25,D-.25,.01,.005),0x2a2c2f,[W/2+.005,H/2+.02,0]));   // 열린 문 안쪽(어둠)
- for(const sd of[-1,1]){const leaf=[pt(lkRb(.06,H-.12,D/2-.04,.02,.01),col,[0,0,-sd*(D/4)])];for(let z=.15;z<D/2-.1;z+=.26)leaf.push(pt(box(.03,H-.4,.06),dk,[.035,0,-sd*z]));
-  leaf.push(lkRod([.06,-.4,-sd*.18],[.06,.6,-sd*.18],.02,SPC.steel,5),lkRod([.06,-.4,-sd*.42],[.06,.6,-sd*.42],.02,SPC.steel,5));
-  const g=mg(leaf);g.rotateY(-sd*1.9);g.translate(W/2+.02,H/2+.02,sd*D/2);p.push(g)}
- p.push(pt(lkRb(1.0,.4,.02,.02,.01),SPC.white,[-.9,1.5,D/2+.03]),pt(lkRb(.8,.08,.025,.01,.005),dk,[-.9,1.56,D/2+.04]),pt(lkRb(.6,.06,.025,.01,.005),dk,[-1.0,1.42,D/2+.04]));
- return mg(p)}
-function spTruck(){const O=SPC.olive,OD=SPC.oliveD,T=0x2a2b2d,p=[pt(lkRb(1.45,.24,4.9,.04,.02),SPC.dark,[0,.74,.1])];
- for(const z of[1.75,-.75,-1.75])for(const x of[-.93,.93]){const fl=z>1&&x<0;p.push(pt(cyl(.43,.43,.32,14),T,[x,fl?.36:.43,z],[0,0,Math.PI/2],[1,1,fl?.86:1]),pt(cyl(.19,.19,.34,10),0x6b7350,[x*1.01,fl?.36:.43,z],[0,0,Math.PI/2]))}
- p.push(pt(lkRb(1.95,1.1,1.45,.08,.04),O,[0,1.55,1.6]),pt(lkRb(1.78,.66,1.05,.08,.04),O,[0,1.18,2.72]),pt(lkRb(1.64,.5,.05,.03,.02),SPC.glass,[0,1.82,2.33],[-.12,0,0]));
- for(const x of[-.985,.985])p.push(pt(lkRb(.04,.42,.8,.02,.01),SPC.glass,[x,1.8,1.62]),pt(lkRb(.05,.18,.06,.02,.01),SPC.dark,[x*1.02,1.95,2.3]));
- p.push(pt(lkRb(2.0,.2,.16,.04,.02),SPC.dark,[0,.86,3.28]),pt(lkRb(1.3,.36,.04,.02,.01),OD,[0,1.18,3.25]));for(let k=0;k<5;k++)p.push(pt(lkRb(1.1,.03,.02,.01,.005),SPC.dark,[0,1.06+k*.07,3.27]));
- for(const x of[-.66,.66])p.push(pt(new THREE.SphereGeometry(.11,10,8),0xf2e6b0,[x,1.2,3.25],0,[1,1,.5]));
- p.push(pt(lkRb(2.0,.12,3.25,.03,.02),OD,[0,1.0,-.55]));for(const x of[-.98,.98])p.push(pt(lkRb(.08,.5,3.25,.02,.01),O,[x,1.3,-.55]));p.push(pt(lkRb(2.0,.5,.08,.02,.01),O,[0,1.3,-2.15]));
- const tarp=new THREE.CylinderGeometry(1.0,1.0,3.3,12,1,false,-Math.PI/2,Math.PI);tarp.rotateX(Math.PI/2);tarp.rotateZ(Math.PI);p.push(pt(tarp,SPC.canvas,[0,1.52,-.55],0,[1,.78,1]));
- for(const z of[-1.8,-.55,.7])p.push(pt(new THREE.TorusGeometry(1.01,.025,4,12,Math.PI),0x5c623c,[0,1.52,z],0,[1,.78,1]));
- p.push(pt(cyl(.4,.4,.28,12),T,[0,2.2,.62],[Math.PI/2,0,0]),pt(lkRb(.3,.42,.16,.04,.02),0x56603a,[1.08,1.15,.85]),pt(lkRb(.5,.03,.4,.01,.005),SPC.rust,[.3,1.52,2.8]),pt(lkRb(.3,.03,.25,.01,.005),SPC.rust,[-.5,2.11,1.5]));
- return mg(p)}
-function spSock(){const p=[pt(lkRb(.3,.12,.3,.03,.02),SPC.conc,[0,.06,0]),lkRod([0,.1,0],[0,3.3,0],.04,0xd8dcdf,6),pt(new THREE.TorusGeometry(.22,.025,4,12),SPC.dark,[.06,3.25,0],[0,Math.PI/2,0])],seg=5;
- for(let k=0;k<seg;k++){const r0=.22-k*.026,r1=.22-(k+1)*.026,g=cyl(r1,r0,.26,10,1,true);g.rotateZ(-Math.PI/2);g.translate(.2+k*.26+.13,0,0);g.rotateZ(-.28);g.translate(0,3.25,0);p.push(pt(g,k%2?SPC.white:0xf07a2a))}
- return mg(p)}
-function spModels(){GEO.sp_booth=spBooth();GEO.sp_boom=spBoom();GEO.sp_mast=spMast();GEO.sp_cont_o=spCont(0xd9792e);GEO.sp_cont_t=spCont(0x3a8f98);GEO.sp_truck=spTruck();GEO.sp_sock=spSock()}
+function spModels(){GEO.sp_mast=spMast();}
 {const _bg=lkBuildGeo;lkBuildGeo=function(){_bg();const b0=Object.assign({},GEO);try{spModels()}catch(e){console.error('supply: 54차 모델 실패',e)}try{lkAOnew(b0)}catch(e){}}}
 /* ---------- 테마(문 = 앞 +z, x는 보급지마다 좌우 뒤집힘) ----------
    cr: 상자 자리 [x,z,돌림,받침 높이], st: 부딪히는 소품 [종류,x,z,돌림], de: 보이기만 하는 소품 [모델,x,z,돌림,크기], tw: 감시탑, sb: 모래주머니 반원(가림막 있음)

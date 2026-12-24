@@ -94,10 +94,7 @@ function bfModels(){const put=(k,p,sm=40)=>{const g=mg(p);lkSmooth(g,sm);GEO[k]=
  put('lk_drink_mild',can(0x5cc9a7,0xf4f1ea,0x2f9e7c,p=>{for(const a of[.6,2.2,3.8,5.4])p.push(pt(new THREE.SphereGeometry(.03,8,6),0xf4f1ea,[Math.sin(a)*.2,.47,Math.cos(a)*.2],0,[1,1,.4]))}));
  put('lk_drink_strong',can(0x2b2b30,0xe0533f,0xffd34a,p=>{for(let i=0;i<8;i++){const a=i/8*Math.PI*2;p.push(pt(cone(.05,.14,4),i%2?0xf28c38:0xffd34a,[Math.sin(a)*.2,.44,Math.cos(a)*.2],[0,a,0]))}}));
  /* 보드카: 얼음빛 유리병 + 흰 라벨(파란 띠·눈송이) + 빨간 뚜껑 */
- {const p=[pt(cyl(.2,.2,.5,24),0xdcecf3,[0,.27,0]),pt(cyl(.13,.2,.16,24),0xdcecf3,[0,.6,0]),pt(cyl(.07,.1,.2,18),0xdcecf3,[0,.77,0]),pt(cyl(.075,.075,.1,18),0xd8443a,[0,.92,0]),pt(cyl(.08,.08,.02,18),0xb93a32,[0,.87,0]),
-   pt(cyl(.203,.203,.24,24),0xf7f3ea,[0,.3,0]),pt(cyl(.205,.205,.04,24),0x3f7fd0,[0,.43,0]),pt(cyl(.205,.205,.03,24),0x3f7fd0,[0,.19,0]),pt(cyl(.19,.19,.02,24),0xb9d6e4,[0,.03,0])];
-  for(let i=0;i<3;i++)p.push(pt(lkRb(.15,.022,.012,.008,.004),0x3f7fd0,[0,.31,.205],[0,0,i*Math.PI/3]));p.push(pt(new THREE.SphereGeometry(.022,8,6),0x3f7fd0,[0,.31,.215]));
-  for(const a of[1.2,3.4,5])p.push(pt(new THREE.SphereGeometry(.04,8,6),0xffffff,[Math.sin(a)*.19,.6+Math.cos(a)*.03,Math.cos(a)*.19],0,[1,.6,.5]));put('lk_vodka',p)}
+ 
  /* --- 모자(머리 가운데 기준, 머리 반지름 약 0.45, 정면 +z) --- */
  /* 강탈 모자: 검은 삼각 해적 모자 + 금 테 + 금화 */
  {const p=[],B=0x2b2b33,G=0xe2b13c;p.push(pt(cyl(.32,.36,.3,20),B,[0,.4,0]),pt(new THREE.SphereGeometry(.32,20,8,0,Math.PI*2,0,Math.PI/2),B,[0,.55,0],0,[1,.42,1]),pt(cyl(.365,.365,.07,20),0x9b2c2c,[0,.29,0]));
@@ -111,12 +108,7 @@ function bfModels(){const put=(k,p,sm=40)=>{const g=mg(p);lkSmooth(g,sm);GEO[k]=
   for(const [x,y,z] of [[-.12,.62,-.05],[-.2,.72,-.12],[-.26,.83,-.2]])p.push(pt(new THREE.SphereGeometry(.07,10,8),0xd8443a,[x,y,z],0,[.6,1.3,.6]));
   put('lk_hat_plunder',p,50)}
  /* 나무꾼 모자: 빨강·검정 체크 털모자 + 크림 털 테 + 귀덮개 */
- {const PL=(C,x,y,z)=>{const a=Math.atan2(x,z),u=Math.floor((a+Math.PI)/(Math.PI*2)*10),v=Math.floor((y+.2)/.11);C.setHex((u+v)%2?0xc8402f:(u%2?0x3a2626:0xa8342a))};
-  const dome=bfVC(pt(new THREE.SphereGeometry(.47,22,10,0,Math.PI*2,0,Math.PI/2),0xffffff,[0,.12,0],0,[1,.78,1.02]),PL),p=[dome];
-  const fur=0xf1e3c8;p.push(pt(new THREE.TorusGeometry(.47,.07,8,28),fur,[0,.12,0],[Math.PI/2,0,0],[1,1.02,1]));
-  for(const s of[-1,1]){p.push(bfVC(pt(lkRb(.08,.36,.36,.05,.03),0xffffff,[s*.47,-.03,-.02],[0,0,s*.1]),PL),pt(lkRb(.1,.07,.38,.03,.02),fur,[s*.49,-.2,-.02],[0,0,s*.1]))}
-  p.push(pt(lkRb(.56,.14,.08,.05,.03),fur,[0,.24,.43],[-.5,0,0]),pt(new THREE.SphereGeometry(.07,12,8),0x3a2626,[0,.5,0]));
-  put('lk_hat_lumber',p,45)}
+ 
  /* 전투 모자: 국방색 철모(얼룩) + 고글 + 턱끈 */
  {const shell=bfVC(pt(new THREE.SphereGeometry(.52,22,11,0,Math.PI*2,0,Math.PI*.52),0xffffff,[0,.1,0],0,[1,.8,1.05]),(C,x,y,z)=>{const n=Math.sin(x*9+z*4)+Math.sin(z*8-y*7)+Math.sin(y*10+x*5);C.setHex(n>1.1?0x46512c:n<-1.2?0x7d8456:0x5f6d3d)});
   const p=[shell,pt(cyl(.545,.56,.05,26),0x4f5a33,[0,.09,0],0,[1,1,1.05])];
@@ -126,12 +118,5 @@ function bfModels(){const put=(k,p,sm=40)=>{const g=mg(p);lkSmooth(g,sm);GEO[k]=
   for(const s of[-1,1])p.push(pt(lkRb(.035,.36,.04,.015,.008),0x5a4a30,[s*.46,-.08,.05],[0,0,s*.08]));
   put('lk_hat_combat',p,40)}
  /* 호박 모자: 골이 진 주황 호박 + 웃는 얼굴(노란 불빛) + 꼭지·덩굴·잎 */
- {const body=new THREE.SphereGeometry(.34,28,16),BP=body.attributes.position;for(let i=0;i<BP.count;i++){const x=BP.getX(i),y=BP.getY(i),z=BP.getZ(i),a=Math.atan2(x,z),k=1-.08*Math.pow(Math.abs(Math.sin(a*4)),.6);BP.setXYZ(i,x*k,y*.8,z*k)}body.computeVertexNormals();
-  const bd=bfVC(pt(body,0xffffff,[0,.62,0]),(C,x,y,z)=>{const a=Math.atan2(x,z-0),g=Math.pow(Math.abs(Math.sin(a*4)),.6);C.setHex(0xf28c38).lerp(new THREE.Color(0xd2601f),1-g)});const p=[bd];
-  const Y=0xffc94a,face=(s,pos,rz,sx=1,sy=1)=>{const g=new THREE.CircleGeometry(s,3);p.push(pt(g,Y,pos,[-.18,0,rz],[sx,sy,1]))};
-  face(.07,[-.12,.68,.318],Math.PI/2+.0,1,1);face(.07,[.12,.68,.318],Math.PI/2,1,1);face(.035,[0,.6,.33],-Math.PI/2,1,1);
-  {const sh=new THREE.Shape();sh.moveTo(-.19,.02);for(let i=0;i<=6;i++){const x=-.19+i*.0633;sh.lineTo(x,i%2?-.035:.0)}sh.lineTo(.19,.02);sh.quadraticCurveTo(0,-.16,-.19,.02);p.push(pt(new THREE.ShapeGeometry(sh),Y,[0,.53,.322],[-.3,0,0]))}
-  p.push(pt(cyl(.035,.055,.16,8),0x5b6b2e,[.01,.94,0],[.15,0,.1]),pt(new THREE.TorusGeometry(.07,.012,5,14,Math.PI*1.4),0x6f8a36,[.09,.9,.02],[0,.4,0]));
-  {const lf=new THREE.Shape();lf.moveTo(0,0);lf.quadraticCurveTo(.09,.06,0,.17);lf.quadraticCurveTo(-.09,.06,0,0);p.push(...bfTwoSide(pt(new THREE.ShapeGeometry(lf),0x7cae4a,[-.05,.9,.02],[-1.1,.6,.3])))}
-  put('lk_hat_pumpkin',p,40)}}
+ }
 {const _bg=lkBuildGeo;lkBuildGeo=function(){_bg();const b0=Object.assign({},GEO);try{bfModels()}catch(e){console.error('buffs: 56차 모델 실패',e)}try{lkAOnew(b0)}catch(e){}}}
