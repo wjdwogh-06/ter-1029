@@ -16,7 +16,7 @@
    - 멀티: 지금은 내 캐릭터만 바뀌어요(다른 사람에게는 원래 캐릭터로 보여요. 서버에 고른 캐릭터를 보내는 건 규칙 담당).
    ===================================================================== */
 const DOG={sel:'hero',GS:{},RIGS:{},R:null,list:[],t:0,FL:.03,NS:2};
-try{let v=localStorage.getItem('frontisle_char');if(v==='dog2')v='dog';DOG.sel=['dog','plat'].includes(v)?v:'hero'}catch(e){}   /* 58차: 예전에 고른 긴 다리 리트리버 → 리트리버, 고양이 → 탐험가 */
+try{let v=localStorage.getItem('frontisle_char');if(v==='dog2')v='dog';DOG.sel=v||'hero'}catch(e){}   /* 58차: 예전에 고른 긴 다리 리트리버 → 리트리버, 고양이 → 탐험가 */
 
 /* ---------- 작은 수학 도구 ---------- */
 function dgH(i,j,k){let h=(Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(k,1440662683))|0;h=Math.imul(h^(h>>>13),1274126177);h^=h>>>16;return (h>>>0)/4294967296}
@@ -233,7 +233,7 @@ function dgRig(v){if(DOG.RIGS[v])return DOG.RIGS[v];const R=dgRest(),V=DGV[v],DB
  for(const[n,par,x,y,z]of DB){R[n].decompose(p,q,s);W[n]=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),q.clone(),new THREE.Vector3(1,1,1));
   L[n]=par?new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().copy(W[par]).invert(),W[n]):W[n].clone();inv[n]=new THREE.Matrix4().copy(W[n]).invert()}
  return DOG.RIGS[v]={DB,W,L,inv,I,V}}
-function dgBuild(v){if(DOG.GS[v])return DOG.GS[v];const t0=performance.now(),RIG=dgRig(v),S=(RIG.V.sp==='plat'?dgShapesPlat:dgShapes)(RIG.V),parts=[];let tris=0;
+function dgBuild(v){if(DOG.GS[v])return DOG.GS[v];const t0=performance.now(),RIG=dgRig(v),S=(RIG.V.human?islShapes:RIG.V.sp==='plat'?dgShapesPlat:dgShapes)(RIG.V),parts=[];let tris=0;
  for(const k in S){const P=S[k];if(!P||!P.geo)continue;const g=P.geo.clone();g.applyMatrix4(RIG.inv[P.bone]);g.computeBoundingSphere();tris+=g.index?g.index.count/3:g.attributes.position.count/3;parts.push({k,bone:P.bone,g,pv:null,skin:false,shell:false,mat:P.mat})}
  for(const k in S){const P=S[k];if(!P||!P.F||!P.C)continue;const g=dgNets(P.F,P.C,P.b0,P.b1,P.cell,P.gloss||P.noao?null:S.all);tris+=g.index.count/3;let pv=null;
   if(P.skin)dgSkin(g,RIG.V,RIG.I,P.bodyOnly);else if(P.piv){g.translate(-P.piv[0],-P.piv[1],-P.piv[2]);pv=new THREE.Matrix4().multiplyMatrices(RIG.inv[P.bone],new THREE.Matrix4().makeTranslation(...P.piv))}else g.applyMatrix4(RIG.inv[P.bone]);
@@ -308,20 +308,11 @@ function dogTick(dt){if(!dt)return;DOG.t+=dt;if(typeof P!=='undefined'&&P.a){con
 /* ---------- 시작 화면: 캐릭터 고르기 ----------
    타이틀 화면의 [이어하기]·[새로 시작] 위에 카드 셋(가로 화면에서는 오른쪽 세로 줄). 누르면 바로 바뀌고 저장돼요(localStorage).
    그림은 각 캐릭터를 따로 그려서 만들어요. 가방의 '장비' 캐릭터 그림(#ava)도 고른 캐릭터로 바뀌어요. */
-const DGCH=[{id:'hero',n:'탐험가'},{id:'dog',n:'골든 리트리버'},{id:'plat',n:'오리너구리'}];
+/* 고르는 화면(카드·재킷 색)은 islander.js */
 function dgPortrait(v){const r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});r.outputEncoding=THREE.sRGBEncoding;r.setPixelRatio(1);r.setSize(220,220);
  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xfff2e0,0x7d6c5c,1.0));const dl=new THREE.DirectionalLight(0xfff4e4,.95);dl.position.set(2.5,4,6);sc.add(dl);
  const a=new Actor('hero');scene.remove(a.root);sc.add(a.root);a.root.rotation.y=.38;a.play('Idle',{force:1});a.mixer.update(.4);if(DGV[v])dogApply(a,v);else a.helmet();
  const pc=new THREE.PerspectiveCamera(22,1,.1,50);pc.position.set(.35,1.5,6.6);pc.lookAt(0,1.06,0);r.render(sc,pc);const url=r.domElement.toDataURL();
  if(a.dog)dogApply(a,null);sc.remove(a.root);r.dispose();if(r.forceContextLoss)r.forceContextLoss();return url}
-function dgMark(){document.querySelectorAll('#chSel .chC').forEach(b=>b.classList.toggle('on',b.dataset.c===DOG.sel))}
-function dgAva(){const im=$('ava')&&$('ava').querySelector('img');if(!im)return;if(!DOG.heroImg)DOG.heroImg=im.src;const u=DOG.sel==='hero'?DOG.heroImg:DOG.img&&DOG.img[DOG.sel];if(u)im.src=u}
 function dgSet(v){if(DOG.sel===v)return;DOG.sel=v;try{localStorage.setItem('frontisle_char',v)}catch(e){}dgMark();dgAva();try{sfx(660,.08,'triangle',.05);sfx(880,.1,'triangle',.04)}catch(e){}}
-function dgUI(){if(DOG.ui)return;const t=$('title');if(!t||t.classList.contains('hide')||typeof CH==='undefined'||!CH.hero)return;DOG.ui=1;
- const im=$('ava')&&$('ava').querySelector('img');if(im&&!DOG.heroImg)DOG.heroImg=im.src;
- const box=document.createElement('div');box.id='chSel';box.innerHTML='<div class="chT">캐릭터 고르기</div><div class="chRow">'+DGCH.map(c=>`<button class="chC" data-c="${c.id}"><span class="chI"></span><b>${c.n}</b></button>`).join('')+'</div>';
- $('survivor').append(box);box.addEventListener('click',e=>{const b=e.target.closest('.chC');if(b){e.stopPropagation();dgSet(b.dataset.c)}});dgMark();
- DOG.img={hero:DOG.heroImg};const hi=box.querySelector('[data-c="hero"] .chI');if(DOG.heroImg)hi.style.backgroundImage=`url(${DOG.heroImg})`;
- const order=['dog','plat'].sort((x,y)=>(y===DOG.sel)-(x===DOG.sel));let k=0;
- const next=()=>{const v=order[k++];if(!v){dgAva();return}try{const u=dgPortrait(v);DOG.img[v]=u;const el=box.querySelector(`[data-c="${v}"] .chI`);el.style.backgroundImage=`url(${u})`;el.classList.add('ok')}catch(err){console.warn(err)}dgAva();setTimeout(next,30)};setTimeout(next,80)}
-setInterval(dgUI,350);
+

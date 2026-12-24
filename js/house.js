@@ -9,39 +9,7 @@
    집 모양: 우리 숲 컨셉의 통나무 집. 둥근 통나무 벽 + 돌 기단 + 짙은 청록 지붕(크림색 테두리) + 앞쪽 박공(삼각형) 아래 문, 양옆 덧창 달린 창, 돌 굴뚝.
    문·정면은 +z(카메라 쪽). 롱빈터의 주황 기와 오두막·마름모 창 문과 다르게 만들었어요. */
 const HUP={on:false};let HOUSE_IC;
-function houseGeo(){const LOG=0x9c6b43,LOG2=0x8a5b37,END=0xdcb98e,RF=0x3e5c66,RF2=0x2d454d,CR=0xf2e8d2,ST=0x9b9a90,ST2=0x7d7f78,DR=0x5f3f27,GB=0xc8996a,GL=0xffdc8c,
-  p=[],gl=[],W=1.72,D=1.62,r=.16,y0=.26,dy=2*r*.94,N=7,yT=y0+N*dy,Hr=1.35,E=W+.25;
- p.push(pt(box(2*W+.62,y0,2*D+.62),ST,[0,y0/2,0]),pt(box(1.1,.13,.42),ST2,[0,.065,D+.52]));
- /* log walls: back and sides whole, front split around the door and the two windows */
- const DOOR=[-.46,.46,y0,2.02],WIN=[[-1.46,-.86,1.0,1.62],[.86,1.46,1.0,1.62]];
- for(let i=0;i<N;i++){const y=y0+r+i*dy,c1=i%2?LOG:LOG2,c2=i%2?LOG2:LOG;
-  p.push(pt(cyl(r,r,2*E,10),c2,[0,y,-D],[0,0,Math.PI/2]));
-  for(const sx of[-1,1])p.push(pt(cyl(r,r,2*D+.5,10),c1,[sx*W,y,0],[Math.PI/2,0,0]),pt(cyl(r*.84,r*.84,.02,10),END,[sx*W,y,D+.26],[Math.PI/2,0,0]),pt(cyl(r*.84,r*.84,.02,10),END,[sx*E+sx*.01,y,D],[0,0,Math.PI/2]));
-  const cut=[DOOR,...WIN].filter(o=>y+r*.5>o[2]&&y-r*.5<o[3]).sort((a,b)=>a[0]-b[0]);let x=-E;
-  for(const o of cut){if(o[0]-x>.05)p.push(pt(cyl(r,r,o[0]-x,10),c2,[(x+o[0])/2,y,D],[0,0,Math.PI/2]));x=o[1]}if(E-x>.05)p.push(pt(cyl(r,r,E-x,10),c2,[(x+E)/2,y,D],[0,0,Math.PI/2]))}
- /* door: plank panel in a cream frame, brass knob, a lantern beside it */
- p.push(pt(box(.86,1.74,.07),DR,[0,y0+.87,D+.02]));for(const x of[-.22,.22])p.push(pt(box(.025,1.62,.02),0x4a2f1c,[x,y0+.87,D+.06]));
- p.push(pt(box(.1,1.8,.22),CR,[-.51,y0+.9,D+.08]),pt(box(.1,1.8,.22),CR,[.51,y0+.9,D+.08]),pt(box(1.16,.12,.26),CR,[0,2.08,D+.08]),pt(new THREE.SphereGeometry(.045,8,6),0xd9b25a,[.28,1.14,D+.08]));
- p.push(pt(box(.05,.05,.2),0x39425a,[.78,2.02,D+.24]),pt(box(.17,.05,.17),0x39425a,[.78,2.12,D+.34]),pt(box(.15,.04,.15),0x39425a,[.78,1.88,D+.34]));gl.push(pt(box(.11,.2,.11),GL,[.78,2.0,D+.34]));
- /* windows: glowing glass, cream frame and cross, roof-coloured shutters */
- for(const sx of[-1,1]){const cx=sx*1.16;gl.push(pt(box(.6,.84,.04),GL,[cx,1.32,D+.02]));
-  p.push(pt(box(.74,.08,.2),CR,[cx,1.76,D+.1]),pt(box(.82,.09,.26),CR,[cx,.9,D+.12]),pt(box(.07,.86,.2),CR,[cx-.335,1.33,D+.1]),pt(box(.07,.86,.2),CR,[cx+.335,1.33,D+.1]),pt(box(.045,.8,.06),CR,[cx,1.33,D+.07]),pt(box(.6,.045,.06),CR,[cx,1.33,D+.07]));
-  for(const s2 of[-1,1])p.push(pt(box(.2,.86,.05),RF,[cx+s2*.46,1.33,D+.2]))}
- /* gables (front with a round vent, back plain): upright boards */
- const a=Math.atan2(Hr,W+.1),GW=W+.1;for(const z of[D+.04,-D-.04]){p.push(pt(ex([[-GW,0],[GW,0],[0,Hr]],.1,.01),GB,[0,yT,z],[0,Math.PI/2,0]));
-  for(const x of[-1.15,-.58,0,.58,1.15]){const h=Hr*(1-Math.abs(x)/GW)-.08;if(h>.1)p.push(pt(box(.025,h,.02),0xa77a4f,[x,yT+h/2,z+Math.sign(z)*.06]))}}
- p.push(pt(cyl(.2,.2,.05,14),CR,[0,yT+.6,D+.12],[Math.PI/2,0,0]),pt(cyl(.13,.13,.06,14),0x4a3524,[0,yT+.6,D+.13],[Math.PI/2,0,0]));
- /* roof: two slabs on the gable lines, overhanging; shingle lines, ridge cap, cream barge boards */
- const ov=.42,L=(GW+ov)/Math.cos(a)+.06,th=.16,ZL=2*D+.86;
- for(const s of[-1,1]){const nx=s*Math.sin(a),ny=Math.cos(a),cx=s*Math.cos(a)*(L/2-.03),cy=yT+Hr-Math.sin(a)*(L/2-.03),rot=[0,0,-s*a];
-  p.push(pt(box(L,th,ZL),RF,[cx+nx*th/2,cy+ny*th/2,0],rot));
-  for(const f of[.3,.55,.8]){const dx=s*Math.cos(a)*L*f,dyy=-Math.sin(a)*L*f;p.push(pt(box(.07,.03,ZL-.02),RF2,[dx+nx*(th+.012),yT+Hr+dyy+ny*(th+.012),0],rot))}
-  for(const z of[ZL/2+.03,-ZL/2-.03])p.push(pt(box(L+.02,.2,.07),CR,[cx+nx*th*.4,cy+ny*th*.4,z],rot))}
- p.push(pt(cyl(.11,.11,ZL+.04,8),RF2,[0,yT+Hr+th*.95,0],[Math.PI/2,0,0]));
- /* stone chimney on the back left slope */
- p.push(pt(box(.52,1.5,.52),ST,[-.95,3.35,-.62]),pt(box(.53,.06,.53),ST2,[-.95,3.5,-.62]),pt(box(.53,.06,.53),ST2,[-.95,3.85,-.62]),pt(box(.64,.12,.64),ST2,[-.95,4.14,-.62]),pt(box(.32,.02,.32),0x2a2622,[-.95,4.21,-.62]));
- const g=mg(p);if(typeof lkSmooth==='function'&&typeof LK_MOOD!=='undefined'&&LK_MOOD)lkSmooth(g,50);g.computeBoundingSphere();GEO.phouse=g;GEO.phouse_glow=mg(gl)}
-{const _bp=buildProc;buildProc=function(){_bp();try{houseGeo()}catch(e){console.error('집 모델 실패',e);GEO.phouse=GEO.mtent}}}
+/* 집 모양은 cabin.js */
 /* the windows and the door lantern glow (always a little, like the boat's windows); the lantern lights up at night */
 const HGLOW=new THREE.MeshBasicMaterial({vertexColors:true});
 {const _as=addStruct;addStruct=function(s){const r=_as(s);try{if(r&&r.t==='phouse'&&r.m&&GEO.phouse_glow){r.m.children[0].add(mesh(GEO.phouse_glow,HGLOW,false));const l=glow(0xffc46a,2.4,.6);l.position.set(.78,2.0,1.62+.34);l.visible=false;r.m.add(l);PLAMPS.push(l)}}catch(e){console.error(e)}return r}}

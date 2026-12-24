@@ -64,7 +64,7 @@ function lag105Dog(a,v){const d=a&&a.dog;if(!d||d.l105)return;const G=DOG.GS[v];
  const low=new Map();for(const p of G.parts)if(p.sg&&(p.skin||p.pv))low.set(p.g,p);
  if(!LAG105.mS)LAG105.mS=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false,skinning:true});
  if(!LAG105.mM)LAG105.mM=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
- const L=[],band=new Set(G.parts.filter(p=>p.skin&&!p.sg).map(p=>p.g));a.root.traverse(o=>{if(o.isMesh&&o.userData)L.push(o)});
+ const L=[],band=new Set(G.parts.filter(p=>p.k==='band').map(p=>p.g));a.root.traverse(o=>{if(o.isMesh&&o.userData)L.push(o)});
  for(const o of L){if(o.material===XRAY&&band.has(o.geometry)){o.visible=false;continue}   /* 반다나 실루엣은 몸 실루엣에 가려져 안 보여요 */
   const p=low.get(o.geometry);if(!p)continue;
   if(o.material===XRAY||o.material===DOG.XR){o.geometry=p.sg;LAG105.dog++;continue}          /* 건물 뒤 실루엣 */

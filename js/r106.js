@@ -127,9 +127,9 @@ function r106Upd(dt){if(!R106.on)return;
  /* 화면 안에 있는 사람만 그려요(가까운 사람부터 MAXV명) — 많이 모여도 휴대폰이 버티게 */
  vis.sort((a,b)=>a.cd-b.cd);for(let i=0;i<vis.length&&i<R106.MAXV;i++)vis[i].show=true;
  for(const R of R106.peers.values()){if(!R.show){r106Hide(R);continue}
-  if(!R.a){R.a=new Actor('hero');R.a.helmet();scene.remove(R.a.root);R.chA='hero';R.wA=null;R.animA=''}
+  if(!R.a){R.a=new Actor('hero');scene.remove(R.a.root);R.chA=null;R.wA=null;R.animA=''}
   if(R.a.root.parent!==scene)scene.add(R.a.root);
-  if(R.chA!==R.ch){try{if(R.ch==='hero')dogApply(R.a,null);else{const ns=DOG.noShell;DOG.noShell=true;try{dogApply(R.a,R.ch)}finally{DOG.noShell=ns}}}catch(e){console.error('106차 캐릭터',e)}R.chA=R.ch;R.wA=null}
+  if(R.chA!==R.ch){try{const ns=DOG.noShell,v=DGV[R.ch]?R.ch:'isl_b';DOG.noShell=true;try{dogApply(R.a,DGV[v+'_lo']?v+'_lo':v)}finally{DOG.noShell=ns}}catch(e){console.error('106차 캐릭터',e)}R.chA=R.ch;R.wA=null}
   if(R.wA!==R.w){R.a.weapon(R.w==='fist'?null:R.w);R.wA=R.w}
   const an=(R.fl&1)?'Death_A':R.anim;if(an!==R.animA){R.animA=an;if(CLIPS[an]){R.a.lock=0;R.a.play(an,{force:1,once:R106_ONCE.test(an)?1:0})}else if(R.a.cur!=='Idle'&&!CLIPS[an])R.a.play('Idle',{force:1})}
   R.a.root.position.set(R.x,R.y,R.z);R.a.root.rotation.y=R.r;R.a.mixer.update(dt);
