@@ -41,6 +41,12 @@ function drawMap0(c,span,size){c.fillStyle='#285a86';c.fillRect(0,0,size,size);c
  if(DEV.on)DEV.marks.forEach(m=>{dot(m.x,m.z,MTYPE[m.t][2],big?5:6);if(big){c.font=`800 ${12/k}px ${UIF}`;c.textAlign='left';c.lineWidth=3/k;c.strokeStyle=UIC.brn;const t=MTYPE[m.t][1]+m.n;c.strokeText(t,m.x+8/k,m.z+4/k);c.fillStyle=MTYPE[m.t][2];c.fillText(t,m.x+8/k,m.z+4/k)}});
  c.translate(P.x,P.z);c.rotate(-P.rot+Math.PI);c.fillStyle='#fff';c.strokeStyle='#1a2433';c.lineWidth=1.5/k;c.beginPath();c.moveTo(0,-9/k);c.lineTo(6/k,7/k);c.lineTo(0,3/k);c.lineTo(-6/k,7/k);c.closePath();c.fill();c.stroke();c.restore()}
 /* ---- dev mode ---- */
+/* 관리자 배치 도구(props.js·layout.js)는 관리자 모드를 켰을 때, 또는 정식 배치(assets/world-layout.json)가 비어 있지 않을 때만 받아요 → 보통 사람은 로딩이 짧아요 */
+let devToolsOn=null;
+async function devTools(force){if(devToolsOn||window.MP)return devToolsOn;let need=force||DEV.on;
+ if(!need)try{const d=await fetch('assets/world-layout.json').then(r=>r.json());need=Object.keys(d.objects||{}).length>0}catch(e){}
+ if(!need)return;return devToolsOn=(async()=>{const js=p=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=p;s.onload=ok;s.onerror=()=>no(new Error(p));document.head.appendChild(s)});
+  const g=lkBuildGeo,d=devInit;try{lkBuildGeo=()=>{};await js('js/props.js');lkBuildGeo();devInit=()=>{};await js('js/layout.js');await devInit()}catch(e){console.error('관리자 도구',e)}finally{lkBuildGeo=g;devInit=d}})()}
 let devBar=null,markG=null;
 function devInit(){devBar=document.createElement('div');devBar.id='devbar';devBar.className='pn hide';devBar.style.cssText='left:12px;top:182px;padding:8px 10px;border-radius:14px;font-size:13px;border-color:#4fc3ff;max-width:330px';
  devBar.innerHTML='<div id="devTx" style="font-weight:800;line-height:1.5;white-space:nowrap"></div><div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn" data-d="mark" style="min-height:38px;padding:8px 10px;font-size:13px;width:auto">📍 여기 표시</button><button class="btn g" data-d="type" id="devTy" style="min-height:38px;padding:8px 10px;font-size:13px;width:auto"></button><button class="btn g" data-d="sp" id="devSp" style="min-height:38px;padding:8px 10px;font-size:13px;width:auto"></button><button class="btn g" data-d="list" style="min-height:38px;padding:8px 10px;font-size:13px;width:auto">목록</button><button class="btn g" data-d="item" style="min-height:38px;padding:8px 10px;font-size:13px;width:auto;border:2px solid #7BD88F">🎁 아이템</button></div>';
@@ -133,7 +139,7 @@ $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  if(a==='sel'&&ITEMS[k].ty==='kit'){primary(k);return}if(a==='sel'){if(selItem===k&&performance.now()-selT<450)primary(k);selItem=k;selT=performance.now()}else if(a==='use')useItem(k);else if(a==='equip')primary(k);else if(a==='uneq'){S.quick[S.sel]=null;sfx(500,.05);toast('맨손이 됐어요')}else if(a==='put'||a==='get'){const n=a==='put'?invN(k):(S.stash[k]||0);if(n>0){if(a==='put'){take(k,n);S.stash[k]=(S.stash[k]||0)+n}else{delete S.stash[k];give(k,n)}sfx(600,.05)}}else if(a==='q'){const i=+b.dataset.i,j=S.quick.indexOf(k);if(j>=0)S.quick[j]=S.quick[i];S.quick[i]=k;if(WEAP[k])S.sel=i;sfx(600,.05)}
  else if(a==='build'){closePanel();if(INT.on&&k!=='demo'&&!BUILDS[k].inok){toast('밖에 나가서 지어요');return}setBuild(k);toast(k==='demo'?'철거할 건물 가까이에서 [철거]':'놓을 곳을 바라보고 [설치]');return}
  else if(a==='rsell'){const n=Math.min(+b.dataset.n,invN(k));if(n>0&&take(k,n)){const g=sellPrice(k)*n;S.coins+=g;sfx(700,.07);sfx(980,.05,'sine',.03);toast(`${ITEMS[k].n}${n>1?' ×'+n:''} 팔았어요 · +${g} 동전`)}}
- else if(a==='dev'){DEV.on=!DEV.on;buildUI();devSave();syncMarks();unstuck();toast(DEV.on?'🛠 관리자 모드 켜짐: 왼쪽 패널이나 지도에서 위치를 표시해요':'관리자 모드 꺼짐');closePanel();return}
+ else if(a==='dev'){DEV.on=!DEV.on;if(DEV.on)devTools(1);buildUI();devSave();syncMarks();unstuck();toast(DEV.on?'🛠 관리자 모드 켜짐: 왼쪽 패널이나 지도에서 위치를 표시해요':'관리자 모드 꺼짐');closePanel();return}
  else if(a==='dgive'){const n=ITEMS[k].one?1:DEV.qty;give(k,n);sfx(880,.05);toast(`${ITEMS[k].n} +${n}`);$('devGrid').innerHTML=devGrid();drawQuick();return}
  else if(a==='dqty'){DEV.qty=+k}
  else if(a==='dtool'){if(k==='coin')S.coins+=5000;else if(k==='day')S.time=.4;else if(k==='night')S.time=.92;else if(k==='rain')WX.t=0;sfx(600,.05)}
@@ -251,7 +257,7 @@ async function boot(){const L=t=>$('loadTx').textContent=t;try{initRenderer();in
  initFx();initWater();S.caught=S.caught||{};S.best=S.best||{};S.stash=S.stash||{};S.st.fish=S.st.fish||0;
  P.a=new Actor('hero');P.a.helmet();P.a.xray();P.x=S.px;P.z=S.pz;unstuck();P.a.play('Idle',{force:1});P.a.set(P.x,P.z,0);
  ring=new THREE.Mesh(new THREE.RingGeometry(.86,1,28),new THREE.MeshBasicMaterial({color:0x7BD88F,transparent:true,opacity:.9,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.visible=false;scene.add(ring);
- placeBag();await devInit();L('아이콘을 그리는 중…');await new Promise(r=>setTimeout(r,30));makeIcons();makeMap();resize();$('load').classList.add('hide');toTitle();if(typeof NET!=='undefined')NET.init();last=performance.now();requestAnimationFrame(loop)}
+ placeBag();devInit();await devTools();L('아이콘을 그리는 중…');await new Promise(r=>setTimeout(r,30));makeIcons();makeMap();resize();$('load').classList.add('hide');toTitle();if(typeof NET!=='undefined')NET.init();last=performance.now();requestAnimationFrame(loop)}
  catch(e){console.error(e);L('불러오지 못했어요: '+e.message+' — 새로고침 해주세요')}}
 /* ===== 27차(기획자): 가방 20칸 · 에너지 10칸 =====
    가방: 아이템 한 종류 = 한 칸(개수는 한 칸에 얼마든지), 모두 20칸. 꽉 찼을 때 새 종류가 들어오면 발밑에 자루로 내려놓고(5분 뒤 사라짐),
