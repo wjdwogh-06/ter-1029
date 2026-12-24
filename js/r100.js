@@ -16,12 +16,8 @@ const r100N=f=>(f/10).toFixed(1).replace('.0','');
 updSpawns=function(){};                                   /* 몹이 안 생겨요(옛 무작위·86차 몹·경계병 모두) */
 if(typeof snowSlots!=='undefined')snowSlots.length=0;    /* 동북섬 설원 사냥꾼도 */
 for(const k of Object.keys(ENEMY))delete ENEMY[k];
-{const i=DEXT.findIndex(d=>d[0]==='hunt');if(i>=0)DEXT.splice(i,1)}
-{const _dx=dexHtml;dexHtml=function(){if(typeof BAGT!=='undefined'&&(BAGT.d==='hunt'||BAGT.d==='cook'))BAGT.d='fish';return _dx.apply(this,arguments)}}
 Object.keys(ITEMS).filter(k=>ITEMS[k].trophy||/^tr_/.test(k)).forEach(r100Gone);
 r100Gone('meat');r100Gone('hat_hunter');
-if(typeof NPC94!=='undefined'){delete NPC94.hunt;for(const k in NPC94)if(Array.isArray(NPC94[k]))NPC94[k]=NPC94[k].filter(r=>ITEMS[Array.isArray(r)?r[0]:r]||/^ammo/.test(Array.isArray(r)?r[0]:r))}
-if(typeof SHOP94!=='undefined')delete SHOP94.hunt;
 if(typeof r94SpecialIds==='function'){const _f=r94SpecialIds;r94SpecialIds=function(){const L=_f.apply(this,arguments);for(const k of['att_stone','kit_mushbed'])if(ITEMS[k]&&!L.includes(k))L.push(k);return L}}
 {const st=document.createElement('style');st.textContent='[data-a="dtool"][data-k="mob"],[data-a="dtool"][data-k="raid"],[data-a="dtool"][data-k="clear"]{display:none!important}';document.head.appendChild(st)}
 /* 혹시 남아 있는 적(예전 장면)은 치워요 */
@@ -36,7 +32,6 @@ for(const k in EAT100){const it=ITEMS[k];if(!it)continue;const f=Math.max(6,Math
 /* 구운 것·양념 구이 → 예전 저장은 날것으로 */
 for(const k of Object.keys(ITEMS)){if(!/^(cf_|gr_|ss_)/.test(k))continue;const base=k.startsWith('cf_')?k.slice(1):k.slice(3);if(ITEMS[base]&&base!==k)MERGED[k]=base;r100Gone(k)}
 ['salt','pepper','sugar'].forEach(r100Gone);
-if(typeof CK91!=='undefined'){CK91.q.length=0;CK91.spice=[];CK91.ids=[]}
 {const _sl=sLabel;sLabel=function(s){if(s&&(s.t==='fire'||(typeof HEAT99!=='undefined'&&HEAT99[s.t])))return null;return _sl.apply(this,arguments)}}
 {const _ui=useItem;useItem=function(id){const it=ITEMS[id];
  if(it&&(it.ty==='fish'||EAT100[id])&&it.food>0){if(!invN(id))return;if(S.hp>=99.5){toast('⚡ 에너지가 가득해요');return}
@@ -56,11 +51,3 @@ if(typeof otWorn!=='undefined')otWorn=function(){return 0};
 {const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(let i=NOB.length-1;i>=0;i--)if(NOB[i].k==='otter')NOB.splice(i,1)}}
 if(typeof PLACES!=='undefined')for(let i=PLACES.length-1;i>=0;i--)if(PLACES[i].k==='otter')PLACES.splice(i,1);
 /* 섬이 사라져 던질 땅이 없어진 낚시 포인트(옛 섬 가운데 90m 안, 둘레 9.5m 안에 마른 땅 없음)는 빼요 */
-{const _fi=fishSpotsInit;fishSpotsInit=function(){if(!FSP.length&&typeof OTR!=='undefined'){
-  const landNear=(x,z)=>{for(let r=0;r<=9.5;r+=.5){const n=r?Math.max(12,Math.round(Math.PI*2*r/.6)):1;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;if(hAt(x+Math.cos(a)*r,z+Math.sin(a)*r)>.35)return true}}return false};
-  for(const L of[FISH_PTS_A,FISH_PTS_B])for(let i=L.length-1;i>=0;i--){const q=L[i];if(dist(q[0],q[1],OTR.x,OTR.z)<90&&!landNear(q[0],q[1])){R100.fishOut.push([q[0],q[1]]);L.splice(i,1)}}}
- return _fi.apply(this,arguments)}}
-/* 예전 저장: 낀 장비 중 없어진 것(사냥꾼 모자) 빼기 */
-{const _dr=dropRemoved;dropRemoved=function(){const got=_dr.apply(this,arguments);try{if(S&&S.eq)for(const k in S.eq)if(S.eq[k]&&!ITEMS[S.eq[k]])S.eq[k]=null}catch(e){console.warn('100차 정리',e)}return got}}
-/* 예전 저장에서 수달섬 위에 서 있었으면(이제 바다) 첫 장면에 항구 앞으로 */
-{const _up=updPlayer;updPlayer=function(dt){if(R100.ck!==S&&mode==='play'&&S){R100.ck=S;try{if(typeof OTR!=='undefined'&&!INT.on&&dist(P.x,P.z,OTR.x,OTR.z)<60&&hAt(P.x,P.z)<.3){const p=portSpawn();P.x=p.x;P.z=p.z;P.a.set(P.x,P.z,P.rot||0)}}catch(e){console.warn('100차 자리',e)}}return _up.apply(this,arguments)}}

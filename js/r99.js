@@ -138,7 +138,6 @@ if(typeof pw82Solve==='function'){const _ps=pw82Solve;pw82Solve=function(){_ps.a
 function side99(s){return s.in||typeof R97==='undefined'||R97.raw||typeof side97Ok!=='function'||side97Ok(s,P.x,P.z)}
 {const _sl=sLabel;sLabel=function(s){
   if(SEAT99[s.t])return side99(s)?'🪑 앉기':null;
-  if(HEAT99[s.t])return side99(s)?(typeof CK91!=='undefined'&&CK91.q.length?'🔥 굽는 중':'🔥 굽기'):null;
   if(s.t==='sign')return s.own?(s.txt99?'✏ 글 고치기':'✏ 글 쓰기'):null;
   if(s.t==='fnet'){const n=net99N(s);return n?`🐟 그물 걷기 · ${n}마리`:`🕸 그물 · ${Math.max(1,Math.ceil(net99Next(s)/60e3))}분 뒤`}
   if(s.t==='battery')return s.own?`🔋 배터리 · ${bat99Txt(s.bc||0)}`:null;
@@ -150,7 +149,6 @@ for(const k in HEAT99)if(typeof SIDE97!=='undefined'&&BUILDS[k])SIDE97.face[k]=1
   if(t&&t.k==='s'&&t.s){const s=t.s;
    if(isGate99(s)&&!s.in){if(inp.actEdge)gate99Toggle(s);return}
    if(SEAT99[s.t]){if(inp.actEdge)sit99Down(s);return}
-   if(HEAT99[s.t]){if(inp.actEdge){openPanel('cook');sfx(300,.06)}return}
    if(s.t==='sign'&&s.own){if(inp.actEdge){SIGN99.cur=s;openPanel('sign99')}return}
    if(s.t==='fnet'){if(inp.actEdge)net99Take(s);return}
    if(s.t==='battery'){if(inp.actEdge)toast(`🔋 저장 ${bat99Txt(s.bc||0)} / 4시간 · 전기 배선한 집 구역에서 발전기가 돌면 충전, 멈추면 전력 20을 줘요`);return}}
@@ -214,4 +212,3 @@ function help99(){const L=opt.leftHand?'오른쪽':'왼쪽',Rt=opt.leftHand?'왼
 if(typeof upCard==='function'){const _uc=upCard;upCard=function(){return String(_uc.apply(this,arguments)).replace('다음 업그레이드는 준비 중이에요','가장 높은 단계예요')}}
 
 /* ================= ⑨ 고급 낚싯대 얻는 곳 ================= */
-if(typeof NPC94!=='undefined'){for(const id of['rod2','rod3'])if(ITEMS[id]&&!NPC94.fish.some(e=>e[0]===id))NPC94.fish.splice(1,0,[id,1])}

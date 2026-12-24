@@ -58,8 +58,7 @@ if(typeof DCF!=='undefined')DCF.length=0;                 /* 액자 그림(캐�
 if(typeof FRM!=='undefined'&&FRM.rugs)delete FRM.rugs.rug_oval;
 
 /* ---------- 남은 목록 정리 ---------- */
-if(typeof NPC94!=='undefined')for(const k in NPC94)if(Array.isArray(NPC94[k]))NPC94[k]=NPC94[k].filter(r=>ITEMS[Array.isArray(r)?r[0]:r]);
-for(const L of[typeof basicVendStock!=='undefined'?basicVendStock:null,typeof PV79!=='undefined'?PV79.items:null])if(Array.isArray(L))for(let i=L.length-1;i>=0;i--){const k=Array.isArray(L[i])?L[i][0]:L[i];if(!ITEMS[k])L.splice(i,1)}
+for(const L of[PV79.items])if(Array.isArray(L))for(let i=L.length-1;i>=0;i--){const k=Array.isArray(L[i])?L[i][0]:L[i];if(!ITEMS[k])L.splice(i,1)}
 if(typeof SHOP!=='undefined'&&Array.isArray(SHOP.sell))SHOP.sell=SHOP.sell.filter(k=>ITEMS[k]);
 for(let i=RECIPES.length-1;i>=0;i--){const r=RECIPES[i];if(!ITEMS[r.id]||Object.keys(r.c||{}).some(k=>!ITEMS[k]))RECIPES.splice(i,1)}
 /* 설명·도움말 */

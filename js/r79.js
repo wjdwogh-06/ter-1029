@@ -123,3 +123,8 @@ function pv79Html(){const L=pv79List();if(!L.length)return'<div class="row"><div
 {const _rp=renderPanel;renderPanel=function(){_rp.apply(this,arguments);if(panel!=='pvend')return;$('ptabs').innerHTML='<div class="tab on">🥤 일반 자판기</div>';$('pbody').innerHTML=pv79Html()}}
 $('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-a="pv79buy"]');if(!b||b.disabled||panel!=='pvend')return;const q=pv79List().find(v=>v.k===b.dataset.k);if(!q)return;const it=ITEMS[q.k];
  if(!bagHas(q.k)){bagFullMsg();return}if(it.one&&invN(q.k)){toast('이미 갖고 있어요')}else if(S.coins<q.pr){toast('동전이 모자라요')}else{S.coins-=q.pr;give(q.k,q.n);sfx(880,.07);sfx(1320,.05,'sine',.03);toast(`${it.n}${q.n>1?' ×'+q.n:''} 샀어요`);hudDirty=true}renderPanel()});
+
+/* ---------- 항구 일반 자판기 물건(88차) · 흰 울타리 문 — 예전 가게 파일(shop84.js)에서 이것만 남겼어요 ---------- */
+ITEMS.kit_gwhite={n:'흰 울타리 문',ic:'lk_gate_white',ty:'kit',b:'gate_white',p:80,d:'흰 울타리에 이어 놓아요. 문 앞에서 눌러서 열고 닫아요.'};
+BUILDS.gate_white={...BUILDS.gate_wood,n:'흰 울타리 문',g:'lk_gate_white',kit:'kit_gwhite',c:{kit_gwhite:1}};
+const basicVendStock=[['axe'],['kit_stash'],['kit_bench'],['kit_gen',1,800],['kit_fwhite'],['kit_gwhite']];PV79.items=basicVendStock;

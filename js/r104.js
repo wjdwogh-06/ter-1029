@@ -24,7 +24,6 @@ if(typeof plPlantIsle!=='undefined')plPlantIsle=function(){};        /* 바람�
 if(typeof PLACES!=='undefined')for(let i=PLACES.length-1;i>=0;i--)if(['fish','pis'].includes(PLACES[i].k))PLACES.splice(i,1);
 {const _bn=buildNoBuild;buildNoBuild=function(){_bn.apply(this,arguments);for(let i=NOB.length-1;i>=0;i--)if(['fish','pis'].includes(NOB[i].k))NOB.splice(i,1)}}
 /* 가게 상인 목록은 가게가 없어져서 비워요(자판기 줄 안 '빨간 자판기'는 항구 일반 자판기와 같은 목록이라 그대로) */
-if(typeof NPC94!=='undefined')for(const k of['fish','plant'])NPC94[k]=[];
 
 /* ---------- ③ 낚시 포인트 · 구역 · 물고기 ---------- */
 FISH_PTS_A.length=0;                         /* 등대 앞바다 포인트는 모두 등대 바위섬 둘레라 다 없어져요 */
@@ -43,7 +42,7 @@ if(typeof R94NO!=='undefined')for(const k of['rod3','hat_fisher','hat_farmer'])R
 /* 105차: 해달섬 산장을 되살려서 랜덤 상자는 다시 산장 주인에게서 사요 */
 
 /* ---------- 남은 목록 정리(없앤 물고기) ---------- */
-for(const L of[typeof basicVendStock!=='undefined'?basicVendStock:null,typeof PV79!=='undefined'?PV79.items:null])if(Array.isArray(L))for(let i=L.length-1;i>=0;i--){const k=Array.isArray(L[i])?L[i][0]:L[i];if(!ITEMS[k])L.splice(i,1)}
+for(const L of[PV79.items])if(Array.isArray(L))for(let i=L.length-1;i>=0;i--){const k=Array.isArray(L[i])?L[i][0]:L[i];if(!ITEMS[k])L.splice(i,1)}
 if(typeof SHOP!=='undefined'&&Array.isArray(SHOP.sell))SHOP.sell=SHOP.sell.filter(k=>ITEMS[k.id||k]);
 for(let i=RECIPES.length-1;i>=0;i--){const r=RECIPES[i];if(!ITEMS[r.id]||Object.keys(r.c||{}).some(k=>!ITEMS[k]))RECIPES.splice(i,1)}
 

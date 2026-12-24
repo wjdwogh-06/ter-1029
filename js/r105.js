@@ -35,8 +35,7 @@ for(const r of RECIPES){if(r.pat)continue;
  else r105Fix(r.c)}
 for(let i=RECIPES.length-1;i>=0;i--){const r=RECIPES[i];if(!ITEMS[r.id]||Object.keys(r.c||{}).some(k=>!ITEMS[k]))RECIPES.splice(i,1)}
 {const seen={};for(const r of RECIPES){if(r.pat)continue;const k=crKey(r.c);if(seen[k])console.error('105차 제작법 재료가 같아요:',seen[k],r.id);seen[k]=r.id}}
-for(const L of[typeof basicVendStock!=='undefined'?basicVendStock:null,typeof PV79!=='undefined'?PV79.items:null])if(Array.isArray(L))for(let i=L.length-1;i>=0;i--){const k=Array.isArray(L[i])?L[i][0]:L[i];if(!ITEMS[k])L.splice(i,1)}
-if(typeof NPC94!=='undefined')for(const k in NPC94)if(Array.isArray(NPC94[k]))NPC94[k]=NPC94[k].filter(r=>ITEMS[Array.isArray(r)?r[0]:r]);
+for(const L of[PV79.items])if(Array.isArray(L))for(let i=L.length-1;i>=0;i--){const k=Array.isArray(L[i])?L[i][0]:L[i];if(!ITEMS[k])L.splice(i,1)}
 
 /* ---------- 설명 글 ---------- */
 {const fix=s=>typeof s!=='string'?s:s.replace(/바위·광물/g,'바위').replace(/광물·바위/g,'바위').replace(/광석·?/g,'').replace(/·?광물/g,'');

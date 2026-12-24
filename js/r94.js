@@ -27,9 +27,6 @@ Object.assign(ITEMS,{
 /* 뇌조고기 = 예전 '고기'(이제 뇌조만 떨어뜨려요, 모닥불에 구워 먹어요) */
 if(ITEMS.meat){ITEMS.meat.n='뇌조고기';ITEMS.meat.d='뇌조에게서 얻은 고기. 모닥불에 구워 먹어요'}
 if(ITEMS.gr_meat)ITEMS.gr_meat.n='구운 뇌조고기';if(ITEMS.ss_meat)ITEMS.ss_meat.n='양념 구운 뇌조고기';
-const R94TR={m86_ptar:[['tr_ptar',1,2],['meat',1,2]],m86_caper:[['tr_caper',1,2],['meat',1,2]],m86_peac:[['tr_peac',1,2]],m86_toad:[['tr_toad',1,2]],
- m86_guard:[['tr_guard',1,2]],m86_crab:[['tr_crab',1,2]],m86_minic:[['tr_minic',1,2]],snowHunter:[['tr_hunter',1,2]]};
-for(const k in ENEMY){ENEMY[k].loot=[];if(ENEMY[k].coin)ENEMY[k].coin=0}   /* 동전·옛 전리품 없음 — 쓰러진 뒤 R94TR만 */
 
 /* ================= ① 특수 보급지 ================= */
 const SX94={yard:6,wh:3};   /* 야적장은 js/yard.js */
@@ -163,67 +160,13 @@ function fd94Tick(dt){if(FD94.ld!==S&&FSP.length){FD94.ld=S;for(const q of FD94.
    if(K==='cat'){for(const s of[1,-1]){p.push(pt(cyl(.008,.008,L*.45,4),cooked?0x5a3a20:0x2a2220,[s*Wd*.32,-H*.05,L*.62],[Math.PI/2,0,s*.35]),pt(cyl(.006,.006,L*.22,4),cooked?0x5a3a20:0x2a2220,[s*Wd*.18,-H*.32,L*.52],[Math.PI/2+.3,0,s*.2]))}p.push(pt(S2(),back,[0,H*.05,L*.32],0,[Wd*1.1,H*.75,L*.32]))}}
   return mg(p)}}
 
-/* ================= ⑤ 가게 ================= */
-const SHOP94={fish:{dex:'물고기',n:()=>FISH_LIST.filter(f=>S.caught[f.id]).length,m:()=>FISH_LIST.length},
- plant:{dex:'식물',n:()=>PLANTS.filter(q=>S.pdex&&S.pdex[q.id]).length,m:()=>PLANTS.length},
- hunt:{dex:'사냥',n:()=>Object.keys(ENEMY).filter(k=>S.hdex&&S.hdex[k]).length,m:()=>Object.keys(ENEMY).length}};
-const shop94Open=k=>{const q=SHOP94[k];return !q||(typeof DEV!=='undefined'&&DEV.on)||q.n()>=q.m()};
-{const _e=sh84Enter;sh84Enter=function(k){if(!shop94Open(k)){const q=SHOP94[k];toast(`🔒 ${q.dex} 도감을 다 채워야 들어갈 수 있어요 (${q.n()}/${q.m()})`);sfx(240,.06,'square',.03);return}return _e.apply(this,arguments)}}
-/* 상인이 파는 것: [아이템, 개수, 가격(없으면 원래 가격 × 개수)] — 값은 임시 */
-const NPC94={fish:[['hat_fisher',1],['bait_worm',5],['bait_shrimp',5],['kit_mboat',1],['kit_floor2',1],['kit_bench2',1]],
- hunt:[['hat_hunter',1],['charm',1],['kit_wiring',1],['shoes_mil',1],['ammoS',50,Math.round((ITEMS.ammoS.p||15)*50*.6)],['ammoS',100,Math.round((ITEMS.ammoS.p||15)*100*.55)],...Object.keys(ITEMS).filter(k=>/^att_/.test(k)).map(k=>[k,1])],
- plant:[['hat_farmer',1],['kit_power',1],['shoes_light',1],['kit_turret',1],['kit_bench2',1]]};
-const npc94Price=e=>e[2]!=null?e[2]:Math.max(1,(ITEMS[e[0]].p||0)*e[1]);
-/* 파란 자판기: 한 시간마다 아무 아이템 5가지를 원래 가격에 사들여요(상점마다 다름) */
-const BLUE94={n:5,shop:{fish:1,plant:2,hunt:3}};
-function blue94Items(k){const pool=Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it&&id!=='coin'&&!it.old&&(it.p||0)>0&&!it.hide94}).sort(),hr=Math.floor(Date.now()/3600000),out=[];
- for(let i=0;out.length<BLUE94.n&&i<60;i++){const id=pool[Math.floor(hash(hr*7+i,BLUE94.shop[k]||0,940)*pool.length)];if(!out.includes(id))out.push(id)}return out}
-/* 초록 자판기: 그 가게 것을 비싸게 사요 */
-function green94Items(k){if(k==='fish')return FISH.filter(f=>!f.old&&f.g>=2).map(f=>f.id);if(k==='hunt')return Object.keys(ITEMS).filter(id=>ITEMS[id].trophy);if(k==='plant')return PLANTS.map(q=>q.id);return[]}
-const green94Price=(k,id)=>Math.round((ITEMS[id].p||10)*(id==='mush_censer'?4:2));
-const SELL94={k:null,mode:null};
-function sell94Html(){const k=SELL94.k,md=SELL94.mode,ids=md==='b'?blue94Items(k):green94Items(k),pr=id=>md==='b'?(ITEMS[id].p||0):green94Price(k,id);
- const m=60-new Date().getMinutes(),head=md==='b'?`<div style="font-size:12.5px;color:var(--mut);font-weight:700;margin:0 2px 6px">이 5가지를 원래 가격에 사요 · ${m}분 뒤 바뀌어요</div>`:`<div style="font-size:12.5px;color:var(--mut);font-weight:700;margin:0 2px 6px">${k==='fish'?'영웅·전설 물고기':k==='hunt'?'몹 전리품':'식물(향로버섯은 특히)'}를 원래 가격의 2배에 사요</div>`;
- return head+ids.map(id=>{const it=ITEMS[id],have=invN(id),eqd=typeof eqGet==='function'&&S.eq&&Object.values(S.eq||{}).includes(id);
-  return `<div class="row">${invIcon(id)}<div class="tx">${it.n}${have?` ×${have}`:''}<small>${pr(id).toLocaleString()} 동전${id==='mush_censer'&&md==='g'?' · 특히 비싸게':''}</small></div><button class="btn g" data-a="sell94" data-k="${id}" data-n="1" ${have>0?'':'disabled'}>1개</button><button class="btn" data-a="sell94" data-k="${id}" data-n="all" ${have>0?'':'disabled'}>전부</button></div>`}).join('')}
-function npc94Html(){const k=SELL94.k,L=NPC94[k]||[],nm=k==='fish'?'낚시 가게':k==='hunt'?'사냥꾼 상점':'식물 가게';
- return L.map((e,i)=>{const it=ITEMS[e[0]];if(!it)return'';const pr=npc94Price(e),own=it.one&&invN(e[0])>0;
-  return `<div class="row">${invIcon(e[0])}<div class="tx">${it.n}${e[1]>1?` ×${e[1]}`:''}<small>${it.d?it.d.slice(0,46):''}</small></div><button class="btn" data-a="npc94" data-i="${i}" ${(S.coins>=pr&&!own)?'':'disabled'}>${own?'있어요':pr.toLocaleString()+' 동전'}</button></div>`}).join('')}
-function sell94Do(id,n){const have=invN(id);if(have<=0)return;const c=n==='all'?have:1,k=SELL94.k,pr=SELL94.mode==='b'?(ITEMS[id].p||0):green94Price(k,id);
- if(typeof eqGet==='function'&&S.eq)for(const sl in S.eq)if(S.eq[sl]===id&&c>=have)try{eqOff(sl)}catch(e){}
- take(id,c);S.coins+=pr*c;toast(`💰 ${ITEMS[id].n} ×${c} → ${(pr*c).toLocaleString()} 동전`);sfx(760,.06,'sine',.04);hudDirty=true;renderPanel()}
-function npc94Do(i){const e=(NPC94[SELL94.k]||[])[i];if(!e)return;const pr=npc94Price(e),it=ITEMS[e[0]];if(S.coins<pr){toast('동전이 모자라요');return}if(it.one&&invN(e[0])>0){toast('이미 가지고 있어요');return}
- if(typeof bagFits==='function'&&!bagFits({[e[0]]:e[1]})){toast('가방이 꽉 찼어요');return}S.coins-=pr;give(e[0],e[1]);toast(`🛒 ${it.n}${e[1]>1?' ×'+e[1]:''}을(를) 샀어요`);sfx(700,.06,'sine',.04);hudDirty=true;renderPanel()}
-{const _rp=renderPanel;renderPanel=function(){if(panel==='sell94'||panel==='npc94'){const b=$('pbody'),k=SELL94.k,nm=k==='fish'?'낚시 가게':k==='hunt'?'사냥꾼 상점':'식물 가게';if($('ptabs'))$('ptabs').innerHTML=`<div class="tab on">${panel==='npc94'?'🛒 '+nm+' 상인':SELL94.mode==='b'?'🔵 파란 자판기':'🟢 초록 자판기'}</div>`;b.innerHTML=panel==='npc94'?npc94Html():sell94Html();
-  b.querySelectorAll('[data-a=sell94]').forEach(x=>x.onclick=()=>sell94Do(x.dataset.k,x.dataset.n));b.querySelectorAll('[data-a=npc94]').forEach(x=>x.onclick=()=>npc94Do(+x.dataset.i));if(typeof $('pcoin')!=='undefined'&&$('pcoin'))$('pcoin').textContent='🪙 '+S.coins.toLocaleString();return}return _rp.apply(this,arguments)}}
-{const _it=interact;interact=function(){const t=target,k=typeof sh84In==='function'?sh84In():null;if(k&&t&&t.k==='s'&&t.s){const s=t.s;
-  if((s.t==='pv84b'||s.t==='pv84g')&&!(s.in&&s.hk!==curHK())){if(inp.actEdge){SELL94.k=k;SELL94.mode=s.t==='pv84b'?'b':'g';openPanel('sell94');sfx(620,.05,'sine',.03)}return}
-  if(s.t==='sh84_ctr'&&s.sk===k){if(inp.actEdge){SELL94.k=k;try{sh84Say(k)}catch(e){}openPanel('npc94')}return}}return _it.apply(this,arguments)}}
-{const _sl=sLabel;sLabel=function(s){if(s&&s.t==='sh84_door'&&!INT.on&&s.sk&&SHOP94[s.sk]&&!shop94Open(s.sk)){const q=SHOP94[s.sk];return `🔒 ${q.dex} 도감 ${q.n()}/${q.m()}`}
-  const o=_sl.apply(this,arguments);if(o&&s&&typeof sh84In==='function'&&sh84In()){if(s.t==='pv84b')return'🔵 파란 자판기 · 팔기';if(s.t==='pv84g')return'🟢 초록 자판기 · 비싸게 팔기';if(s.t==='sh84_ctr')return'🛒 상인'}return o}}
 /* 모자 셋 */
 if(typeof HATFX!=='undefined')Object.assign(HATFX,{hat_fisher:{fish3:.4},hat_hunter:{spreadK:.5,noSlow:1},hat_farmer:{crop2:1}});
-{const _mp=m86Poison;m86Poison=function(){if(hatOn()==='hat_hunter'){if(!P.dead)ftext(P.x,groundY(P.x,P.z)+2.6,P.z,'🎩 독 막음','#d8f5b0');return}return _mp.apply(this,arguments)}}
 {const _ba=bufAdd;bufAdd=function(k){if((k==='poi86'||k==='root86')&&hatOn()==='hat_hunter')return;return _ba.apply(this,arguments)}}
 {const _at=attack;attack=function(){const w=WEAP[curId()];if(w&&hatOn()==='hat_hunter'&&(w.ammo||w.spread)){const a=w.sp0,b=w.sp1,sd=w.spread;if(a!=null)w.sp0=a*.5;if(b!=null)w.sp1=b*.5;if(sd!=null)w.spread=sd*.5;try{return _at.apply(this,arguments)}finally{if(a!=null)w.sp0=a;if(b!=null)w.sp1=b;if(sd!=null)w.spread=sd}}return _at.apply(this,arguments)}}
 {const _ch=cropHarvest;cropHarvest=function(s){const q=typeof cropQ==='function'?cropQ(s):null;if(q&&hatOn()==='hat_farmer'){const o=q.n1;q.n1=2;try{return _ch.apply(this,arguments)}finally{q.n1=o}}return _ch.apply(this,arguments)}}
 
-/* ================= ⑥ 몹이 쓰러지는 모습·전리품 ================= */
-const LOOT94=[];
-const R94DEAD={m86_ptar:[3.6,1.0],m86_caper:[3.6,1.0],m86_peac:[3.8,1.1],m86_toad:[2.6,1.15],m86_guard:[5.2,1.9],m86_crab:[7.0,2.6],m86_minic:[2.8,.85],snowHunter:[3.4,1.6]};   /* [쓰러져 있는 시간, 전리품 주는 때] */
-{const _ke=killEnemy;killEnemy=function(e){const was=e&&e.dead;const r=_ke.apply(this,arguments);if(!e||was)return r;
-  const D=R94DEAD[e.kind];if(D){e.deadT=Math.max(e.deadT||0,D[0]);e.dt94=0;const L=R94TR[e.kind];if(L)LOOT94.push({e,x:e.x,z:e.z,t:D[1],items:L.map(([id,a,b])=>[id,r94I(a,b)])})}
-  if(e.a&&e.a.root&&/^m86_(ptar|caper|peac)$/.test(e.kind)){const y=groundY(e.x,e.z)+.6;try{puff(e.x,y,e.z,e.kind==='m86_ptar'?0xf4f6f8:e.kind==='m86_peac'?0x2e7fbf:0x6d6a66,10,.35)}catch(x){}}
-  return r}}
-function loot94Tick(dt){for(let i=LOOT94.length-1;i>=0;i--){const q=LOOT94[i];q.t-=dt;if(q.t>0)continue;LOOT94.splice(i,1);const x=q.e?q.e.x:q.x,z=q.e?q.e.z:q.z,y=groundY(x,z);
-  q.items.forEach(([id,n],j)=>{if(!ITEMS[id])return;give(id,n);try{ftext(x,y+1.6+j*.5,z,`+${n} ${ITEMS[id].n}`,'#ffe6a8')}catch(e){}});try{puff(x,y+.3,z,0xd9c9a4,7,.4)}catch(e){}sfx(660,.05,'sine',.04);sfx(990,.05,'sine',.03,.06)}}
-/* 쓰러질 때: 천천히 넘어지며 살짝 튕기고, 다 누운 뒤 땅으로 가라앉으며 작아져요 */
-if(typeof M86Rig!=='undefined'){const _tk=M86Rig.prototype.tick;M86Rig.prototype.tick=function(dt){if(this.dead){this.dkr=Math.min(1,(this.dkr||0)+dt*1.05);const t=this.dkr,f=t<.72?(t/.72)**2:1-.1*Math.sin((t-.72)/.28*Math.PI);this.dk=f-dt*2.2}return _tk.apply(this,arguments)}}
-function corpse94Tick(dt){if(typeof enemies==='undefined')return;for(const e of enemies){if(!e.dead||!e.a||!e.a.root||!R94DEAD[e.kind])continue;e.dt94=(e.dt94||0)+dt;const R=e.a.root;
-  if(e.deadT<1.1){if(!e.sk94){e.sk94=1;e.y94=R.position.y;try{puff(e.x,groundY(e.x,e.z)+.25,e.z,0xbfae8e,e.kind==='m86_crab'||e.kind==='m86_guard'?16:7,e.kind==='m86_crab'?1.1:.45)}catch(x){}}
-   const k=Math.max(0,e.deadT/1.1);R.position.y=(e.y94||R.position.y)-(1-k)*(e.kind==='m86_crab'?1.6:e.kind==='m86_guard'?1.4:.5);const sc=R.userData.sc94||(R.userData.sc94=R.scale.x);R.scale.setScalar(sc*(.55+.45*k))}
-  if(e.kind==='m86_guard'&&e.dt94<1.4&&Math.random()<dt*6)try{puff(e.x+r94R(-1.5,1.5),groundY(e.x,e.z)+.4,e.z+r94R(-1.5,1.5),0x8a8f7a,3,.5)}catch(x){}}}
-{const _ue=updEnv;updEnv=function(dt){const r=_ue.apply(this,arguments);if(mode==='play'){try{fd94Tick(dt||0)}catch(e){console.error('94 낚시',e)}try{loot94Tick(dt||0)}catch(e){console.error('94 전리품',e)}try{corpse94Tick(dt||0)}catch(e){}}return r}}
+{const _ue=updEnv;updEnv=function(dt){const r=_ue.apply(this,arguments);if(mode==='play'){try{fd94Tick(dt||0)}catch(e){console.error('94 낚시',e)}}return r}}
 
 /* ================= 그림(모자 셋·군장·전리품) ================= */
 {const _lb=lkBuildGeo;lkBuildGeo=function(){const r=_lb.apply(this,arguments);try{r94Models()}catch(e){console.error('94 그림',e)}return r}}

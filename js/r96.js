@@ -62,8 +62,6 @@ if(window.visualViewport)visualViewport.addEventListener('scroll',()=>{try{if(pa
 const fp96=id=>{const it=ITEMS[id];if(!it)return true;return it.ty==='fish'||it.ty==='plant'||/^c?f_/.test(id)||/^(gr_|ss_)/.test(id)||PLANTS.some(q=>q.id===id)};   /* 물고기·식물 종류 */
 vendItems=function(pi,now){const hr=Math.floor((now||Date.now())/VEND.per),pool=vendPool().filter(id=>!fp96(id)),out=[];let k=0;
  while(out.length<Math.min(VEND.n,pool.length)&&k<400){const id=pool[Math.floor(hash(hr,pi*131+k++,77)*pool.length)];if(!out.includes(id))out.push(id)}return out};
-if(typeof blue94Items==='function')blue94Items=function(k){const pool=Object.keys(ITEMS).filter(id=>{const it=ITEMS[id];return it&&id!=='coin'&&!it.old&&(it.p||0)>0&&!it.hide94&&!fp96(id)}).sort(),hr=Math.floor(Date.now()/3600000),out=[];
- for(let i=0;out.length<BLUE94.n&&i<60;i++){const id=pool[Math.floor(hash(hr*7+i,BLUE94.shop[k]||0,940)*pool.length)];if(!out.includes(id))out.push(id)}return out};
 
 /* ================= ③ 건설: 망치로만 · 8방향 · 딱 붙이기 ================= */
 const BLD96={k:0,hintT:0,demo:null,guard:0};
@@ -151,14 +149,7 @@ function att96Laser(){const id=curId(),on=mode==='play'&&!INT.on&&!P.dead&&att96
 
 /* ================= ⑤ 부적 없앰 · 거대 동굴게 ================= */
 if(ITEMS.charm){delete ITEMS.charm;REMOVED.n.charm='부적'}
-if(typeof NPC94!=='undefined')for(const k in NPC94)NPC94[k]=NPC94[k].filter(e=>ITEMS[e[0]]);
 if(typeof r94SpecialIds==='function'){const _f=r94SpecialIds;r94SpecialIds=function(){return _f.apply(this,arguments).filter(id=>ITEMS[id]||/^ammo/.test(id))}}
-const HUNT96=()=>Object.keys(ENEMY).filter(k=>k!=='m86_crab');
-if(typeof huntDexHtml==='function')huntDexHtml=function(){if(!S.hdex)S.hdex={};if(typeof m86Portraits==='function')m86Portraits();const L=HUNT96(),n=L.filter(k=>S.hdex[k]).length;
- return `<div class="sec">사냥 도감 ${n} / ${L.length}</div>`+dexGrid(L.map(k=>{const c=S.hdex[k],im=typeof M86!=='undefined'&&M86.ic?M86.ic[k]:null;
-  const pic=im?`<img src="${im}" style="width:54px;height:54px;object-fit:contain;${c?'':'filter:brightness(0) opacity(.35)'}">`:`<span style="font-size:30px;line-height:58px;${c?'':'filter:grayscale(1) brightness(.4);opacity:.5'}">${(typeof HUNT_IC!=='undefined'&&HUNT_IC[k])||'❔'}</span>`;
-  return dexCard(pic,c,ENEMY[k].n,c?`쓰러뜨림 ${c}`:((typeof M86_HAB!=='undefined'&&M86_HAB[k])||''))}).join(''))};
-if(typeof SHOP94!=='undefined'&&SHOP94.hunt){SHOP94.hunt.n=()=>HUNT96().filter(k=>S.hdex&&S.hdex[k]).length;SHOP94.hunt.m=()=>HUNT96().length}
 /* 버섯 밭: 10분마다 버섯이 자라요(버섯 셋 중 무작위 2개) */
 ITEMS.kit_mushbed={n:'버섯 밭 키트',ic:'r96_mushbed',ty:'kit',b:'mushbed',p:30000,nov:1,rare:1,d:'버섯만 키우는 그늘 밭. 놓아 두면 10분마다 버섯이 자라요(버섯·독버섯·향로버섯)'};
 BUILDS.mushbed={n:'버섯 밭',g:'r96_mushbed',s:1,bx:1.05,bz:1.05,pass:1,c:{wood:12},kit:'kit_mushbed',hide:1,hp:300,d:'놓아 두면 10분마다 버섯이 자라요'};
@@ -176,14 +167,6 @@ function mb96Harvest(s){if(mb96Left(s)>0){toast(`🍄 버섯이 자라는 중이
    if(t.s.t==='paintbench'){if(inp.actEdge){PT96.b=t.s;openPanel('paint96');sfx(520,.05)}return}}
   return _ia.apply(this,arguments)}}
 setInterval(()=>{try{if(mode==='play')for(const s of structs)if(s.t==='mushbed')mb96Vis(s)}catch(e){}},2000);
-/* 잡을 때마다: 버섯 밭 키트 · 30만 동전 · 강화원석 중 하나 */
-if(typeof R94TR!=='undefined')R94TR.m86_crab=[];
-if(ENEMY.m86_crab)ENEMY.m86_crab.loot=[];
-{const _ke=killEnemy;killEnemy=function(e){const was=e&&e.dead;const r=_ke.apply(this,arguments);if(!e||was||e.kind!=='m86_crab')return r;
-  const pick=[['kit_mushbed',1],['coin',300000],['att_stone',1]][Math.floor(Math.random()*3)];const D=typeof R94DEAD!=='undefined'&&R94DEAD.m86_crab?R94DEAD.m86_crab[1]:2.5;
-  if(typeof LOOT94!=='undefined')LOOT94.push({e,x:e.x,z:e.z,t:D,items:[pick]});else give(pick[0],pick[1]);
-  setTimeout(()=>{try{toast(`🦀 거대 동굴게를 쓰러뜨렸어요! 특별한 것: ${ITEMS[pick[0]].n}${pick[0]==='coin'?' 300,000':''}`);jingle([523,659,784,1047])}catch(x){}},D*1000+200);return r}}
-
 /* ================= ⑥ 도색 작업대 ================= */
 const PT96={b:null};
 const pt96Key=s=>s.t+'@'+Math.round(s.x*10)+','+Math.round(s.z*10)+(s.in?'#'+s.hk:'');
@@ -303,8 +286,6 @@ setInterval(()=>{try{sv96Tick()}catch(e){console.error('96차 보급',e)}},500);
 {const _sl=sLabel;sLabel=function(s){if(s&&s.gone96)return null;return _sl.apply(this,arguments)}}
 
 /* ================= ⑫ 작물 굽기 없앰 · 식물 넷 삭제 · 맵 식물 없앰 · 텃밭 20% ================= */
-if(typeof CK91!=='undefined'){for(const id of CK91.crops)for(const p of['gr_','ss_']){const k=p+id;if(ITEMS[k]){delete ITEMS[k];if(ITEMS[id])MERGED[k]=id;else REMOVED.n[k]=k}}
- CK91.crops.length=0;CK91.ids=Object.keys(ITEMS).filter(k=>/^(gr_|ss_)/.test(k))}
 const GONE96=['strawberry','chili','avocado','grape'];
 for(const id of GONE96){const q=PLANTS.find(p=>p.id===id),n=q?q.n:id;
  for(const k of[id,'seed_'+id,'gr_'+id,'ss_'+id])if(ITEMS[k]){REMOVED.n[k]=ITEMS[k].n;delete ITEMS[k]}
